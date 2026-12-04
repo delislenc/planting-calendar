@@ -86,8 +86,20 @@
   .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--green-20);font-size:13px;font-weight:400;margin:2px 6px 2px 0}
   .tag.ov{background:var(--yellow-20)}
   .up{color:#9b2c2d} .down{color:#035f86}
-  .controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-bottom:28px;align-items:start}
-  .calbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:0 0 10px}
+  .controls{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.7fr);gap:20px;margin-bottom:28px;align-items:stretch}
+  .controls>.card{display:flex;flex-direction:column}
+  .controls #map{flex:1;min-height:340px}
+  .btn.mode[aria-pressed="true"]{background:var(--green-20);border-color:var(--green-dk)}
+  .dd{position:relative}
+  .dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 36px 6px 12px;border:1px solid var(--grey);border-radius:10px;background:#fff;font:500 14px var(--sans);color:var(--navy);position:relative}
+  .dd>summary::-webkit-details-marker{display:none}
+  .dd>summary::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:translateY(-70%) rotate(45deg)}
+  .dd[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+  .dd>summary:focus-visible{outline:none;box-shadow:var(--focus)}
+  .dd>summary .label{color:var(--text-2)}
+  .ddpanel{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(600px,92vw);max-height:min(70vh,560px);overflow:auto;background:#fff;border:1px solid var(--grey);border-radius:12px;box-shadow:var(--shadow-lg);padding:14px 16px}
+  .ghint{margin-left:auto;font:italic 300 13px var(--sans);color:var(--text-2);letter-spacing:0;text-transform:none}
+  .calbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 24px;margin:0 0 10px}
   .ov{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
   .ov label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
   .ov select{min-width:150px}
@@ -99,7 +111,7 @@
   @media (max-width:600px){.ov label{flex:1 1 100%;justify-content:space-between}.ov select{flex:1;min-width:0}}
   @keyframes kr-flash{0%{box-shadow:0 0 0 3px rgba(0,189,158,.55)}100%{box-shadow:var(--shadow-sm)}}
   .scroller.flash{animation:kr-flash .9s ease-out}
-  #map{height:380px;border-radius:10px;border:1px solid var(--grey);margin-top:12px;z-index:0;background:var(--grey-20)}
+  #map{height:360px;border-radius:10px;border:1px solid var(--grey);margin-top:12px;z-index:0;background:var(--grey-20)}
   .leaflet-container{font:300 13px var(--sans)}
   .leaflet-control-layers{font:400 13px var(--sans);color:var(--navy);border-radius:10px!important}
   .leaflet-popup-content-wrapper{border-radius:10px}
@@ -113,7 +125,7 @@
   @media (max-width:900px){.controls{grid-template-columns:minmax(0,1fr)}}
   .slider{margin:14px 0 18px}
   .slider label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
-  .slider label span{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--green-ink)}
+  .slider label span{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--green-ink);white-space:nowrap}
   .slider input{width:100%;accent-color:var(--green);min-height:32px}
   .slider .ends{display:flex;justify-content:space-between;font:400 12px var(--mono);color:var(--text-2)}
   select{font:400 15px var(--sans);padding:8px 10px;border-radius:10px;border:1px solid var(--grey);background:#fff;color:var(--navy);min-height:40px}
@@ -235,7 +247,7 @@
   <div class="controls">
     <div class="card">
       <div class="kicker">Season adjusters</div>
-      <p class="small muted" style="margin:10px 0 0">Slide to see what happens if this year runs early or late. Both sliders move the frost, soil-temperature and dormancy dates, and the calendar redraws.</p>
+      <p class="small muted" style="margin:10px 0 0">The calendar starts matched to how this year has run so far. Slide to try an earlier or later season; both sliders move the frost, soil-temperature and dormancy dates.</p>
       <div class="slider">
         <label for="sumS">Summer arrives (spring warm-up) <span id="sumV">on time</span></label>
         <input type="range" id="sumS" min="-42" max="42" step="1" value="0">
@@ -246,21 +258,16 @@
         <input type="range" id="winS" min="-42" max="42" step="1" value="0">
         <div class="ends"><span>6 weeks early</span><span>6 weeks late</span></div>
       </div>
-      <div class="row">
-        <button class="btn ghost sm" id="btnReset" type="button">Reset to long-term average</button>
-        <button class="btn ghost sm" id="btnMatch" type="button">Match this year so far</button>
+      <div class="row" role="group" aria-label="Season setting">
+        <button class="btn ghost sm mode" id="btnMatch" type="button" aria-pressed="true">Match this year so far</button>
+        <button class="btn ghost sm mode" id="btnReset" type="button" aria-pressed="false">Long-term average</button>
       </div>
       <p class="small muted" id="matchNote" style="margin:8px 0 0"></p>
-      <div class="kicker" style="margin-top:22px">Soil map</div>
-      <p class="small muted" style="margin:8px 0 0">Two soil maps are shown together: Cranfield’s Soilscapes soil types (England and Wales) and the British Geological Survey’s soil texture (Great Britain); turn either off with the control at top right. Rest the pointer anywhere to see the soil composition there, or click or tap to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
-      <div id="map" role="region" aria-label="Map of the location with soil layers"></div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <div class="kicker">Plant groups to show</div>
-        <span class="row"><button class="btn ghost sm" type="button" id="fAll">All</button><button class="btn ghost sm" type="button" id="fNone">None</button></span>
-      </div>
-      <div class="filters" id="filters" style="margin-top:14px"></div>
+      <div class="kicker">Soil map</div>
+      <p class="small muted" style="margin:8px 0 0">Two soil maps are shown together: Cranfield’s Soilscapes soil types (England and Wales) and the British Geological Survey’s soil texture (Great Britain); turn either off with the control at top right. Rest the pointer anywhere to see the soil composition there, or click or tap to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
+      <div id="map" role="region" aria-label="Map of the location with soil layers"></div>
     </div>
   </div>
 
@@ -268,7 +275,16 @@
     <div><div class="kicker">The year, week by week</div><h2 style="margin-top:10px">Your planting calendar</h2></div>
   </div>
   <div class="calbar">
-    <span class="muted small">Hover any week or plant name for detail.</span>
+    <details class="dd" id="ddGroups">
+      <summary><span class="label">Plant groups</span> <span id="ddCount">all</span></summary>
+      <div class="ddpanel">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span class="small muted">Tick the groups to show in the calendar.</span>
+          <span class="row"><button class="btn ghost sm" type="button" id="fAll">All</button><button class="btn ghost sm" type="button" id="fNone">None</button></span>
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+    </details>
     <div class="ov">
       <span class="label">Your soil</span>
       <label for="texSel">Texture
@@ -933,7 +949,9 @@ function renderFilters(){
     box.querySelector('[data-g]').indeterminate = on > 0 && on < cats.length;
     f.appendChild(box);
   }
+  updateGroupCount();
 }
+function updateGroupCount(){ const c = $('ddCount'); if (c){ const n = state.shownCats.size; c.textContent = n === CATS.length ? `all ${n}` : n === 0 ? 'none' : `${n} of ${CATS.length}`; } }
 function setShown(ids, on){ ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); store.set('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
 
 function renderGrid(){
@@ -965,10 +983,10 @@ function renderGrid(){
     <span><span class="sw f-dry" style="height:4px"></span>dry soil</span>
     <span><span class="sw" style="height:4px;background:var(--purple)"></span>Line along the top: advice changed by recent weather or the forecast <span class="muted" id="adjNone"></span></span>`);
   const shown = CATS.filter(c => state.shownCats.has(c.id));
-  if (!shown.length) add('gh', '<span>No plant groups selected. Tick some under “Plant groups to show”.</span>');
+  if (!shown.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
   for (const g of GROUPS){
     const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
-    add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>`);
+    add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>${g === GROUPS.find(x => shown.some(c => c.g === x.id)) ? '<em class="ghint">Hover any week or plant name for detail.</em>' : ''}`);
     for (const c of cats){
       const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
       lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
@@ -1167,7 +1185,10 @@ function renderNow(E){
     <h3>Best to plant or sow now${shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
     <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : '<li class="muted">Nothing is at its best this week.</li>'}</ul>
     ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
-  $('matchNote').textContent = an && an.shift != null ? `This year so far: ${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}.` : '';
+  const yr = an && an.shift != null ? `${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}` : null;
+  $('matchNote').textContent = state.seasonMode === 'match' ? (yr ? `Matched to this year so far: ${yr}.` : 'This year is too close to midwinter or midsummer to measure an early or late season, so the long-term average is shown.')
+    : state.seasonMode === 'normal' ? `Showing the long-term average.${yr ? ` This year so far: ${yr}.` : ''}`
+    : `Your own setting.${yr ? ` This year so far: ${yr}.` : ''}`;
 }
 
 /* ------------------------------ 7. Map ------------------------------ */
@@ -1300,6 +1321,7 @@ async function run(input){
     state.soilRaw = { ss, bgs, sg, errors };
     state.soil = classifySoil(ss, bgs, sg);
     if (typeof input === 'string') store.set('pc-last', input);
+    applySeasonMode();
     renderLocation(); renderSoil(); renderGrid(); renderMap();
     const errList = Object.values(errors).map(v => `<span class="err">Soil source not available: ${esc(v)}</span>`).join('');
     const staleNote = climate.staleFrom ? ` <span class="err" style="color:var(--navy);background:var(--yellow-20);border-left-color:var(--yellow)">The free weather service has reached its limit for your network, so this uses weather saved in your browser on ${esc(new Date(climate.staleFrom).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}. It will refresh automatically once the service allows.</span>` : '';
@@ -1311,15 +1333,23 @@ async function run(input){
 }
 
 $('pcForm').addEventListener('submit', e => { e.preventDefault(); run($('pc').value); });
-const syncSliders = () => { $('sumV').textContent = shiftWords(+$('sumS').value); $('winV').textContent = shiftWords(+$('winS').value); if (state.climate) renderGrid(); };
-$('sumS').addEventListener('input', syncSliders); $('winS').addEventListener('input', syncSliders);
-$('btnReset').addEventListener('click', () => { $('sumS').value = 0; $('winS').value = 0; syncSliders(); });
-$('btnMatch').addEventListener('click', () => {
-  const an = state.climate && seasonAnomaly();
-  if (!an || an.shift == null){ $('matchNote').textContent = 'The last 4 weeks are too close to midwinter or midsummer to turn into an early or late shift.'; return; }
-  if (an.autumn) $('winS').value = an.shift; else $('sumS').value = an.shift;
-  syncSliders();
-});
+// Season setting: 'match' (default: sliders set from this year so far), 'normal' (long-term average) or 'custom' (moved by hand)
+state.seasonMode = 'match';
+const showMode = () => { for (const [id, m] of [['btnMatch', 'match'], ['btnReset', 'normal']]) $(id).setAttribute('aria-pressed', String(state.seasonMode === m)); };
+const syncSliders = () => { $('sumV').textContent = shiftWords(+$('sumS').value); $('winV').textContent = shiftWords(+$('winS').value); showMode(); if (state.climate) renderGrid(); };
+function applySeasonMode(){
+  if (state.seasonMode === 'normal'){ $('sumS').value = 0; $('winS').value = 0; }
+  if (state.seasonMode === 'match'){
+    const an = state.climate && seasonAnomaly();
+    $('sumS').value = 0; $('winS').value = 0;
+    if (an && an.shift != null){ if (an.autumn) $('winS').value = an.shift; else $('sumS').value = an.shift; }
+  }
+  $('sumV').textContent = shiftWords(+$('sumS').value); $('winV').textContent = shiftWords(+$('winS').value); showMode();
+}
+$('sumS').addEventListener('input', () => { state.seasonMode = 'custom'; syncSliders(); });
+$('winS').addEventListener('input', () => { state.seasonMode = 'custom'; syncSliders(); });
+$('btnReset').addEventListener('click', () => { state.seasonMode = 'normal'; applySeasonMode(); if (state.climate) renderGrid(); });
+$('btnMatch').addEventListener('click', () => { state.seasonMode = 'match'; applySeasonMode(); if (state.climate) renderGrid(); });
 ['texSel','drnSel'].forEach(id => $(id).addEventListener('change', () => {
   if (!state.climate) return;
   renderSoil(); renderGrid();
@@ -1330,6 +1360,9 @@ $('filters').addEventListener('change', e => {
   if (g) setShown(CATS.filter(x => x.g === g).map(x => x.id), e.target.checked);
   if (c) setShown([c], e.target.checked);
 });
+// close the plant-groups dropdown on an outside click or Escape
+document.addEventListener('click', e => { const dd = $('ddGroups'); if (dd && dd.open && !dd.contains(e.target)) dd.open = false; });
+document.addEventListener('keydown', e => { const dd = $('ddGroups'); if (e.key === 'Escape' && dd && dd.open){ dd.open = false; dd.querySelector('summary').focus(); } });
 document.addEventListener('change', e => { if (e.target.id === 'useRecent'){ state.useRecent = e.target.checked; store.set('pc-recent', e.target.checked ? '1' : '0'); if (state.climate) renderGrid(); } });
 $('fAll').addEventListener('click', () => setShown(CATS.map(c => c.id), true));
 $('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false));

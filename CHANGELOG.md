@@ -1,3 +1,4 @@
+[2026-12-04] feat: season setting defaults to "Match this year so far" (active button light green, slider moves = custom); plant groups now a tick-list dropdown beside Your soil; controls re-laid as compact adjusters + wide map; hover hint above first bars
 [2026-12-04] docs: soil moisture labelled as a model estimate (ERA5) in the tool and the Word master; no ground readings are used, COSMOS-UK noted as a possible check
 [2026-12-04] fix: waterlogging frequency now smoothed over 21 days (was 29) to match the methodological statement; frost wording in the Word master set to 11 days (a centred window needs an odd length). Cached normals refresh via v8
 [2026-12-04] decision: the Word methodological statement (master edited in OneDrive) is the source of truth; PDF removed, methodology_spec.py kept for reference only and must not be used to rebuild. Doc now says frost/frozen smoothing 10 days and waterlogging 21 days; tool still uses 11 and 29
