@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planting Calendar | Kew Reach</title>
 <!-- Planting calendar driven by local weather history and mapped soil type. Author: Nick de Lisle. Styled to the Kew Reach Design System. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   /* VOICE  Kew Reach: measured, science-led, plain-spoken; we/our, British English, no icons or emoji.
      IDEA   A field planting schedule: a year laid out in weeks, read against the ground you are on.
@@ -85,7 +86,11 @@
   .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--green-20);font-size:13px;font-weight:400;margin:2px 6px 2px 0}
   .tag.ov{background:var(--yellow-20)}
   .up{color:#9b2c2d} .down{color:#035f86}
-  .controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-bottom:28px}
+  .controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-bottom:28px;align-items:start}
+  #map{height:340px;border-radius:10px;border:1px solid var(--grey);margin-top:12px;z-index:0;background:var(--grey-20)}
+  .leaflet-container{font:300 13px var(--sans)}
+  .leaflet-control-layers{font:400 13px var(--sans);color:var(--navy);border-radius:10px!important}
+  .leaflet-popup-content-wrapper{border-radius:10px}
   @media (max-width:900px){.controls{grid-template-columns:minmax(0,1fr)}}
   .slider{margin:14px 0 18px}
   .slider label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
@@ -218,6 +223,9 @@
           <option value="auto">From map</option><option value="free">Free-draining</option><option value="impeded">Slow / seasonally wet</option><option value="wet">High water table / waterlogged</option>
         </select></label>
       </div>
+      <div class="kicker" style="margin-top:22px">Soil map</div>
+      <p class="small muted" style="margin:8px 0 0">Coloured areas are the mapped soil types around your location; switch layers with the control at top right. Click or tap anywhere to see the soil at that point, or to build the calendar for that exact spot.</p>
+      <div id="map" role="region" aria-label="Map of the location with soil layers"></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -254,26 +262,27 @@
     <h3><span class="n">01</span>Location</h3>
     <p>The postcode is turned into latitude and longitude with <a href="https://postcodes.io/" target="_blank" rel="noopener">postcodes.io</a>, built on the ONS Postcode Directory. Partial or retired postcodes such as “TW9” use the centre of that district.</p>
     <h3><span class="n">02</span>Weather history, up to this week</h3>
-    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the current year is compared with it to tell you whether this season is running early or late.</p>
+    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the last 12 months are compared with it to tell you whether this season is running early or late. Your browser keeps the 30-year record for a month and the recent weather for a few hours, so returning to a location is quick.</p>
     <p>From the normal year we work out these key dates for your location:</p>
     <ul>
-      <li><b>Last spring frost:</b> the median date of the last air frost (0&nbsp;°C or below), plus a “frost-safe” date after which 9 years in 10 had no frost.</li>
+      <li><b>Last spring frost:</b> the median date of the last frost, plus a “frost-safe” date after which 9 years in 10 had none. Weather grids smooth out clear-night frosts in hollows and on open ground, so we count any night with a grid minimum of 2&nbsp;°C or below as a likely ground frost.</li>
+      <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
-      <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 7.5&nbsp;°C. Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week, how often the soil is at its wettest, and when it is at its summer low.</li>
+      <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
+      <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture, and wet and dry spells are left out.</li>
     </ul>
     </div>
     <div>
     <h3><span class="n">03</span>Soil</h3>
-    <p>For England and Wales we query <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Across Great Britain we also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content. Where neither covers the point, as in Northern Ireland, we fall back to <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a>. These maps describe the typical soil of the area, not your plot.</p>
+    <p>For England and Wales we query <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Across Great Britain we also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content. Where neither covers the point, as in Northern Ireland, we fall back to <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a>. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
     <ul>
       <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded, and evergreens, grasses, perennials and climbers are steered towards spring.</li>
       <li><b>Sand and chalk</b> warm about a week early and drain freely, so winter planting stays open; they dry fast in summer, so spring planting closes sooner and autumn is usually better.</li>
       <li><b>Loam and silt</b> sit in between. Soil pH has little effect on timing but a large one on what will grow, so it is shown on the soil card.</li>
     </ul>
     <h3><span class="n">04</span>Plant groups</h3>
-    <p>The rows follow botanical life forms (the Raunkiær system, used for life-form records in Kew’s <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a> and World Checklist of Vascular Plants), each with a plain-English name. Within each group, rows are split by how the plant is supplied (bare-root, root-balled, container, plug, seed, bulb), because that matters more for timing than species. Every row is a vascular plant; only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
-    <p>Base windows follow Royal Horticultural Society and UK nursery guidance (bare-root from leaf-fall to bud-break, evergreens in early autumn or mid-spring, lawn seed in early autumn or mid-spring, tulips in November, tender plants after the last frost), each tied to your local dates rather than fixed months.</p>
+    <p>The groups are named after the Raunkiær life forms, the scheme Kew’s World Checklist of Vascular Plants uses for its life-form field (shown in <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a>), each with a plain-English name. They are a guide to how plants are grouped, not a strict classification: some tender bedding plants are perennials grown as annuals, for instance. Within each group, rows are split by how the plant is supplied (bare-root, root-balled, container, plug, seed, bulb), because that matters more for timing than the species does. Every row is a vascular plant; among land plants only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
+    <p>Base windows follow Royal Horticultural Society and UK nursery guidance (bare-root from leaf-fall to bud-break, evergreens in early autumn or mid-spring, Mediterranean shrubs in spring, lawn seed in early autumn or mid-spring, tulips in November, tender plants once frosts are over and nights are mild), each tied to your local dates rather than fixed months.</p>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards.</p>
     </div>
@@ -284,35 +293,47 @@
 <footer>
   <div class="wrap">
     <img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach">
-    <p>Planting calendar. Data: Open-Meteo (Copernicus ERA5), postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL), ISRIC SoilGrids. Photo — Kew Reach.</p>
+    <p>Planting calendar. Data: Open-Meteo (Copernicus ERA5), postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL), ISRIC SoilGrids. Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
   </div>
 </footer>
 <div id="tip"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 'use strict';
 /* =========================================================================
    Local Planting Calendar. Author: Nick de Lisle
    Data: postcodes.io, Open-Meteo (ERA5), Cranfield Soilscapes, BGS Soil
-   Parent Material, ISRIC SoilGrids (fallback).
+   Parent Material, ISRIC SoilGrids (fallback), OpenStreetMap (base map).
    ========================================================================= */
-
+{
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTH_START = [0,31,59,90,120,151,181,212,243,273,304,334];
 const mod = d => ((Math.round(d) % 365) + 365) % 365;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? String(s).charAt(0) + String(s).slice(1).toLowerCase() : '–';
 
+// Local calendar date (never toISOString for "today": that is UTC)
+const pad = n => String(n).padStart(2, '0');
+const localISO = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
 function doyOf(iso){ const m = +iso.slice(5,7), d = +iso.slice(8,10); if (m === 2 && d === 29) return null; return MONTH_START[m-1] + d - 1; }
 function dateLabel(doy){ const dt = new Date(Date.UTC(2025, 0, 1 + mod(doy))); return dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()]; }
-function isoDate(dt){ return dt.toISOString().slice(0,10); }
-function todayDoy(){ const n = new Date(); return doyOf(isoDate(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())))) ?? 58; }
-function weekOf(doy){ return Math.min(51, Math.floor(mod(doy) / 7)); }
+const todayDoy = () => doyOf(localISO(new Date())) ?? 58;
+const weekOf = doy => Math.min(51, Math.floor(mod(doy) / 7));
 function shiftWords(days){
   if (Math.abs(days) < 4) return 'on time';
   const w = Math.abs(days) / 7, txt = w >= 1.5 ? `${Math.round(w)} weeks` : (Math.abs(days) >= 10 ? 'about 2 weeks' : `${Math.abs(Math.round(days))} days`);
   return `${txt} ${days < 0 ? 'early' : 'late'}`;
 }
+
+// localStorage can be missing or throw (private modes, blocked storage): never let that stop the page
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); return true; } catch (e){ console.warn('Storage unavailable:', e); return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+  keys(){ try { return Object.keys(localStorage); } catch { return []; } },
+};
 
 async function fetchJSON(url, label, timeoutMs = 30000){
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
@@ -342,105 +363,132 @@ async function lookupPostcode(raw){
       const j = await fetchJSON(`https://api.postcodes.io/outcodes/${encodeURIComponent(outcode)}`, 'Outcode lookup');
       const r = j.result;
       return { label: r.outcode + ' (district centre)', lat: r.latitude, lon: r.longitude, place: (r.admin_district || []).slice(0,2).join(', '), country: (r.country || [])[0] || '' };
-    } catch { throw new Error(`Couldn't find “${raw}”. Check it's a valid UK postcode or district (e.g. TW9 3AB or TW9).\nDetail: ${e.message}`); }
+    } catch { throw new Error(`Couldn’t find “${raw}”. Check it’s a valid UK postcode or district (e.g. TW9 3AB or TW9). The Channel Islands and Isle of Man are not covered.\nDetail: ${e.message}`); }
   }
 }
 
-/* ---------------------------- 2. Weather ----------------------------- */
-async function fetchWeather(lat, lon){
-  const now = new Date(), Y = now.getFullYear();
-  const end = new Date(now.getTime() - 86400000); // yesterday: the archive runs ~1 day behind
-  const vars = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean';
-  const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${Y-30}-01-01&end_date=${isoDate(end)}&daily=${vars}&timezone=Europe%2FLondon`;
+/* ---------------------------- 2. Weather -----------------------------
+   Two requests: the 30-year normals (heavy, cached for 30 days) and the
+   last ~13 months (light, cached for the day). Open-Meteo's free tier
+   weights requests by length, so this keeps repeat visits cheap. */
+const VARS = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean';
+const K = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean' };
+async function fetchArchive(lat, lon, start, end, what){
+  const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${start}&end_date=${end}&daily=${VARS}&timezone=Europe%2FLondon&cell_selection=land`;
   for (let attempt = 0; ; attempt++){
-    try { return await fetchJSON(url, 'Open-Meteo weather archive', 60000); }
+    try { return await fetchJSON(url, `Open-Meteo weather archive (${what})`, 60000); }
     catch (e){
-      // Open-Meteo's free tier has a per-minute limit and 30 years of data counts heavily against it.
-      if (attempt < 2 && /HTTP 429/.test(e.message)){
-        for (let s = 65; s > 0; s--){ setStatus(`The free weather service is rate-limited (too many requests this minute). Retrying automatically in ${s}s…`); await new Promise(r => setTimeout(r, 1000)); }
+      if (/HTTP 429/.test(e.message) && /minut/i.test(e.message) && attempt < 2){
+        for (let s = 65; s > 0; s--){ setStatus(`The free weather service allows only a few long downloads a minute. Retrying automatically in ${s}s…`); await new Promise(r => setTimeout(r, 1000)); }
         continue;
       }
+      if (/HTTP 429/.test(e.message)) throw new Error(`The free weather service (Open-Meteo) has reached its ${/hour/i.test(e.message) ? 'hourly' : 'daily'} limit for your network. Please try again later. Locations you have already looked up today still work from this browser’s cache.\nDetail: ${e.message}`);
       throw e;
     }
   }
-}
-// Processed climate is cached per location for the day, so switching back and forth costs no API calls.
-function climateCacheKey(lat, lon){ return `pc-clim3:${lat.toFixed(2)},${lon.toFixed(2)}:${isoDate(new Date())}`; }
-function loadClimateCache(lat, lon){ try { return JSON.parse(localStorage.getItem(climateCacheKey(lat, lon)) || 'null'); } catch { return null; } }
-function saveClimateCache(lat, lon, c){
-  try {
-    const keys = Object.keys(localStorage).filter(k => k.startsWith('pc-clim'));
-    keys.filter(k => !k.endsWith(isoDate(new Date()))).forEach(k => localStorage.removeItem(k)); // drop older days
-    if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => localStorage.removeItem(k));
-    localStorage.setItem(climateCacheKey(lat, lon), JSON.stringify(c, (k, v) => v instanceof Float64Array ? Array.from(v, x => Math.round(x * 1000) / 1000) : v));
-  } catch (e){ console.warn('Could not cache climate (storage full?):', e); }
 }
 
 function smooth(a, half){
   const n = a.length, out = new Float64Array(n);
   for (let i = 0; i < n; i++){ let s = 0, c = 0; for (let k = -half; k <= half; k++){ const v = a[(i + k + n) % n]; if (Number.isFinite(v)){ s += v; c++; } } out[i] = c ? s / c : NaN; }
-  return out;
+  return Array.from(out);
 }
 const pct = (arr, p) => { const s = [...arr].sort((a,b) => a-b); return s[Math.min(s.length-1, Math.max(0, Math.round(p * (s.length-1))))]; };
 const argmin = a => { let b = 0; for (let i = 1; i < a.length; i++) if (a[i] < a[b]) b = i; return b; };
 const argmax = a => { let b = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[b]) b = i; return b; };
 
-function buildClimate(w){
-  const D = w.daily, t = D.time, Y = new Date().getFullYear();
-  const keys = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean' };
-  const sum = {}, cnt = {}; for (const k in keys){ sum[k] = new Float64Array(365); cnt[k] = new Float64Array(365); }
-  const frozenN = new Float64Array(365), frostN = new Float64Array(365), nYearDays = new Float64Array(365);
-  const tminByYear = {};
-  // Saturation threshold: this location's wettest 10% of days (used to find the core waterlogging weeks)
-  const smAll = D[keys.sm].filter(v => v != null), smP90 = pct(smAll, 0.9);
+function buildNormals(w){
+  const D = w.daily, t = D.time;
+  const sum = {}, cnt = {}; for (const k in K){ sum[k] = new Float64Array(365); cnt[k] = new Float64Array(365); }
+  const frozenN = new Float64Array(365), frostN = new Float64Array(365), nDays = new Float64Array(365);
+  const smAll = D[K.sm].filter(v => v != null);
+  const smP90 = smAll.length ? pct(smAll, 0.9) : 0, smP02 = smAll.length ? pct(smAll, 0.02) : 0;
   const satN = new Float64Array(365), smDays = new Float64Array(365);
-  const cur = { st: new Array(365).fill(null), tmean: new Array(365).fill(null), sm: new Array(365).fill(null), rain: new Array(365).fill(null), tmin: new Array(365).fill(null), lastDoy: -1, lastDate: null };
+  const tminByYear = {};
   for (let i = 0; i < t.length; i++){
     const y = +t[i].slice(0,4), d = doyOf(t[i]); if (d == null) continue;
-    if (y === Y){
-      for (const k of ['st','tmean','sm','rain','tmin']) cur[k][d] = D[keys[k]][i];
-      if (D[keys.tmean][i] != null){ cur.lastDoy = d; cur.lastDate = t[i]; }
-      continue;
-    }
-    for (const k in keys){ const v = D[keys[k]][i]; if (v != null){ sum[k][d] += v; cnt[k][d]++; } }
-    const tm = D[keys.tmin][i], s = D[keys.st][i], smv = D[keys.sm][i];
+    for (const k in K){ const v = D[K[k]][i]; if (v != null){ sum[k][d] += v; cnt[k][d]++; } }
+    const tm = D[K.tmin][i], s = D[K.st][i], smv = D[K.sm][i];
     if (smv != null){ smDays[d]++; if (smv >= smP90) satN[d]++; }
     if (tm != null){
-      nYearDays[d]++;
+      nDays[d]++;
       if (tm <= 0) frostN[d]++;
       if ((s != null && s <= 0.5) || tm <= -4) frozenN[d]++;
       (tminByYear[y] ||= new Array(365).fill(null))[d] = tm;
     }
   }
   const clim = {};
-  for (const k in keys){ const m = new Float64Array(365); for (let d = 0; d < 365; d++) m[d] = cnt[k][d] ? sum[k][d] / cnt[k][d] : NaN; clim[k] = smooth(smooth(m, 7), 7); }
-  const frozen = smooth(Array.from(frozenN, (v, d) => nYearDays[d] ? v / nYearDays[d] : 0), 5);
-  const frost  = smooth(Array.from(frostN,  (v, d) => nYearDays[d] ? v / nYearDays[d] : 0), 5);
-  // Per-year frost dates
-  const LFs = [], FFs = [];
+  for (const k in K){ const m = new Array(365); for (let d = 0; d < 365; d++) m[d] = cnt[k][d] ? sum[k][d] / cnt[k][d] : NaN; clim[k] = smooth(smooth(m, 7), 7); }
+  const frozen = smooth(Array.from(frozenN, (v, d) => nDays[d] ? v / nDays[d] : 0), 5);
+  const frost  = smooth(Array.from(frostN,  (v, d) => nDays[d] ? v / nDays[d] : 0), 5);
+  // Frost dates use a ground-frost proxy (2 m minimum <= 2 °C): reanalysis grid cells smooth out
+  // clear-night radiation frosts, so a 0 °C air-frost test gives last-frost dates that are too early.
+  const LFs = [], FFs = []; let frostFreeYears = 0;
   for (const y in tminByYear){
     const a = tminByYear[y]; if (a.filter(v => v != null).length < 330) continue;
-    let lf = 0; for (let d = 0; d < 181; d++) if (a[d] != null && a[d] <= 0) lf = d;
-    let ff = 364; for (let d = 181; d < 365; d++) if (a[d] != null && a[d] <= 0){ ff = d; break; }
-    LFs.push(lf); FFs.push(ff);
+    let lf = -1; for (let d = 0; d < 181; d++) if (a[d] != null && a[d] <= 2) lf = d;
+    let ff = 365; for (let d = 181; d < 365; d++) if (a[d] != null && a[d] <= 2){ ff = d; break; }
+    if (lf < 0) frostFreeYears++;
+    LFs.push(Math.max(lf, 0)); FFs.push(Math.min(ff, 364));
   }
-  // Soil-moisture index: 0 = driest point of normal year, 1 = wettest
-  const smMin = Math.min(...clim.sm), smMax = Math.max(...clim.sm);
-  const wetIdx = Array.from(clim.sm, v => (v - smMin) / Math.max(1e-6, smMax - smMin));
-  const satRaw = smooth(Array.from(satN, (v, d) => smDays[d] ? v / smDays[d] : 0), 14);
-  const satMax = Math.max(...satRaw) || 1;
-  const sat = Array.from(satRaw, v => v / satMax); // 1 = the week most often saturated
+  // Soil moisture: an ocean-dominated grid cell has no soil water at all
+  const smOK = smAll.length > 300 && (smP90 - smP02) > 0.02;
+  const sat = (() => { const raw = smooth(Array.from(satN, (v, d) => smDays[d] ? v / smDays[d] : 0), 14); const mx = Math.max(...raw) || 1; return raw.map(v => smOK ? v / mx : 0); })();
+  // Plant-available water, approximated from the site's own record: field capacity = its 90th percentile
+  // (the drained winter level), wilting point = 45% of that (typical of medium soils in ERA5's land model).
+  const fc = smP90, wp = smP90 * 0.45;
+  const avail = clim.sm.map(v => smOK ? clamp((v - wp) / Math.max(1e-6, fc - wp), 0, 1) : 1);
   return {
-    clim, frozen, frost, wetIdx, sat, cur, years: LFs.length,
-    firstYear: Y - 30, lastYear: Y - 1,
-    LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), FF10: pct(FFs, .1),
-    elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude,
+    v: 4, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
+    firstYear: +t[0].slice(0,4), lastYear: +t[t.length-1].slice(0,4),
+    LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), frostRare: frostFreeYears > LFs.length / 2,
+    elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude, fetched: Date.now(),
   };
 }
 
+// Last 12 months, indexed by day of year, for "this week" and the chart overlay
+function buildRecent(w){
+  const D = w.daily, t = D.time;
+  const cur = { st: new Array(365).fill(null), tmean: new Array(365).fill(null), sm: new Array(365).fill(null), rain: new Array(365).fill(null), lastDoy: -1, lastDate: null };
+  let lastI = -1; for (let i = t.length - 1; i >= 0; i--) if (D[K.tmean][i] != null){ lastI = i; break; }
+  if (lastI < 0) return cur;
+  for (let i = Math.max(0, lastI - 364); i <= lastI; i++){
+    const d = doyOf(t[i]); if (d == null) continue;
+    cur.st[d] = D[K.st][i]; cur.tmean[d] = D[K.tmean][i]; cur.sm[d] = D[K.sm][i]; cur.rain[d] = D[K.rain][i];
+  }
+  cur.lastDoy = doyOf(t[lastI]) ?? doyOf(t[lastI - 1]); cur.lastDate = t[lastI];
+  return cur;
+}
+
+const cacheKey = (kind, lat, lon) => `pc-${kind}5:${lat.toFixed(2)},${lon.toFixed(2)}`;
+function cacheGet(key, maxAgeMs){ try { const o = JSON.parse(store.get(key) || 'null'); return o && Date.now() - o.at < maxAgeMs ? o.data : null; } catch { return null; } }
+function cachePut(key, data){
+  const keys = store.keys().filter(k => k.startsWith('pc-norm') || k.startsWith('pc-rec') || k.startsWith('pc-clim'));
+  for (const k of keys) if (!/^pc-(norm|rec)5:/.test(k)) store.del(k);            // old formats
+  const same = keys.filter(k => k.slice(0, 8) === key.slice(0, 8));
+  if (same.length > 15) same.slice(0, same.length - 15).forEach(k => store.del(k)); // keep the cache small
+  store.set(key, JSON.stringify({ at: Date.now(), data }));
+}
+async function getClimate(loc){
+  const now = new Date(), Y = now.getFullYear();
+  const yest = localISO(new Date(now.getTime() - 86400000));
+  let normals = cacheGet(cacheKey('norm', loc.lat, loc.lon), 30 * 864e5);
+  if (normals && normals.lastYear !== Y - 1) normals = null;                        // new year: rebuild
+  let recent = cacheGet(cacheKey('rec', loc.lat, loc.lon), 6 * 3600e3);
+  const [nw, rw] = await Promise.all([
+    normals ? null : fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'),
+    recent ? null : fetchArchive(loc.lat, loc.lon, localISO(new Date(now.getTime() - 400 * 864e5)), yest, 'last 12 months'),
+  ]);
+  if (nw){ normals = buildNormals(nw); cachePut(cacheKey('norm', loc.lat, loc.lon), normals); }
+  if (rw){ recent = buildRecent(rw); cachePut(cacheKey('rec', loc.lat, loc.lon), recent); }
+  return { ...normals, cur: recent };
+}
+
 /* ---------------------------- 3. Soil -------------------------------- */
+const SOILSCAPES_URL = 'https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer';
+const BGS_WMS = 'https://map.bgs.ac.uk/arcgis/services/UKSO/UKSO_BGS/MapServer/WMSServer';
 async function fetchSoilscapes(lat, lon){
-  const url = `https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/0/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SOILSCAPE,URL&returnGeometry=false&f=json`;
+  const url = `${SOILSCAPES_URL}/0/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SOILSCAPE,URL&returnGeometry=false&f=json`;
   const j = await fetchJSON(url, 'Cranfield Soilscapes', 20000);
   const f = (j.features || [])[0];
   if (!f || !f.attributes.SOILSCAPE || /unclassified|water/i.test(f.attributes.SOILSCAPE)) return null;
@@ -449,7 +497,7 @@ async function fetchSoilscapes(lat, lon){
 async function fetchBGS(lat, lon){
   const L = 'Parent.Material.Soil.texture.simple';
   const bbox = [lat - .001, lon - .001, lat + .001, lon + .001].join(',');
-  const url = `https://map.bgs.ac.uk/arcgis/services/UKSO/UKSO_BGS/MapServer/WMSServer?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=${L}&query_layers=${L}&styles=&crs=EPSG:4326&bbox=${bbox}&width=3&height=3&i=1&j=1&info_format=application/geo%2Bjson`;
+  const url = `${BGS_WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=${L}&query_layers=${L}&styles=&crs=EPSG:4326&bbox=${bbox}&width=3&height=3&i=1&j=1&info_format=application/geo%2Bjson`;
   const j = await fetchJSON(url, 'BGS Soil Parent Material', 20000);
   const f = (j.features || [])[0];
   return f ? f.properties : null;
@@ -471,26 +519,58 @@ const TEX = {
   peat:  { label:'Peaty (organic)',             spring:14, autumn: 3, dry:0.8  },
 };
 const DRAIN = {
-  free:    { label:'Free-draining',                    wet:0.25 },
-  impeded: { label:'Slow-draining, seasonally wet',    wet:0.8 },
+  free:    { label:'Free-draining',                       wet:0.25 },
+  impeded: { label:'Slow-draining, seasonally wet',       wet:0.8 },
   wet:     { label:'High water table, often waterlogged', wet:1.0 },
 };
-
+// All 27 Cranfield Soilscapes classes: [texture, drainage, pH]. Texture is the planting-relevant topsoil behaviour.
+const PH = { vacid:'Very acid (about pH 3.5–5)', acid:'Acid (about pH 5–6)', slacid:'Slightly acid (about pH 6–6.5)', base:'Slightly acid to neutral (about pH 6–7)',
+             lime:'Lime-rich / alkaline (about pH 7.5–8.3)', vari:'Variable, often near neutral', fen:'Neutral to alkaline, often lime-rich', salt:'Saline, near neutral to alkaline' };
+const SOILSCAPES = {
+  'blanket bog peat soils': ['peat','wet',PH.vacid],
+  'fen peat soils': ['peat','wet',PH.fen],
+  'freely draining acid loamy soils over rock': ['loam','free',PH.acid],
+  'freely draining floodplain soils': ['loam','free',PH.vari],
+  'freely draining lime-rich loamy soils': ['loam','free',PH.lime],
+  'freely draining sandy breckland soils': ['sand','free','Variable: acid to lime-rich'],
+  'freely draining slightly acid but base-rich soils': ['loam','free',PH.base],
+  'freely draining slightly acid loamy soils': ['loam','free',PH.slacid],
+  'freely draining slightly acid sandy soils': ['sand','free',PH.slacid],
+  'freely draining very acid sandy and loamy soils': ['sand','free',PH.vacid],
+  'lime-rich loamy and clayey soils with impeded drainage': ['clay','impeded',PH.lime],
+  'loamy and clayey floodplain soils with naturally high groundwater': ['clay','wet',PH.vari],
+  'loamy and clayey soils of coastal flats with naturally high groundwater': ['clay','wet','Near neutral to lime-rich'],
+  'loamy and sandy soils with naturally high groundwater and a peaty surface': ['sand','wet',PH.acid],
+  'loamy soils with naturally high groundwater': ['loam','wet',PH.vari],
+  'naturally wet very acid sandy and loamy soils': ['sand','wet',PH.vacid],
+  'raised bog peat soils': ['peat','wet',PH.vacid],
+  'restored soils mostly from quarry and opencast spoil': ['loam','impeded','Variable'],
+  'saltmarsh soils': ['clay','wet',PH.salt],
+  'sand dune soils': ['sand','free','Variable, often lime-rich (shell sand)'],
+  'shallow lime-rich soils over chalk or limestone': ['chalk','free',PH.lime],
+  'shallow very acid peaty soils over rock': ['peat','free',PH.vacid],
+  'slightly acid loamy and clayey soils with impeded drainage': ['clay','impeded',PH.slacid],
+  'slowly permeable seasonally wet acid loamy and clayey soils': ['clay','impeded',PH.acid],
+  'slowly permeable seasonally wet slightly acid but base-rich loamy and clayey soils': ['clay','impeded',PH.base],
+  'slowly permeable wet very acid upland soils with a peaty surface': ['loam','wet',PH.vacid],
+  'very acid loamy upland soils with a wet peaty surface': ['loam','wet',PH.vacid],
+};
 function classifySoil(ss, bgs, sg){
-  let texture = null, drainage = null, ph = null, phText = null; const basis = [];
+  let texture = null, drainage = null, phText = null; const basis = [];
   if (ss){
-    const n = ss.name.toLowerCase();
-    texture = /peat/.test(n) ? 'peat' : /chalk|limestone/.test(n) ? 'chalk' : /sand/.test(n) && !/loamy and clayey/.test(n) ? 'sand' : /clayey/.test(n) ? 'clay' : 'loam';
-    drainage = /peat|groundwater|saltmarsh|bog|naturally wet|wet peaty|coastal flats/.test(n) ? 'wet'
-             : /impeded|slowly permeable|seasonally wet/.test(n) ? 'impeded' : 'free';
-    phText = /very acid/.test(n) ? 'Very acid (about pH 4–5)' : /lime-rich|chalk|limestone/.test(n) ? 'Lime-rich / alkaline (about pH 7.5–8.3)'
-           : /slightly acid/.test(n) ? 'Slightly acid (about pH 6–6.5)' : /base-rich/.test(n) ? 'Near neutral' : /acid/.test(n) ? 'Acid (about pH 5–6)' : /saltmarsh/.test(n) ? 'Saline' : null;
+    const n = ss.name.toLowerCase().trim(), hit = SOILSCAPES[n];
+    if (hit) [texture, drainage, phText] = hit;
+    else { // unknown future class: best-effort keywords
+      texture = /peat soils|bog/.test(n) ? 'peat' : /chalk|limestone/.test(n) ? 'chalk' : /clayey/.test(n) ? 'clay' : /sand/.test(n) ? 'sand' : 'loam';
+      drainage = /groundwater|wet|bog|saltmarsh/.test(n) ? 'wet' : /impeded|slowly permeable/.test(n) ? 'impeded' : 'free';
+      phText = /very acid/.test(n) ? PH.vacid : /lime-rich|chalk/.test(n) ? PH.lime : /base-rich/.test(n) ? PH.base : /slightly acid/.test(n) ? PH.slacid : /acid/.test(n) ? PH.acid : null;
+    }
     basis.push('Soilscapes');
   }
   if (bgs){
     const g = (bgs.SOIL_GROUP || '').toUpperCase(), tx = (bgs.SIMPLE_TEX || '').toUpperCase(), desc = (bgs.ESB_DESC || '').toUpperCase();
     let bt = /PEAT/.test(desc) || /ORGANIC/.test(tx) ? 'peat' : /^HEAVY/.test(g) || /^CLAY\b/.test(tx) ? 'clay' : /^LIGHT/.test(g) && /SAND/.test(tx) && !/CLAY/.test(tx) ? 'sand' : /SILT/.test(tx) && !/CLAY/.test(tx) ? 'silt' : 'loam';
-    if (bgs.CACO3_RANK && !/NONE|NA/.test(bgs.CACO3_RANK) && /CHALK|LIMESTONE/.test(desc + ' ' + (bgs.GEN_PMLITH || '')) && /SHALLOW/.test(bgs.SOIL_DEPTH || '')) bt = 'chalk';
+    if (bgs.CACO3_RANK && !/NONE|^NA$/.test(bgs.CACO3_RANK) && /CHALK|LIMESTONE/.test(desc + ' ' + (bgs.GEN_PMLITH || '')) && /SHALLOW/.test(bgs.SOIL_DEPTH || '')) bt = 'chalk';
     if (!texture) texture = bt;
     if (!drainage) drainage = bt === 'clay' ? 'impeded' : bt === 'peat' ? 'wet' : 'free';
     if (!phText && bgs.CACO3_RANK) phText = /NONE/.test(bgs.CACO3_RANK) ? 'No free lime (neutral to acid)' : `Lime present (${bgs.CACO3_RANK.toLowerCase()}), likely alkaline`;
@@ -502,104 +582,109 @@ function classifySoil(ss, bgs, sg){
     drainage = texture === 'clay' ? 'impeded' : texture === 'peat' ? 'wet' : 'free';
     basis.push('SoilGrids');
   }
-  if (sg && sg.phh2o != null){ ph = sg.phh2o; if (!phText) phText = `About pH ${ph.toFixed(1)}`; }
+  if (sg && sg.phh2o != null && !phText) phText = `About pH ${sg.phh2o.toFixed(1)}`;
   return { texture: texture || 'loam', drainage: drainage || 'free', phText, basis, mapped: !!texture };
 }
 
 /* ------------------------- 4. Plant groups --------------------------- */
-// Windows: [fromDoy, toDoy, level(2 best / 1 possible), seasonTag]. Uses local markers M.
+// Windows: [fromDoy, toDoy, level (2 best, 1 possible), seasonTag]. Built from local markers M.
+// M.TS = tender-safe: frost-safe date, nights above 7 °C and soil at 10 °C, whichever is latest.
 const W = (a, b, l, tag = '') => [a, b, l, tag];
 const GROUPS = [
-  { id:'trees',  name:'Trees',                           bot:'Phanerophytes: woody plants with buds well above ground' },
-  { id:'hedges', name:'Hedges',                          bot:'Phanerophytes planted as a line' },
-  { id:'shrubs', name:'Shrubs, roses & climbers',        bot:'Nanophanerophytes and climbing phanerophytes' },
-  { id:'herbs',  name:'Perennials, grasses & ferns',     bot:'Hemicryptophytes (buds at soil level) and pteridophytes' },
-  { id:'seed',   name:'Lawns, meadows & seed',           bot:'Poaceae and wildflower seed mixes' },
-  { id:'bulbs',  name:'Bulbs, corms & tubers',           bot:'Geophytes: buds below ground in a storage organ' },
-  { id:'annual', name:'Annuals & bedding',               bot:'Therophytes: survive the bad season as seed' },
-  { id:'water',  name:'Pond & bog plants',               bot:'Hydrophytes and helophytes' },
+  { id:'trees',  name:'Trees',                       bot:'Phanerophytes: woody plants with buds well above ground' },
+  { id:'hedges', name:'Hedges',                      bot:'Phanerophytes planted as a line' },
+  { id:'shrubs', name:'Shrubs, roses & climbers',    bot:'Phanerophytes and chamaephytes (low woody plants such as lavender)' },
+  { id:'herbs',  name:'Perennials, grasses & ferns', bot:'Hemicryptophytes: buds at soil level; ferns are pteridophytes' },
+  { id:'seed',   name:'Lawns, meadows & seed',       bot:'Grasses (Poaceae) and wildflower seed mixes' },
+  { id:'bulbs',  name:'Bulbs, corms & tubers',       bot:'Geophytes: buds below ground in a storage organ' },
+  { id:'annual', name:'Annuals & bedding',           bot:'Therophytes (live one season) and tender plants grown as annuals' },
+  { id:'water',  name:'Pond & bog plants',           bot:'Hydrophytes and helophytes' },
 ];
 const ALL_YEAR = [0, 364];
 const CATS = [
   // Trees
   { id:'whips', g:'trees', name:'Bare-root whips & transplants', act:'Plant', ex:'Young trees, 40–120 cm, sold with bare roots for woodland, shelter belts and hedgerow trees: oak, birch, rowan, hazel, field maple.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+7, 1, 'win')] },
-  { id:'brtree', g:'trees', name:'Bare-root standard & feathered trees', act:'Plant', ex:'Larger single trees lifted without soil (feathered = side branches kept). Stake on planting.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-21, 2, 'win'), W(M.DS-7, M.DE, 1, 'win')] },
+    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+14, 1, 'win')] },
+  { id:'brtree', g:'trees', name:'Bare-root standard & feathered trees', act:'Plant', ex:'Larger single trees lifted without soil (feathered means side branches are kept). Stake them when planting.', bare:1, wetS:1,
+    rule:M => [W(M.DS+7, M.DE-21, 2, 'win'), W(M.DS-7, M.DE+7, 1, 'win')] },
   { id:'fruit', g:'trees', name:'Bare-root fruit trees & bushes', act:'Plant', ex:'Apples, pears, plums, cherries, plus currants, gooseberries and raspberry canes.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+10, 1, 'win')] },
+    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+14, 1, 'win')] },
   { id:'rbtree', g:'trees', name:'Root-balled trees', act:'Plant', ex:'Field-grown trees lifted with soil in hessian. Bigger instant effect; heavy to handle.', wetS:1,
     rule:M => [W(M.DS-21, M.DS+42, 2, 'aut'), W(M.DE-35, M.DE, 2, 'spr'), W(M.DS-35, M.DE+14, 1, 'win')] },
-  { id:'ctree', g:'trees', name:'Container-grown trees', act:'Plant', ex:'Trees grown in pots. Can go in at most times of year if you water well, but autumn is easiest.', wetS:1,
+  { id:'ctree', g:'trees', name:'Container-grown trees', act:'Plant', ex:'Trees grown in pots. They can go in at most times of year if you water well, but autumn is easiest.', wetS:1,
     rule:M => [W(M.s12d-14, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+21, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'conifer', g:'trees', name:'Conifers & evergreen trees', act:'Plant', ex:'Gymnosperms (pine, yew, Scots pine, cedar) and broadleaf evergreens (holly, holm oak). Need warm soil to root before winter wind.', wetS:1, pref:1,
-    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(M.s12d-35, M.DS+30, 1, 'aut'), W(M.s6u, M.s12u+30, 1, 'spr')] },
+  { id:'conifer', g:'trees', name:'Conifers & evergreen trees', act:'Plant', ex:'Gymnosperms (pines, yew, cedar) and broadleaf evergreens (holly, holm oak). Evergreens lose water through their leaves all winter, so they need warm soil to root before it.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(M.s12d-35, M.s8d, 1, 'aut'), W(M.s6u, M.s12u+30, 1, 'spr')] },
   // Hedges
-  { id:'hedgebr', g:'hedges', name:'Native mixed hedging, bare-root', act:'Plant', ex:'Hawthorn, blackthorn, hazel, dog rose, field maple, beech and hornbeam whips (usually 2–3 per metre). Earlier is better: losses rise in late winter.', bare:1, wetS:1,
+  { id:'hedgebr', g:'hedges', name:'Native mixed hedging, bare-root', act:'Plant', ex:'Hawthorn, blackthorn, hazel, dog rose, field maple, beech and hornbeam whips, about 5–6 per metre in a staggered double row. Earlier is better: losses rise in late winter.', bare:1, wetS:1,
     rule:M => [W(M.DS, M.DE-21, 2, 'win'), W(M.DS-14, M.DE+7, 1, 'win')] },
   { id:'hedgeev', g:'hedges', name:'Evergreen hedging', act:'Plant', ex:'Yew, holly, box, privet, laurel, Portuguese laurel: root-balled or pot-grown.', wetS:1, pref:1,
-    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(M.s12d-35, M.DS+40, 1, 'aut'), W(M.s6u, M.LF90+40, 1, 'spr')] },
+    rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(M.s12d-35, M.DS+40, 1, 'aut'), W(M.s6u, M.LF90+40, 1, 'spr')] },
   // Shrubs
   { id:'shrubd', g:'shrubs', name:'Deciduous shrubs (pot-grown)', act:'Plant', ex:'Dogwood, buddleja, hydrangea, philadelphus, viburnum, spiraea.', wetS:1,
     rule:M => [W(M.s12d-7, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+28, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'shrube', g:'shrubs', name:'Evergreen shrubs (pot-grown)', act:'Plant', ex:'Choisya, pittosporum, sarcococca, hebe, skimmia, rhododendron (acid soil), lavender and rosemary (dry soil).', wetS:1, pref:1,
-    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'shrube', g:'shrubs', name:'Evergreen shrubs (pot-grown)', act:'Plant', ex:'Choisya, sarcococca, skimmia, viburnum tinus, osmanthus, and rhododendron and camellia on acid soil.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'medit', g:'shrubs', name:'Mediterranean & borderline-hardy shrubs', act:'Plant', ex:'Lavender, rosemary, cistus, sage, hebe, pittosporum. They need to root in warm soil before their first winter, so plant in spring.', wetS:1,
+    rule:M => [W(M.s10u, M.s12u+30, 2, 'spr'), W(M.s8u, M.s12d, 1, 'spr')] },
   { id:'roses', g:'shrubs', name:'Bare-root roses', act:'Plant', ex:'Shrub, climbing and rambling roses sold dormant without soil.', bare:1, wetS:1,
     rule:M => [W(M.DS, M.DE-14, 2, 'win'), W(M.DS-14, M.DE+14, 1, 'win')] },
-  { id:'climb', g:'shrubs', name:'Climbers & wall shrubs', act:'Plant', ex:'Clematis, honeysuckle, ivy, climbing hydrangea, wisteria. Plant 30–45 cm from walls, where soil stays drier.', wetS:1, pref:1,
+  { id:'climb', g:'shrubs', name:'Climbers & wall shrubs', act:'Plant', ex:'Clematis, honeysuckle, ivy, climbing hydrangea, wisteria. Plant 30–45 cm out from a wall: the soil right at its base stays dry.', wetS:1, pref:1,
     rule:M => [W(M.s12d-14, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
   // Herbaceous
-  { id:'perenn', g:'herbs', name:'Hardy herbaceous perennials', act:'Plant', ex:'Plants that die down each winter and regrow: geraniums, salvias, asters, echinacea, hellebores.', wetS:1, pref:1,
+  { id:'perenn', g:'herbs', name:'Hardy herbaceous perennials', act:'Plant', ex:'Plants that die back in winter and regrow from the base: hardy geraniums, asters, echinacea, rudbeckia, phlox.', wetS:1, pref:1,
     rule:M => [W(M.s12d-28, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+21, 2, 'spr'), W(M.s6u, M.s6d, 1)] },
-  { id:'grassc', g:'herbs', name:'Ornamental grasses, cool-season', act:'Plant', ex:'Grow in spring and autumn: Festuca, Deschampsia, Calamagrostis, Stipa tenuissima, Carex (a sedge).', wetS:1, pref:1,
+  { id:'grassc', g:'herbs', name:'Ornamental grasses, cool-season', act:'Plant', ex:'Grow in spring and autumn: Festuca, Deschampsia, Calamagrostis, Nassella (Stipa) tenuissima, and Carex (a sedge, not a true grass).', wetS:1, pref:1,
     rule:M => [W(M.s12d-28, M.s10d, 2, 'aut'), W(M.s8u, M.s12u, 2, 'spr'), W(M.s6u, M.s6d, 1)] },
-  { id:'grassw', g:'herbs', name:'Ornamental grasses, warm-season', act:'Plant', ex:'Start growing late and dislike cold wet roots: Miscanthus, Panicum, Pennisetum, Molinia. Spring only.', wetS:1,
+  { id:'grassw', g:'herbs', name:'Ornamental grasses, warm-season', act:'Plant', ex:'Start growing late in spring, so plant once they are in active growth: Miscanthus, Panicum, Cenchrus (Pennisetum), Molinia.', wetS:1,
     rule:M => [W(M.s10u, M.LF90+42, 2, 'spr'), W(M.s8u, M.s12d-14, 1, 'spr')] },
-  { id:'ferns', g:'herbs', name:'Ferns', act:'Plant', ex:'Pteridophytes (spore-bearing vascular plants): male fern, hart’s-tongue, soft shield fern. Best as fronds unfurl, in moist shade.', wetS:0,
+  { id:'ferns', g:'herbs', name:'Ferns', act:'Plant', ex:'Spore-bearing vascular plants (pteridophytes): male fern, hart’s-tongue, soft shield fern. Best as fronds unfurl, in moist shade.',
     rule:M => [W(M.s8u, M.s12u+21, 2, 'spr'), W(M.s12d-21, M.s10d, 1, 'aut'), W(M.s6u, M.s8d, 1)] },
-  { id:'plugs', g:'herbs', name:'Wildflower plugs', act:'Plant', ex:'Small cell-grown native plants for meadows, verges and lawns: knapweed, ox-eye daisy, cowslip, bird’s-foot trefoil, yellow rattle.', wetS:1,
+  { id:'plugs', g:'herbs', name:'Wildflower plugs', act:'Plant', ex:'Small cell-grown native perennials for meadows, verges and lawns: knapweed, ox-eye daisy, cowslip, bird’s-foot trefoil, field scabious.', wetS:1,
     rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u, 2, 'spr'), W(M.s12d-45, M.DS+30, 1, 'aut'), W(M.s6u, M.s12u+21, 1, 'spr')] },
   // Seed
-  { id:'lawn', g:'seed', name:'Lawn & amenity grass seed', act:'Sow', ex:'Ryegrass, fescue and bent mixes. Needs topsoil around 8–10 °C or warmer and some rain. Early autumn usually beats spring.', seed:1, wetS:1,
-    rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s10u, M.s12u+21, 2, 'spr'), W(M.s12d-60, M.s8d, 1, 'aut'), W(M.s8u, M.s12u+40, 1, 'spr')] },
+  { id:'lawn', g:'seed', name:'Lawn & amenity grass seed', act:'Sow', ex:'Ryegrass, fescue and bent mixes. Germinates best in warm, moist soil (at least 7–8 °C), so early autumn usually beats spring. Water the seedbed in dry spells.', seed:1, wetS:1,
+    rule:M => [W(M.s12d-49, M.s12d, 2, 'aut'), W(M.s10u, M.s12u+21, 2, 'spr'), W(M.s12d-63, M.s10d, 1, 'aut'), W(M.s8u, M.s12u+40, 1, 'spr')] },
   { id:'turf', g:'seed', name:'Turf (laying rolls)', act:'Lay', ex:'Ready-grown grass. Lay any time the ground isn’t frozen, waterlogged or baking dry.', wetS:1,
     rule:M => [W(M.s12d-21, M.DS+30, 2, 'aut'), W(M.s6u, M.s10u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many need a winter chill before they germinate, so autumn sowing is best.', seed:1, wetS:1,
+  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many, including yellow rattle (which must be sown fresh in autumn), need a winter chill to germinate, so autumn sowing is best.', seed:1, wetS:1,
     rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s10d, M.s8d, 1, 'aut'), W(M.s8u, M.s12u+14, 1, 'spr')] },
   { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Needs bare, disturbed soil.', seed:1, wetS:1,
     rule:M => [W(M.s8u, M.s12u, 2, 'spr'), W(M.s12d-28, M.s10d, 1, 'aut')] },
   // Bulbs
-  { id:'bulbsp', g:'bulbs', name:'Spring-flowering bulbs', act:'Plant', ex:'Daffodils, crocus, alliums, hyacinths, fritillaries, camassia: plant at 2–3× the bulb’s depth.', wetS:1,
+  { id:'bulbsp', g:'bulbs', name:'Spring-flowering bulbs', act:'Plant', ex:'Daffodils, crocus, alliums, hyacinths, fritillaries, camassia. Plant at a depth of two to three times the bulb’s own height.', wetS:1,
     rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s12d-50, M.s6d, 1, 'aut')] },
   { id:'tulips', g:'bulbs', name:'Tulips', act:'Plant', ex:'Plant later than other bulbs, once the soil has cooled. That cuts the fungal disease tulip fire.', wetS:1,
     rule:M => [W(M.s10d, M.DS+30, 2, 'aut'), W(M.s12d-14, M.s6d+21, 1, 'aut')] },
-  { id:'green', g:'bulbs', name:'Snowdrops & bluebells “in the green”', act:'Plant', ex:'Sold just after flowering with leaves still on, which establishes far better than dry bulbs. Native bluebells only (not Spanish).', wetS:0,
+  { id:'green', g:'bulbs', name:'Snowdrops & bluebells “in the green”', act:'Plant', ex:'Snowdrops are sold just after flowering with leaves on, bluebells around flowering time; both establish far better than dry bulbs. Native bluebells are protected from wild collection, so buy nursery-grown stock (never Spanish bluebells).',
     rule:M => [W(M.s6u-14, M.s8u, 2, 'spr'), W(M.s6u-28, M.s8u+14, 1, 'spr')] },
-  { id:'bulbsu', g:'bulbs', name:'Summer-flowering bulbs & tubers', act:'Plant', ex:'Lilies, gladioli, dahlias, cannas, crocosmia. Tender ones only once the risk of frost has passed.', wetS:1,
-    rule:M => [W(M.s10u, M.LF90+28, 2, 'spr'), W(M.s8u, M.LF90+50, 1, 'spr')] },
+  { id:'bulbsu', g:'bulbs', name:'Summer-flowering bulbs & tubers', act:'Plant', ex:'Lilies (bulbs), gladioli and crocosmia (corms), dahlias (tuberous roots), cannas (rhizomes). Tender kinds only once frost risk has passed; lilies can also go in during autumn.', wetS:1,
+    rule:M => [W(Math.max(M.s10u, M.TS-14), M.TS+28, 2, 'spr'), W(M.s8u, M.TS+50, 1, 'spr'), W(M.s12d-21, M.s10d, 1, 'aut')] },
   // Annuals
-  { id:'hardyann', g:'annual', name:'Hardy annuals, sown direct', act:'Sow', ex:'Calendula, nigella, nasturtium, sweet peas (outdoors), sunflowers: sow where they are to flower.', seed:1, wetS:1,
+  { id:'hardyann', g:'annual', name:'Hardy annuals, sown direct', act:'Sow', ex:'Cornflower, calendula, love-in-a-mist (nigella), field poppy, sweet peas: sow where they are to flower.', seed:1, wetS:1,
     rule:M => [W(M.s8u, M.s10u+21, 2, 'spr'), W(M.s10u+21, M.s12u+45, 1, 'spr'), W(M.s12d-28, M.s10d, 1, 'aut')] },
-  { id:'tender', g:'annual', name:'Half-hardy annuals & tender bedding', act:'Plant', ex:'Cosmos, petunias, begonias, zinnias, tender salvias. Killed by frost, so plant only after the frost-safe date.', wetS:0,
-    rule:M => [W(M.LF90, M.LF90+35, 2, 'spr'), W(M.LF90+35, M.LF90+80, 1, 'spr')] },
+  { id:'tender', g:'annual', name:'Half-hardy annuals & tender bedding', act:'Plant', ex:'Cosmos, petunias, begonias, zinnias, tender salvias; also sow nasturtiums and sunflowers outdoors from now. Killed by frost and checked by cold nights.',
+    rule:M => [W(M.TS, M.TS+35, 2, 'spr'), W(M.TS+35, M.TS+80, 1, 'spr')] },
   // Water
   { id:'aquatic', g:'water', name:'Pond, marginal & bog plants', act:'Plant', ex:'Water lilies, flag iris, marsh marigold, purple loosestrife. Plant once the water has warmed and growth is under way.', dryOK:1,
     rule:M => [W(M.s12u, M.s12u+60, 2, 'spr'), W(M.s10u, M.s12d, 1, 'spr')] },
 ];
 
 /* -------------------- 5. Season engine (sliders + soil) -------------------- */
-const state = { loc:null, climate:null, soilRaw:null, soil:null, shownCats:new Set(JSON.parse(localStorage.getItem('pc-shown') || 'null') || CATS.map(c => c.id)) };
+let shownInit = null; try { shownInit = JSON.parse(store.get('pc-shown') || 'null'); } catch {}
+const state = { loc:null, climate:null, soilRaw:null, soil:null, shownCats: new Set(Array.isArray(shownInit) ? shownInit.filter(id => CATS.some(c => c.id === id)).concat(CATS.filter(c => !shownInit.includes(c.id) && c.id === 'medit').map(c => c.id)) : CATS.map(c => c.id)) };
 
 // Blend weight: 1 near late Nov (autumn/winter transition), 0 near late May (spring/summer transition)
 const winterWeight = d => 0.5 + 0.5 * Math.cos(2 * Math.PI * (d - 330) / 365);
-function shiftAt(d, sh){ return winterWeight(mod(d)) * sh.winter + (1 - winterWeight(mod(d))) * sh.summer; }
+const shiftAt = (d, sh) => winterWeight(mod(d)) * sh.winter + (1 - winterWeight(mod(d))) * sh.summer;
 // A climate curve as it would look with the season shifted: value at d = normal value at d - shift
 const warp = (curve, sh) => Array.from({ length: 365 }, (_, d) => curve[mod(d - shiftAt(d, sh))]);
 
-function crossUp(c, thr){ const i0 = argmin(c); for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] >= thr) return d; } return Math.max(...c) < thr ? argmax(c) : i0; }
-function crossDown(c, thr){ const i0 = argmax(c); for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] < thr) return d; } return Math.min(...c) >= thr ? argmin(c) : i0; }
-// Unwrap so spring dates sit before autumn ones within one calendar year
-const springish = d => d > 250 ? d - 365 : d;
+// Threshold crossings; null when the curve never crosses (e.g. soil that never cools to 8 °C)
+function crossUp(c, thr){ const i0 = argmin(c); if (c[i0] >= thr) return null; for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] >= thr) return d; } return null; }
+function crossDown(c, thr){ const i0 = argmax(c); if (c[i0] < thr) return null; for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] < thr) return d; } return null; }
+const springish = d => d > 250 ? d - 365 : d;   // spring dates sit before autumn ones
+const autumnish = d => d < 182 ? d + 365 : d;   // autumn dates that fall after New Year stay "after"
 
 function effectiveSoil(){
   const s = state.soil || { texture:'loam', drainage:'free' };
@@ -610,33 +695,47 @@ function effectiveSoil(){
 function computeModel(){
   const C = state.climate, sh = { summer: +$('sumS').value, winter: +$('winS').value };
   const soil = effectiveSoil(), T = TEX[soil.texture], Dr = DRAIN[soil.drainage];
-  const st = C.clim.st, at = C.clim.tmean;
-  const m = {};
-  const sUp = thr => springish(crossUp(st, thr)), sDn = thr => crossDown(st, thr);
+  const st = C.clim.st, at = C.clim.tmean, tn = C.clim.tmin;
+  const m = {}, never = {};
   const mv = d => d + shiftAt(d, sh); // move a normal-year date by the slider setting
-  const autumnish = d => d < 182 ? d + 365 : d; // autumn dates that fall after New Year stay "after" spring
-  for (const t of [6, 8, 10, 12]){ m['s'+t+'u'] = mv(sUp(t)) + T.spring; m['s'+t+'d'] = mv(autumnish(sDn(t))) + T.autumn; }
-  // keep spring thresholds in order even when the soil offset is large
+  const coldDay = argmin(st), warmDay = argmax(st);
+  for (const t of [6, 8, 10, 12]){
+    const u = crossUp(st, t), dn = crossDown(st, t);
+    // never below t: treat as reached at the coldest point; never above t: at the warmest
+    m['s'+t+'u'] = mv(springish(u ?? (st[coldDay] >= t ? coldDay : warmDay))) + T.spring;
+    m['s'+t+'d'] = mv(autumnish(dn ?? (st[warmDay] < t ? warmDay : coldDay))) + T.autumn;
+    if (dn == null && st[coldDay] >= t) never['s'+t+'d'] = 'stays above';
+    if (u == null && st[warmDay] < t) never['s'+t+'u'] = 'never reaches';
+    if (u == null && st[coldDay] >= t) never['s'+t+'u'] = 'stays above';
+  }
+  // keep thresholds in order even when the soil offset is large
   m.s8u = Math.max(m.s8u, m.s6u + 3); m.s10u = Math.max(m.s10u, m.s8u + 3); m.s12u = Math.max(m.s12u, m.s10u + 3);
   m.s10d = Math.max(m.s10d, m.s12d + 3); m.s8d = Math.max(m.s8d, m.s10d + 3); m.s6d = Math.max(m.s6d, m.s8d + 3);
-  m.DS = mv(clamp(crossDown(at, 9), 285, 345));
-  m.DE = mv(clamp(springish(crossUp(at, 7.5)), 40, 125));
-  m.LF = mv(C.LF); m.LF90 = mv(Math.max(C.LF90, C.LF)); m.FF = mv(C.FF); m.FF10 = mv(C.FF10);
+  // Dormancy: leaf-fall when mean air falls below 9 °C, bud-break when it climbs above 8.5 °C.
+  // Very mild sites never get that cold, so the thresholds sit just above their own winter minimum;
+  // day length keeps leaf-fall to late Oct–mid Dec and bud-break to mid Feb–end Apr.
+  const aMin = Math.min(...at);
+  m.DS = mv(clamp(crossDown(at, Math.max(9, aMin + 1)) ?? 330, 298, 345));
+  m.DE = mv(clamp(springish(crossUp(at, Math.max(8.5, aMin + 0.7)) ?? 60), 45, 120));
+  m.LF = mv(C.LF); m.LF90 = mv(Math.max(C.LF90, C.LF)); m.FF = mv(C.FF);
+  // Tender plants: after the frost-safe date AND once nights average above 7 °C (RHS) AND the soil is at 10 °C
+  m.N7 = mv(springish(crossUp(tn, 7) ?? argmin(tn)));
+  m.TS = Math.max(m.LF90, m.N7, m.s10u);
   // Environmental constraints per day, on the shifted season
-  const frozen = warp(C.frozen, sh), frost = warp(C.frost, sh), wetI = warp(C.wetIdx, sh);
+  const frozen = warp(C.frozen, sh), frost = warp(C.frost, sh);
   const wet = warp(C.sat, sh).map(v => v * Dr.wet);
-  const dry = wetI.map(v => clamp((1 - v) * T.dry, 0, 1.5));
+  const dry = warp(C.avail, sh).map(v => clamp((1 - v) * T.dry, 0, 1.5));
   const pref = (soil.texture === 'clay' || soil.texture === 'peat' || soil.drainage !== 'free') ? 'spring'
              : (soil.texture === 'sand' || soil.texture === 'chalk') ? 'autumn' : 'neutral';
-  return { M: m, frozen, frost, wet, dry, pref, soil, sh, stW: warp(st, sh), atW: warp(at, sh) };
+  return { M: m, never, frozen, frost, wet, dry, pref, soil, sh, stW: warp(st, sh), atW: warp(at, sh) };
 }
 
 const REASON = {
   frozen: 'Ground often frozen this week',
-  frost:  'Hard frosts fairly common; only plant on mild days',
+  frost:  'Air frosts on most nights this week; only plant on mild days',
   wet:    'Soil usually saturated on your soil type; wait for a drier spell',
   dry:    'Soil usually dry; water in well and keep watering',
-  drySeed:'Soil usually too dry for seed to establish',
+  drySeed:'Soil usually dry; water the seedbed until the seed is up',
   prefS:  'Heavy or wet soil: spring planting is safer for this group',
   prefA:  'Light soil: autumn lets roots establish before summer drought',
 };
@@ -644,8 +743,9 @@ function computeRow(cat, E){
   const lv = new Int8Array(365), tag = new Array(365).fill('');
   for (const [a, b, l, tg] of cat.rule(E.M)){
     const A = Math.round(a); let B = Math.round(b);
-    if (tg !== 'win' && B < A) B = A + 7; // a seasonal window squeezed shut by a cold/heavy site: keep a short one
-    const len = mod(B - A); if (B - A >= 364){ for (let d = 0; d < 365; d++) if (l > lv[d]){ lv[d] = l; tag[d] = tg; } continue; }
+    if (tg !== 'win' && B < A) B = A + 7; // a seasonal window squeezed shut by a cold or heavy site: keep a short one
+    if (B - A >= 364){ for (let d = 0; d < 365; d++) if (l > lv[d]){ lv[d] = l; tag[d] = tg; } continue; }
+    const len = mod(B - A);
     for (let k = 0; k <= len; k++){ const d = mod(A + k); if (l > lv[d]){ lv[d] = l; tag[d] = tg; } }
   }
   const weeks = [];
@@ -658,9 +758,9 @@ function computeRow(cat, E){
         if (cat.pref && E.pref === 'spring' && tag[d] === 'aut' && L === 2){ L = 1; why.add('prefS'); }
         if (cat.pref && E.pref === 'autumn' && tag[d] === 'aut' && L === 2) why.add('prefA');
         if (E.frozen[d] > 0.3){ L = 0; why.add('frozen'); }
-        else if (E.frost[d] > 0.55 && !cat.dryOK){ L = Math.min(L, 1); why.add('frost'); }
+        else if (E.frost[d] > 0.5){ L = Math.min(L, 1); why.add('frost'); }
         if (cat.wetS && E.wet[d] > 0.6){ L = Math.max(0, L - 1); why.add('wet'); }
-        if (!cat.dryOK && E.dry[d] > 0.7){ if (cat.seed){ L = 0; why.add('drySeed'); } else { L = Math.min(L, 1); why.add('dry'); } }
+        if (!cat.dryOK && E.dry[d] > 0.7){ L = Math.min(L, 1); why.add(cat.seed ? 'drySeed' : 'dry'); }
       }
       tot += L;
     }
@@ -671,6 +771,7 @@ function computeRow(cat, E){
 }
 
 /* ------------------------------ 6. Render ------------------------------ */
+const LEVEL = ['Not recommended', 'Possible', 'Best time'];
 function renderFilters(){
   const f = $('filters'); f.innerHTML = '';
   for (const g of GROUPS){
@@ -679,11 +780,11 @@ function renderFilters(){
     const on = cats.filter(c => state.shownCats.has(c.id)).length;
     box.innerHTML = `<label><input type="checkbox" data-g="${g.id}" ${on === cats.length ? 'checked' : ''}> ${esc(g.name)}</label>
       <div class="items">${cats.map(c => `<label><input type="checkbox" data-c="${c.id}" ${state.shownCats.has(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>`;
-    const gcb = box.querySelector('[data-g]'); gcb.indeterminate = on > 0 && on < cats.length;
+    box.querySelector('[data-g]').indeterminate = on > 0 && on < cats.length;
     f.appendChild(box);
   }
 }
-function setShown(ids, on){ ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); localStorage.setItem('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
+function setShown(ids, on){ ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); store.set('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
 
 function renderGrid(){
   const grid = $('grid'); grid.innerHTML = '';
@@ -691,30 +792,28 @@ function renderGrid(){
   const E = computeModel(); state.E = E;
   const nowW = weekOf(todayDoy());
   const add = (cls, html, style) => { const el = document.createElement('div'); if (cls) el.className = cls; if (html != null) el.innerHTML = html; if (style) el.style.cssText = style; grid.appendChild(el); return el; };
-  // Month header
   add('', '');
   for (let mo = 0; mo < 12; mo++){
     const w0 = Math.ceil(MONTH_START[mo] / 7), w1 = mo === 11 ? 52 : Math.ceil(MONTH_START[mo+1] / 7);
     add('mh', MONTHS[mo], `grid-column:${w0 + 2}/${w1 + 2}`);
   }
-  // Climate chart row
-  add('chartlabel', `<div class="label" style="margin-bottom:4px">Your normal year</div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm<br><span class="k" style="background:var(--navy-40)"></span>Air temperature<br><span class="k" style="background:var(--green);height:6px;width:6px;border-radius:50%"></span>This year’s soil<br><span class="k" style="background:var(--blue-40);height:10px;vertical-align:-1px"></span>Frost on over 30% of nights`);
-  const cc = add('chartcell', chartSVG(E));
-  cc.dataset.tip = 'chart';
+  add('chartlabel', `<div class="label" style="margin-bottom:4px">Your normal year</div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm<br><span class="k" style="background:var(--navy-40)"></span>Air temperature<br><span class="k" style="background:var(--green);height:6px;width:6px;border-radius:50%"></span>Soil, last 12 months<br><span class="k" style="background:var(--blue-40);height:10px;vertical-align:-1px"></span>Air frost on over 30% of nights<br><span class="k" style="background:var(--green);height:1px"></span>Dashed: leaf-fall, bud-break, frost-safe`);
+  const cc = add('chartcell', chartSVG(E)); cc.dataset.tip = 'chart';
   add('', ''); add('nowcap', `<span style="left:${(nowW + .5) / 52 * 100}%">This week</span>`);
-  // Category rows
+  const shown = CATS.filter(c => state.shownCats.has(c.id));
+  if (!shown.length) add('gh', '<span>No plant groups selected. Tick some under “Plant groups to show”.</span>');
   for (const g of GROUPS){
-    const cats = CATS.filter(c => c.g === g.id && state.shownCats.has(c.id)); if (!cats.length) continue;
+    const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
     add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>`);
     for (const c of cats){
       const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
-      lab.dataset.tip = 'cat:' + c.id;
-      const weeks = computeRow(c, E);
-      weeks.forEach((wk, w) => {
+      lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
+      computeRow(c, E).forEach((wk, w) => {
         const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
-        const flags = wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost');
-        const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}`, flags.length ? `<span class="fl">${[...new Set(flags)].map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
+        const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
+        const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
         el.dataset.tip = `cell:${c.id}:${w}`; el._wk = wk;
+        el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${c.name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
       });
     }
   }
@@ -723,23 +822,20 @@ function renderGrid(){
 
 function chartSVG(E){
   const C = state.climate, W_ = 520, H = 130, yMin = -4, yMax = 24;
-  const x = d => (d + .5) / 365 * W_, y = v => H - (v - yMin) / (yMax - yMin) * H;
+  const x = d => (d + .5) / 365 * W_, y = v => H - (clamp(v, yMin, yMax) - yMin) / (yMax - yMin) * H;
   const line = arr => arr.map((v, d) => `${d ? 'L' : 'M'}${x(d).toFixed(1)},${y(v).toFixed(1)}`).join('');
   let frostRects = '';
   for (let d = 0; d < 365; d++) if (E.frost[d] > 0.3) frostRects += `<rect x="${x(d)-.72}" y="0" width="1.44" height="${H}" fill="rgba(153,224,255,.45)"/>`;
   const grid = [0, 6, 8, 10, 12, 20].map(v => `<line x1="0" x2="${W_}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#A7A7BB' : '#E4E4E2'}" stroke-dasharray="${v === 0 ? '' : '3 3'}" vector-effect="non-scaling-stroke"/>`).join('');
-  // this year, 7-day mean
   const cur = C.cur.st; let dots = '';
-  for (let d = 3; d <= C.cur.lastDoy; d += 3){ const s = cur.slice(d-3, d+4).filter(v => v != null); if (s.length >= 4){ const v = s.reduce((a,b)=>a+b,0)/s.length; dots += `<circle cx="${x(d)}" cy="${y(v)}" r="1.6" fill="#00BD9E"/>`; } }
-  const marks = [['DS','leaf-fall'],['DE','bud-break'],['LF90','frost-safe']].map(([k, lbl]) => `<line x1="${x(mod(E.M[k]))}" x2="${x(mod(E.M[k]))}" y1="0" y2="${H}" stroke="#00BD9E" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
-  return `<svg viewBox="0 0 ${W_} ${H}" preserveAspectRatio="none" aria-label="Normal-year soil and air temperature">
+  for (let d = 0; d < 365; d += 3){ const s = [-3,-2,-1,0,1,2,3].map(k => cur[mod(d + k)]).filter(v => v != null); if (s.length >= 4){ const v = s.reduce((a,b)=>a+b,0)/s.length; dots += `<circle cx="${x(d)}" cy="${y(v)}" r="1.6" fill="#00BD9E"/>`; } }
+  const marks = ['DS','DE','LF90'].map(k => `<line x1="${x(mod(E.M[k]))}" x2="${x(mod(E.M[k]))}" y1="0" y2="${H}" stroke="#00BD9E" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
+  const lab = v => `<div style="position:absolute;left:2px;top:${y(v)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">${v} °C</div>`;
+  return `<svg viewBox="0 0 ${W_} ${H}" preserveAspectRatio="none" aria-label="Normal-year soil and air temperature for this location">
     ${frostRects}${grid}${marks}
     <path d="${line(E.atW)}" fill="none" stroke="#A7A7BB" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
     <path d="${line(E.stW)}" fill="none" stroke="#242456" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-    ${dots}</svg>
-    <div style="position:absolute;left:2px;top:${y(12)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">12 °C</div>
-    <div style="position:absolute;left:2px;top:${y(6)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">6 °C</div>
-    <div style="position:absolute;left:2px;top:${y(0)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">0 °C</div>`;
+    ${dots}</svg>${lab(12)}${lab(6)}${lab(0)}`;
 }
 
 function renderLocation(){
@@ -749,51 +845,53 @@ function renderLocation(){
     <dl><dt>Coordinates</dt><dd>${L.lat.toFixed(4)}, ${L.lon.toFixed(4)}</dd>
     <dt>Weather grid</dt><dd>${C.gridLat.toFixed(2)}, ${C.gridLon.toFixed(2)} · ${Math.round(C.elevation)} m above sea level</dd>
     <dt>Normal year from</dt><dd>${C.years} full years, ${C.firstYear}–${C.lastYear}</dd>
-    <dt>Latest data</dt><dd>${C.cur.lastDate ? new Date(C.cur.lastDate).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '–'}</dd></dl>
+    <dt>Latest data</dt><dd>${C.cur.lastDate ? new Date(C.cur.lastDate + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '–'}</dd></dl>
+    ${C.smOK ? '' : '<p class="small up" style="margin:10px 0 0">The nearest weather grid cell is mostly sea, so soil moisture isn’t available here. Wet and dry spells are left out of the calendar.</p>'}
     <div id="keyDates"></div>`;
 }
 function renderKeyDates(E){
-  const el = $('keyDates'); if (!el) return; const M = E.M;
+  const el = $('keyDates'); if (!el) return; const M = E.M, C = state.climate, nv = E.never;
   const shifted = E.sh.summer || E.sh.winter;
+  const sd = k => nv[k] ? (nv[k] === 'stays above' ? 'stays above' : 'never reaches') : dateLabel(M[k]);
   el.innerHTML = `<h3>Key dates${shifted ? ' <span class="small muted" style="font-weight:300">(with sliders applied)</span>' : ''}</h3>
     <dl>
-      <dt>Last frost</dt><dd>${dateLabel(M.LF)} usually · frost-safe after <b>${dateLabel(M.LF90)}</b></dd>
-      <dt>First autumn frost</dt><dd>${state.climate.FF >= 364 ? 'rare' : dateLabel(M.FF)}</dd>
-      <dt>Soil reaches 8 / 10 °C</dt><dd>${dateLabel(M.s8u)} / ${dateLabel(M.s10u)}</dd>
-      <dt>Soil drops below 10 / 8 °C</dt><dd>${dateLabel(M.s10d)} / ${dateLabel(M.s8d)}</dd>
+      <dt>Last frost</dt><dd>${C.frostRare ? 'Frosts are rare here' : `${dateLabel(M.LF)} usually · frost-safe after <b>${dateLabel(M.LF90)}</b>`}</dd>
+      <dt>Tender plants out</dt><dd>from <b>${dateLabel(M.TS)}</b></dd>
+      <dt>First autumn frost</dt><dd>${C.frostRare || C.FF >= 364 ? 'rare' : dateLabel(M.FF)}</dd>
+      <dt>Soil reaches 8 / 10 °C</dt><dd>${sd('s8u')} / ${sd('s10u')}</dd>
+      <dt>Soil drops below 10 / 8 °C</dt><dd>${sd('s10d')} / ${sd('s8d')}</dd>
       <dt>Dormant (bare-root) season</dt><dd>${dateLabel(M.DS)} to ${dateLabel(M.DE)}</dd>
     </dl>`;
 }
 
+const SOIL_NOTES = {
+  sand: 'Warms early in spring and drains fast, so winter planting stays open. Dries out quickly in summer: favour autumn planting and water spring plantings hard.',
+  loam: 'The easiest soil: holds moisture without waterlogging and warms at an average rate. Standard timings apply.',
+  silt: 'Fertile and moisture-holding but compacts and caps when wet. Avoid working it in wet weeks; spring warming is slightly behind average.',
+  clay: 'Slow to warm, so spring dates run about 10 days later. Holds water in winter, so avoid the wettest weeks and never dig it when sticky. Autumn suits hardy deciduous plants; spring suits evergreens, grasses and perennials.',
+  chalk: 'Thin, free-draining and lime-rich. Warms early and dries fast: autumn planting is usually best. Lime-hating plants (rhododendron, camellia, heathers) will struggle.',
+  peat: 'Organic and moisture-holding, usually acid (fen peat can be lime-rich), and slow to warm, so spring is late. Raise or drain planting areas on wet peat.',
+};
 function renderSoil(){
   const raw = state.soilRaw, s = state.soil, eff = effectiveSoil();
   const parts = [];
-  if (raw.ss) parts.push(`<div class="big">${esc(raw.ss.name)}</div><div class="small muted">Cranfield Soilscapes · <a href="${esc(raw.ss.url)}" target="_blank" rel="noopener">read the full description of this soil type</a> · <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">map viewer</a></div>`);
-  else parts.push(`<div class="small muted">Soilscapes covers England and Wales only${raw.errors.ss ? ' (request failed, see status above)' : ''}.</div>`);
+  if (raw.ss) parts.push(`<div class="big">${esc(raw.ss.name)}</div><div class="small muted">Cranfield Soilscapes · <a href="${esc(raw.ss.url)}" target="_blank" rel="noopener">read the full description of this soil type</a></div>`);
+  else parts.push(`<div class="small muted">Soilscapes covers England and Wales only${raw.errors.ss ? ' (the request failed; see the message above)' : ''}.</div>`);
   const b = raw.bgs;
   if (b) parts.push(`<dl><dt>Parent material</dt><dd>${esc(cap(b.ESB_DESC))}</dd><dt>Texture</dt><dd>${esc(cap(b.SIMPLE_TEX))}</dd><dt>Depth</dt><dd>${esc(b.SOIL_DEPTH_DESC || cap(b.SOIL_DEPTH))}</dd><dt>Lime (CaCO₃)</dt><dd>${esc(cap(b.CACO3_RANK))}</dd></dl><div class="small muted">BGS Soil Parent Material model · <a href="https://www.ukso.org/" target="_blank" rel="noopener">UK Soil Observatory</a></div>`);
-  if (raw.sg) parts.push(`<div class="small">SoilGrids estimate (top 15 cm): clay ${raw.sg.clay?.toFixed(0)}%, sand ${raw.sg.sand?.toFixed(0)}%, silt ${raw.sg.silt?.toFixed(0)}%${raw.sg.phh2o ? `, pH ${raw.sg.phh2o.toFixed(1)}` : ''} · <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a></div>`);
-  if (!raw.ss && !raw.bgs && !raw.sg) parts.push(`<div class="up small">No soil map answered for this location, so a medium loam is assumed. Use the soil override to set your own.</div>`);
-  const notes = {
-    sand: 'Warms early in spring and drains fast, so winter planting stays open. Dries out quickly in summer: favour autumn planting and water spring plantings hard.',
-    loam: 'The easiest soil: holds moisture without waterlogging and warms at an average rate. Standard timings apply.',
-    silt: 'Fertile and moisture-holding but compacts and caps when wet. Avoid working it in wet weeks; spring warming slightly behind average.',
-    clay: 'Slow to warm, so spring dates run about 10 days later. Holds water in winter, so avoid the wettest weeks and never dig it when sticky. Autumn suits hardy deciduous plants; spring suits evergreens, grasses and bulbs.',
-    chalk: 'Thin, free-draining and lime-rich. Warms early and dries fast: autumn planting is usually best. Lime-hating plants (rhododendron, camellia, heathers) will struggle.',
-    peat: 'Wet and acid, and slow to warm, so spring is late. Raise or drain planting areas; choose acid-tolerant plants.',
-  };
+  if (raw.sg) parts.push(`<div class="small">SoilGrids estimate (top 15 cm): clay ${raw.sg.clay?.toFixed(0) ?? '–'}%, sand ${raw.sg.sand?.toFixed(0) ?? '–'}%, silt ${raw.sg.silt?.toFixed(0) ?? '–'}%${raw.sg.phh2o ? `, pH ${raw.sg.phh2o.toFixed(1)}` : ''} · <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a></div>`);
+  if (!raw.ss && !raw.bgs && !raw.sg) parts.push(`<div class="up small">No soil map has data for this point (urban areas and Northern Ireland often have none), so a medium loam is assumed. Use the soil override to set your own.</div>`);
   $('cardSoil').innerHTML = `<div class="kicker">02 Soil</div><div style="height:12px"></div>${parts.join('<div style="height:10px"></div>')}
     <div style="margin-top:10px"><span class="tag">${esc(TEX[eff.texture].label)}</span><span class="tag">${esc(DRAIN[eff.drainage].label)}</span>${s.phText ? `<span class="tag">${esc(s.phText)}</span>` : ''}${eff.overridden ? '<span class="tag ov">Your override</span>' : ''}</div>
-    <p class="small" style="margin:10px 0 0"><b>Effect on timing:</b> ${notes[eff.texture]}${eff.drainage !== 'free' ? ' <b>Drainage:</b> the wettest winter weeks are downgraded for planting here.' : ''}</p>`;
+    <p class="small" style="margin:10px 0 0"><b>Effect on timing:</b> ${SOIL_NOTES[eff.texture]}${eff.drainage !== 'free' ? ' <b>Drainage:</b> the wettest winter weeks are downgraded for planting here.' : ''}</p>`;
 }
-const cap = s => s ? String(s).charAt(0) + String(s).slice(1).toLowerCase() : '–';
 
 function seasonAnomaly(){
   // Compare the last 28 days of actual soil temperature with the normal year.
-  const C = state.climate, end = C.cur.lastDoy; if (end < 28) return null;
-  let a = 0, n = 0; for (let d = end - 27; d <= end; d++){ const v = C.cur.st[d]; if (v != null && Number.isFinite(C.clim.st[d])){ a += v - C.clim.st[d]; n++; } }
+  const C = state.climate, end = C.cur.lastDoy; if (end < 0) return null;
+  let a = 0, n = 0; for (let k = 0; k < 28; k++){ const d = mod(end - k), v = C.cur.st[d]; if (v != null && Number.isFinite(C.clim.st[d])){ a += v - C.clim.st[d]; n++; } }
   if (n < 20) return null; a /= n;
-  const mid = end - 14, slope = (C.clim.st[mod(mid + 15)] - C.clim.st[mod(mid - 15)]) / 30; // °C per day
+  const mid = mod(end - 14), slope = (C.clim.st[mod(mid + 15)] - C.clim.st[mod(mid - 15)]) / 30; // °C per day
   const autumn = mid >= 182;
   if (Math.abs(slope) < 0.04) return { anomaly: a, shift: null, autumn };
   return { anomaly: a, shift: clamp(Math.round(-a / slope), -42, 42), autumn };
@@ -801,83 +899,121 @@ function seasonAnomaly(){
 
 function renderNow(E){
   const C = state.climate, cur = C.cur, end = cur.lastDoy;
-  if (end < 7){ $('cardNow').innerHTML = '<div class="kicker">03 This week</div><div class="muted" style="margin-top:10px">Not enough data for this year yet.</div>'; return; }
-  const span = [...Array(7)].map((_, i) => end - i);
-  const avg = (arr, ds) => { const v = ds.map(d => arr[d]).filter(x => x != null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  if (end < 0){ $('cardNow').innerHTML = '<div class="kicker">03 This week</div><div class="muted" style="margin-top:10px">No recent weather data yet.</div>'; return; }
+  const span = [...Array(7)].map((_, i) => mod(end - i));
+  const avg = (arr, ds) => { const v = ds.map(d => arr[d]).filter(x => x != null && Number.isFinite(x)); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
   const stNow = avg(cur.st, span), stNorm = avg(C.clim.st, span), atNow = avg(cur.tmean, span), atNorm = avg(C.clim.tmean, span);
   const rain = span.map(d => cur.rain[d] ?? 0).reduce((a,b)=>a+b,0), rainNorm = span.map(d => C.clim.rain[d]).reduce((a,b)=>a+b,0);
   const smNow = avg(cur.sm, span), smNorm = avg(C.clim.sm, span);
-  const diff = (v, n, u, dp = 1) => { const x = v - n; return `<span class="${x > 0 ? 'up' : 'down'}">${x > 0 ? '+' : ''}${x.toFixed(dp)}${u}</span>`; };
+  const diff = (v, n, u) => { if (v == null || n == null) return ''; const x = v - n; return ` · <span class="${x > 0 ? 'up' : 'down'}">${x > 0 ? '+' : ''}${x.toFixed(1)}${u}</span> vs normal`; };
   const an = seasonAnomaly();
   let anTxt = '';
   if (an){
-    anTxt = an.shift == null ? `Soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal over the last 4 weeks (too close to the turn of the season to convert into days).`
+    anTxt = an.shift == null ? `Over the last 4 weeks the soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal. That is too close to midwinter or midsummer to turn into an early or late season.`
       : `Taking the last 4 weeks as a whole, the soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal: <b>${an.autumn ? 'winter is arriving' : 'summer is arriving'} ${shiftWords(an.shift).replace('on time', 'about on time')}</b>.`;
   }
   const nowW = weekOf(todayDoy());
-  const good = CATS.map(c => ({ c, wk: computeRow(c, E)[nowW] })).filter(o => o.wk.level === 2);
-  const ok = CATS.map(c => ({ c, wk: computeRow(c, E)[nowW] })).filter(o => o.wk.level === 1);
+  const shown = CATS.filter(c => state.shownCats.has(c.id));
+  const rows = shown.map(c => ({ c, wk: computeRow(c, E)[nowW] }));
+  const good = rows.filter(o => o.wk.level === 2), ok = rows.filter(o => o.wk.level === 1);
   $('cardNow').innerHTML = `<div class="kicker">03 This week</div><div class="big" style="margin-top:12px">Seven days to ${dateLabel(end)}</div>
     <dl>
-      <dt>Soil temperature</dt><dd><b>${stNow?.toFixed(1)} °C</b> · ${diff(stNow, stNorm, ' °C')} vs normal</dd>
-      <dt>Air temperature</dt><dd>${atNow?.toFixed(1)} °C · ${diff(atNow, atNorm, ' °C')} vs normal</dd>
+      <dt>Soil temperature</dt><dd>${stNow != null ? `<b>${stNow.toFixed(1)} °C</b>${diff(stNow, stNorm, ' °C')}` : '–'}</dd>
+      <dt>Air temperature</dt><dd>${atNow != null ? `${atNow.toFixed(1)} °C${diff(atNow, atNorm, ' °C')}` : '–'}</dd>
       <dt>Rain</dt><dd>${rain.toFixed(0)} mm (normal ${rainNorm.toFixed(0)} mm)</dd>
-      <dt>Soil moisture</dt><dd>${smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
+      <dt>Soil moisture</dt><dd>${C.smOK && smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
     </dl>
     <p class="small" style="margin:8px 0 0">${anTxt}</p>
-    <h3>Best to plant or sow now</h3>
+    <h3>Best to plant or sow now${shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
     <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : '<li class="muted">Nothing is at its best this week.</li>'}</ul>
     ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
   $('matchNote').textContent = an && an.shift != null ? `This year so far: ${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}.` : '';
 }
 
+/* ------------------------------ 7. Map ------------------------------ */
+let map = null, pin = null;
+function renderMap(){
+  const box = $('map'); if (!box || !state.loc) return;
+  if (!window.L){ box.innerHTML = '<p class="small muted" style="padding:16px">The map library didn’t load (offline, or blocked by a network filter). Everything else still works.</p>'; return; }
+  const { lat, lon } = state.loc;
+  if (!map){
+    map = L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([lat, lon], 12);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+    const ss = L.tileLayer(`${SOILSCAPES_URL}/tile/{z}/{y}/{x}`, { maxZoom: 18, opacity: 0.55, attribution: 'Soilscapes © Cranfield University' }).addTo(map);
+    const bgs = L.tileLayer.wms(BGS_WMS, { layers: 'Parent.Material.Soil.texture.simple', format: 'image/png', transparent: true, opacity: 0.6, maxZoom: 18, attribution: 'Soil parent material © BGS / UKRI' });
+    L.control.layers(null, { 'Soil types (Soilscapes, England & Wales)': ss, 'Soil texture (BGS, Great Britain)': bgs }, { collapsed: true, position: 'topright' }).addTo(map);
+    map.on('click', e => mapQuery(e.latlng));
+  } else {
+    map.setView([lat, lon], Math.max(map.getZoom(), 11));
+  }
+  if (pin) pin.remove();
+  pin = L.circleMarker([lat, lon], { radius: 8, color: '#FFD200', weight: 3, fillColor: '#242456', fillOpacity: 1 }).addTo(map).bindTooltip(esc(state.loc.label));
+  setTimeout(() => map.invalidateSize(), 50);
+}
+async function mapQuery(ll){
+  const pop = L.popup().setLatLng(ll).setContent('<span class="small">Checking the soil here…</span>').openOn(map);
+  const [ss, bgs] = await Promise.all([fetchSoilscapes(ll.lat, ll.lng).catch(() => null), fetchBGS(ll.lat, ll.lng).catch(() => null)]);
+  const body = ss ? esc(ss.name) : bgs ? esc(cap(bgs.SIMPLE_TEX)) + ' (BGS)' : 'No soil data at this point';
+  pop.setContent(`<div style="font:300 14px/1.4 var(--sans);color:var(--navy)"><div class="label" style="margin-bottom:4px">Soil here</div>${body}<br><button class="btn sm" type="button" style="margin-top:8px" id="mapUse">Build calendar for this spot</button></div>`);
+  setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '' }); }; }, 0);
+}
+
 /* ------------------------------ Tooltip ------------------------------ */
 const tip = $('tip');
-document.addEventListener('mousemove', e => {
-  const t = e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; }
+function showTip(e){
+  const t = e.target.closest && e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; }
   const k = t.dataset.tip; let html = '';
   if (k.startsWith('cat:')){ const c = CATS.find(x => x.id === k.slice(4)); const g = GROUPS.find(x => x.id === c.g); html = `<b>${esc(c.name)}</b><br>${esc(c.ex)}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
   else if (k.startsWith('cell:')){
     const [, id, w] = k.split(':'); const c = CATS.find(x => x.id === id); const wk = t._wk;
     const from = +w * 7, to = +w === 51 ? 364 : from + 6;
-    html = `<b>${esc(c.act)}: ${esc(c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${['Not recommended','Possible','Best time'][wk.level]}</b>${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
+    html = `<b>${esc(c.act)}: ${esc(c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${LEVEL[wk.level]}</b>${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
   }
-  else if (k === 'chart'){
+  else if (k === 'chart' && state.E){
     const r = t.getBoundingClientRect(); const d = clamp(Math.floor((e.clientX - r.left) / r.width * 365), 0, 364); const E = state.E, C = state.climate;
     const cs = C.cur.st[d];
-    html = `<b>${dateLabel(d)}</b><br>Normal soil ${E.stW[d].toFixed(1)} °C · air ${E.atW[d].toFixed(1)} °C<br>Chance of air frost: ${Math.round(E.frost[d]*100)}%${cs != null && d <= C.cur.lastDoy ? `<br>This year: soil ${cs.toFixed(1)} °C` : ''}`;
+    html = `<b>${dateLabel(d)}</b><br>Normal soil ${E.stW[d].toFixed(1)} °C · air ${E.atW[d].toFixed(1)} °C<br>Chance of an air frost: ${Math.round(E.frost[d]*100)}%${cs != null ? `<br>Last 12 months: soil ${cs.toFixed(1)} °C` : ''}`;
   }
+  if (!html){ tip.style.display = 'none'; return; }
   tip.innerHTML = html; tip.style.display = 'block';
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  const cx = e.clientX ?? t.getBoundingClientRect().left, cy = e.clientY ?? t.getBoundingClientRect().bottom;
+  const x = clamp(cx + 14, 8, innerWidth - tip.offsetWidth - 8), y = cy + 16 + tip.offsetHeight > innerHeight ? cy - tip.offsetHeight - 10 : cy + 16;
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
-});
+}
+document.addEventListener('mousemove', showTip);
+document.addEventListener('click', e => { if (e.pointerType !== 'mouse') showTip(e); }); // tap to see detail on touch screens
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.tip){ const r = e.target.getBoundingClientRect(); showTip({ target: e.target, clientX: r.left, clientY: r.bottom }); } });
+window.addEventListener('scroll', () => { tip.style.display = 'none'; }, { passive: true });
 
 /* ------------------------------ Wiring ------------------------------ */
 function setStatus(html){ $('status').innerHTML = html; }
-async function run(pcRaw){
-  const app = $('app'); app.classList.add('loading');
-  setStatus(`Looking up <b>${esc(pcRaw)}</b>…`);
+let runId = 0;
+async function run(input){
+  const my = ++runId, app = $('app'); app.classList.add('loading');
+  setStatus(`Looking up <b>${esc(typeof input === 'string' ? input : input.label)}</b>…`);
   try {
-    const loc = await lookupPostcode(pcRaw); state.loc = loc;
-    setStatus(`Found ${esc(loc.label)}. Fetching 30 years of daily weather and the soil maps…`);
+    const loc = typeof input === 'string' ? await lookupPostcode(input) : input;
+    if (my !== runId) return;
+    setStatus(`Found ${esc(loc.label)}. Fetching the weather record and the soil maps…`);
     const errors = {};
     const soft = (p, key) => p.catch(e => { errors[key] = e.message; return null; });
-    const cached = loadClimateCache(loc.lat, loc.lon);
-    const [w, ss, bgs] = await Promise.all([cached ? null : fetchWeather(loc.lat, loc.lon), soft(fetchSoilscapes(loc.lat, loc.lon), 'ss'), soft(fetchBGS(loc.lat, loc.lon), 'bgs')]);
+    const [climate, ss, bgs] = await Promise.all([getClimate(loc), soft(fetchSoilscapes(loc.lat, loc.lon), 'ss'), soft(fetchBGS(loc.lat, loc.lon), 'bgs')]);
+    if (my !== runId) return;
     let sg = null;
-    if (!ss && !bgs){ setStatus('No GB soil map covers this point; asking ISRIC SoilGrids (global, can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); } // Northern Ireland, or gaps
-    state.climate = cached || buildClimate(w);
-    if (!cached) saveClimateCache(loc.lat, loc.lon, state.climate);
+    if (!ss && !bgs){ setStatus('No GB soil map covers this point; asking ISRIC SoilGrids (global, can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); }
+    if (my !== runId) return;
+    state.loc = loc; state.climate = climate;
     state.soilRaw = { ss, bgs, sg, errors };
     state.soil = classifySoil(ss, bgs, sg);
-    localStorage.setItem('pc-last', pcRaw);
-    renderLocation(); renderSoil(); renderGrid();
-    const errList = Object.entries(errors).map(([k, v]) => `<span class="err">Soil source not available: ${esc(v)}</span>`).join('');
-    setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${state.climate.years} years of weather (${state.climate.firstYear}–${state.climate.lastYear}) plus this year to ${dateLabel(state.climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${errList}`);
+    if (typeof input === 'string') store.set('pc-last', input);
+    renderLocation(); renderSoil(); renderGrid(); renderMap();
+    const errList = Object.values(errors).map(v => `<span class="err">Soil source not available: ${esc(v)}</span>`).join('');
+    setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${climate.years} years of weather (${climate.firstYear}–${climate.lastYear}) plus the last 12 months to ${dateLabel(climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${errList}`);
   } catch (e){
     console.error(e);
-    setStatus(`<b style="color:var(--warn)">Couldn't build the calendar.</b><span class="err">${esc(e.message)}\n${esc(e.stack || '')}</span>`);
-  } finally { app.classList.remove('loading'); }
+    if (my === runId) setStatus(`<b class="up">Couldn’t build the calendar.</b><span class="err">${esc(e.message)}</span>`);
+  } finally { if (my === runId) app.classList.remove('loading'); }
 }
 
 $('pcForm').addEventListener('submit', e => { e.preventDefault(); run($('pc').value); });
@@ -886,7 +1022,7 @@ $('sumS').addEventListener('input', syncSliders); $('winS').addEventListener('in
 $('btnReset').addEventListener('click', () => { $('sumS').value = 0; $('winS').value = 0; syncSliders(); });
 $('btnMatch').addEventListener('click', () => {
   const an = state.climate && seasonAnomaly();
-  if (!an || an.shift == null){ $('matchNote').textContent = 'This year’s data is too close to midwinter or midsummer to convert into an early/late shift.'; return; }
+  if (!an || an.shift == null){ $('matchNote').textContent = 'The last 4 weeks are too close to midwinter or midsummer to turn into an early or late shift.'; return; }
   if (an.autumn) $('winS').value = an.shift; else $('sumS').value = an.shift;
   syncSliders();
 });
@@ -900,8 +1036,10 @@ $('fAll').addEventListener('click', () => setShown(CATS.map(c => c.id), true));
 $('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false));
 
 renderFilters();
-const last = localStorage.getItem('pc-last'); if (last) $('pc').value = last;
+const last = store.get('pc-last'); if (last) $('pc').value = last;
 run($('pc').value);
+window.__pc = { state, CATS, computeRow, dateLabel, run }; // for debugging in the console
+}
 </script>
 </body>
 </html>

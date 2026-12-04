@@ -2,6 +2,8 @@
 
 A one-page, year-round planting calendar for any UK postcode. The timings come from that location's own weather history and mapped soil type.
 
+**Live:** https://delislenc.github.io/planting-calendar/ (public, from the repo [delislenc/planting-calendar](https://github.com/delislenc/planting-calendar)).
+
 ## Run it
 
 ```powershell

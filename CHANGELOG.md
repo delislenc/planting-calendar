@@ -1,3 +1,11 @@
+[2026-12-04] fix: audit — frost-safe now uses a 2 °C ground-frost proxy plus nights >7 °C; ERA5 air frost put tender planting ~4 weeks early
+[2026-12-04] fix: dryness is plant-available water vs the site's own field capacity (was relative, so every site was "dry" each summer and autumn sowing vanished); dry only caps at possible
+[2026-12-04] fix: sea-dominated ERA5 cells (e.g. Scilly) have no soil moisture; detected and wet/dry rules skipped instead of blanking seed rows
+[2026-12-04] fix: Soilscapes classes mapped by explicit 27-row table (bogs had no pH, saltmarsh was loam, restored spoil was free-draining)
+[2026-12-04] fix: plant rows per science review — Mediterranean shrubs row (spring), tender annual examples moved, lawn autumn window earlier, evergreen autumn best ends at soil 10 °C
+[2026-12-04] decision: weather split into 30-yr normals (cached 30 days) + last 13 months (cached 6 h); one 30-yr download uses most of Open-Meteo's free per-minute quota
+[2026-12-04] feat: soil map panel (Leaflet + OSM, Soilscapes tiles, BGS WMS); click to query soil or build the calendar for that point
+[2026-12-04] decision: live copy published as public repo delislenc/planting-calendar (GitHub Pages); this folder is the source, re-push there to update
 [2026-12-04] decision: hosting outside Claude; artifact CSP blocks the postcode, weather and soil APIs the page needs live
 [2026-12-04] decision: Kew Reach logo uses PNG; the design system SVGs have lost their fill styles and render black
 [2026-12-04] refactor: restyled to Kew Reach Design System (Plex Serif/DM Sans/DM Mono, navy/green, no glyph icons; constraint marks are coloured underlines)
