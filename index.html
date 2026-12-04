@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planting Calendar | Kew Reach</title>
+<!-- Planting calendar driven by local weather history and mapped soil type. Author: Nick de Lisle. Styled to the Kew Reach Design System. -->
+<style>
+  /* VOICE  Kew Reach: measured, science-led, plain-spoken; we/our, British English, no icons or emoji.
+     IDEA   A field planting schedule: a year laid out in weeks, read against the ground you are on.
+     PICTURE The 52-week calendar itself, under a navy hero with a first-party photo and the yellow keyline.
+     COLOUR Navy ink and fields, Green as accent and "best" fill, approved 40/20% tints, Yellow only for the keyline and "this week".
+     TYPE   IBM Plex Serif Light for statements, DM Sans Light for text, DM Mono uppercase for labels and data. */
+  @font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-Light.ttf) format("truetype");font-weight:300;font-display:swap}
+  @font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+  @font-face{font-family:"DM Sans";src:url(assets/fonts/DMSans-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+  @font-face{font-family:"DM Mono";src:url(assets/fonts/DMMono-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"DM Mono";src:url(assets/fonts/DMMono-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+  @font-face{font-family:"IBM Plex Serif";src:url(assets/fonts/IBMPlexSerif-Light.ttf) format("truetype");font-weight:300;font-display:swap}
+  @font-face{font-family:"IBM Plex Serif";src:url(assets/fonts/IBMPlexSerif-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+  :root{
+    --green:#00BD9E; --green-dk:#009C82; --green-ink:#00674f; --green-40:#99E5D8; --green-20:#CCF2EC;
+    --navy:#242456; --navy-60:#7B7B98; --navy-40:#A7A7BB; --navy-20:#D3D3DD;
+    --yellow:#FFD200; --yellow-20:#FFF6CC; --blue:#00B2FF; --blue-40:#99E0FF; --red-40:#FFB0B1;
+    --grey:#D9D9D6; --grey-40:#EFEFEE; --grey-20:#F7F7F6;
+    --text-2:#54547A; --muted:#8C8CA3;
+    --display:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+    --sans:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"DM Mono","SF Mono",ui-monospace,Menlo,monospace;
+    --shadow-sm:0 2px 8px rgba(36,36,86,.08); --shadow-lg:0 16px 40px rgba(36,36,86,.14); --focus:0 0 0 3px rgba(0,189,158,.35);
+  }
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-padding-top:24px}
+  body{margin:0;background:#fff;color:var(--navy);font:300 16px/1.55 var(--sans);overflow-x:clip}
+  h1,h2,h3{margin:0;font-weight:300}
+  b,strong{font-weight:600}
+  a{color:var(--green-ink);text-decoration-thickness:1px;text-underline-offset:2px}
+  a:hover{color:var(--green-dk)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+  .kicker{display:flex;align-items:center;gap:12px;font:500 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
+  .kicker::before{content:"";width:28px;height:3px;background:var(--green);flex:none}
+  .on-navy .kicker{color:var(--green)}
+  .mono{font-family:var(--mono);letter-spacing:.02em}
+  .label{font:500 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+  .muted{color:var(--text-2)} .small{font-size:14px}
+
+  /* Hero */
+  .hero{background:var(--navy);color:#fff}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:stretch}
+  .hero-text{padding:clamp(28px,4vw,48px) 0 clamp(32px,4vw,56px)}
+  .logo{display:block;height:44px;width:auto;margin-bottom:clamp(28px,4vw,56px)}
+  .hero h1{font-family:var(--display);font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.01em;margin:18px 0 0;text-wrap:balance}
+  .hero p.stand{font-size:clamp(17px,1.7vw,20px);line-height:1.4;color:rgba(255,255,255,.85);max-width:56ch;margin:18px 0 28px}
+  form.pc{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  form.pc label{flex-basis:100%}
+  form.pc .label{color:rgba(255,255,255,.7)}
+  form.pc input{font:400 18px var(--mono);letter-spacing:.04em;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:#fff;color:var(--navy);width:190px;text-transform:uppercase;min-height:48px}
+  form.pc input:focus{outline:none;box-shadow:var(--focus)}
+  .btn{font:500 15px var(--sans);cursor:pointer;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--navy);padding:10px 20px;min-height:44px;transition:background .16s ease-out}
+  .btn:hover{background:var(--green-dk);border-color:var(--green-dk)}
+  .btn:focus-visible{outline:none;box-shadow:var(--focus)}
+  .btn.ghost{background:#fff;color:var(--navy);border-color:var(--navy)}
+  .btn.ghost:hover{background:var(--green-20)}
+  .btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+  .hero-photo{position:relative;overflow:hidden;min-height:360px;margin-right:calc(-1 * (max(4vw,16px) + max(0px,(100vw - 1240px) / 2)))}
+  .hero-photo>img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+  .hero-photo>img.kl{position:absolute;top:0;left:0;height:105.5%;width:auto;transform:translate(-7.4%,-2.6%);pointer-events:none}
+  .hero-photo .credit{position:absolute;right:10px;bottom:8px;font:400 12px var(--mono);color:#fff;background:rgba(36,36,86,.55);padding:2px 8px;border-radius:6px}
+
+  main{padding:clamp(24px,3vw,40px) 0 0}
+  #status{font-size:14px;color:var(--text-2);margin:0 0 18px;min-height:22px}
+  #status .err{display:block;margin-top:6px;white-space:pre-wrap;font:400 12.5px/1.45 var(--mono);color:#9b2c2d;background:#fff0f0;border-left:3px solid var(--red-40);padding:6px 10px;border-radius:6px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px}
+  .card{background:#fff;border:1px solid var(--grey);border-radius:16px;padding:24px;box-shadow:var(--shadow-sm)}
+  .card h2{font:600 20px/1.3 var(--sans);margin:10px 0 10px}
+  .card .big{font:300 26px/1.2 var(--display);letter-spacing:-.01em}
+  .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0;font-size:14px}
+  .card dt{color:var(--text-2)} .card dd{margin:0}
+  .card dd.fig{font-family:var(--mono);font-weight:500;letter-spacing:.02em}
+  .card ul{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px}
+  .card ul li{display:flex;gap:10px;align-items:baseline;margin:5px 0}
+  .card ul li::before{content:"";width:14px;height:2px;background:var(--green);flex:none;transform:translateY(-4px)}
+  .card h3{font:600 15px var(--sans);margin:16px 0 4px}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--green-20);font-size:13px;font-weight:400;margin:2px 6px 2px 0}
+  .tag.ov{background:var(--yellow-20)}
+  .up{color:#9b2c2d} .down{color:#035f86}
+  .controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-bottom:28px}
+  @media (max-width:900px){.controls{grid-template-columns:minmax(0,1fr)}}
+  .slider{margin:14px 0 18px}
+  .slider label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+  .slider label span{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--green-ink)}
+  .slider input{width:100%;accent-color:var(--green);min-height:32px}
+  .slider .ends{display:flex;justify-content:space-between;font:400 12px var(--mono);color:var(--text-2)}
+  select{font:400 15px var(--sans);padding:8px 10px;border-radius:10px;border:1px solid var(--grey);background:#fff;color:var(--navy);min-height:40px}
+  select:focus{outline:none;box-shadow:var(--focus)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .filters{columns:2 240px;column-gap:24px;font-size:14.5px}
+  .fgroup{break-inside:avoid;margin-bottom:12px}
+  .fgroup>label{font-weight:600;display:flex;gap:8px;align-items:center}
+  .fgroup .items{padding-left:26px}
+  .fgroup .items label{display:flex;gap:8px;align-items:center;padding:1px 0}
+  input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
+
+  /* Calendar */
+  .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:8px 0 14px}
+  .cal-head h2{font-family:var(--display);font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.01em}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13.5px;margin:0 0 12px}
+  .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  .scroller{overflow-x:auto;background:#fff;border:1px solid var(--grey);border-radius:16px;padding:14px 16px 18px;box-shadow:var(--shadow-sm)}
+  .grid{display:grid;grid-template-columns:270px repeat(52,minmax(15px,1fr));min-width:1080px;row-gap:3px}
+  .mh{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);border-left:1px solid var(--grey);padding-left:5px}
+  .rowlabel{padding:3px 10px 3px 0;font-size:14px;line-height:1.25;cursor:help;font-weight:400}
+  .rowlabel i{display:block;font:400 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);font-style:normal;margin-top:2px}
+  .gh{grid-column:1/-1;margin-top:16px;padding:6px 0 4px;border-bottom:1px solid var(--grey);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  .gh strong{font:300 20px/1.2 var(--display);letter-spacing:-.01em}
+  .gh span{font:400 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+  .c{height:28px;margin-right:1px;position:relative;cursor:crosshair;border-radius:2px}
+  .c.l0{background:var(--grey-40)} .c.l1{background:var(--green-40)} .c.l2{background:var(--green)}
+  .c.m0{box-shadow:-1px 0 0 var(--grey)}
+  .c.now{outline:2px solid var(--yellow);outline-offset:-2px}
+  .c .fl{position:absolute;left:2px;right:2px;bottom:2px;height:3px;display:flex;gap:1px}
+  .c .fl i{flex:1;border-radius:1px}
+  .f-frost{background:var(--navy)} .f-wet{background:var(--blue)} .f-dry{background:#C79A00}
+  .chartlabel{font-size:13px;line-height:1.5;padding-right:10px}
+  .chartlabel .k{display:inline-block;width:16px;height:3px;vertical-align:3px;margin-right:6px;border-radius:2px}
+  .chartcell{grid-column:2/-1;height:140px;position:relative;cursor:crosshair}
+  .chartcell svg{width:100%;height:100%;display:block}
+  .nowcap{grid-column:2/-1;position:relative;height:18px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+  .nowcap span{position:absolute;transform:translateX(-50%);background:var(--yellow);padding:1px 6px;border-radius:4px;white-space:nowrap}
+  #tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;max-width:340px;z-index:10;display:none;box-shadow:var(--shadow-lg)}
+  #tip b{color:var(--green);font-weight:500}
+  .loading{opacity:.55;pointer-events:none;transition:opacity .2s ease-out}
+
+  section.method{margin-top:clamp(40px,5vw,72px);background:var(--grey-20);border-top:1px solid var(--grey)}
+  section.method .wrap{padding-top:clamp(32px,4vw,56px);padding-bottom:clamp(32px,4vw,56px)}
+  section.method h2{font-family:var(--display);font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.01em;margin:12px 0 18px}
+  section.method .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px 48px;max-width:1120px}
+  section.method h3{font:600 17px var(--sans);margin:18px 0 6px;display:flex;gap:10px;align-items:baseline}
+  section.method h3 .n{font:500 13px var(--mono);color:var(--green-ink);letter-spacing:.08em}
+  section.method p,section.method li{font-size:15px;max-width:68ch}
+  section.method ul{padding-left:18px}
+  footer{background:var(--navy);color:rgba(255,255,255,.8)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;padding-top:32px;padding-bottom:32px}
+  footer img{height:34px;width:auto;display:block}
+  footer p{margin:0;font:400 12px/1.6 var(--mono);letter-spacing:.02em;max-width:80ch}
+  footer a{color:var(--green)}
+
+  @media (max-width:760px){
+    .hero .wrap{grid-template-columns:minmax(0,1fr);padding:0}
+    .hero-text{padding:28px max(4vw,16px) 28px}
+    .hero-photo{min-height:220px;order:2;margin-right:0}
+    .hero-photo>img.kl{height:auto;width:110%;transform:translate(-5%,-30%)}
+    .logo{height:36px;margin-bottom:24px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero on-navy">
+  <div class="wrap">
+    <div class="hero-text">
+      <img class="logo" src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach">
+      <div class="kicker">Planting calendar</div>
+      <h1>When to plant, worked out for your patch of ground.</h1>
+      <p class="stand">Enter a UK postcode. We build a year of planting windows from 30 years of local weather, right up to this week, and adjust them for the soil mapped there.</p>
+      <form class="pc" id="pcForm">
+        <label class="label" for="pc">UK postcode or district</label>
+        <input id="pc" value="TW9 3AB" autocomplete="postal-code" spellcheck="false">
+        <button class="btn" type="submit">Build calendar</button>
+      </form>
+    </div>
+    <div class="hero-photo">
+      <img class="ph" src="assets/img/kr-street-tree-plaza.jpg" alt="A young street tree in a city plaza between office buildings">
+      <img class="kl" src="assets/img/keyline-yellow.png" alt="">
+      <span class="credit">Photo — Kew Reach</span>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <div class="wrap">
+  <div id="status">Loading…</div>
+
+  <div class="cards">
+    <div class="card" id="cardLoc"><div class="kicker">01 Location and climate</div><div class="muted" style="margin-top:10px">–</div></div>
+    <div class="card" id="cardSoil"><div class="kicker">02 Soil</div><div class="muted" style="margin-top:10px">–</div></div>
+    <div class="card" id="cardNow"><div class="kicker">03 This week</div><div class="muted" style="margin-top:10px">–</div></div>
+  </div>
+
+  <div class="controls">
+    <div class="card">
+      <div class="kicker">Season adjusters</div>
+      <p class="small muted" style="margin:10px 0 0">Slide to see what happens if this year runs early or late. Both sliders move the frost, soil-temperature and dormancy dates, and the calendar redraws.</p>
+      <div class="slider">
+        <label for="sumS">Summer arrives (spring warm-up) <span id="sumV">on time</span></label>
+        <input type="range" id="sumS" min="-42" max="42" step="1" value="0">
+        <div class="ends"><span>6 weeks early</span><span>6 weeks late</span></div>
+      </div>
+      <div class="slider">
+        <label for="winS">Winter arrives (autumn cool-down) <span id="winV">on time</span></label>
+        <input type="range" id="winS" min="-42" max="42" step="1" value="0">
+        <div class="ends"><span>6 weeks early</span><span>6 weeks late</span></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost sm" id="btnReset" type="button">Reset to long-term average</button>
+        <button class="btn ghost sm" id="btnMatch" type="button">Match this year so far</button>
+      </div>
+      <p class="small muted" id="matchNote" style="margin:8px 0 0"></p>
+      <div class="kicker" style="margin-top:22px">Soil override</div>
+      <p class="small muted" style="margin:8px 0 10px">The map gives the typical soil for the area. If you know your own ground differs (imported topsoil, raised beds, a clay pocket), set it here.</p>
+      <div class="row">
+        <label class="small">Texture <select id="texSel">
+          <option value="auto">From map</option><option value="sand">Sandy (light)</option><option value="loam">Loamy (medium)</option>
+          <option value="silt">Silty</option><option value="clay">Clay (heavy)</option><option value="chalk">Chalky / shallow</option><option value="peat">Peaty</option>
+        </select></label>
+        <label class="small">Drainage <select id="drnSel">
+          <option value="auto">From map</option><option value="free">Free-draining</option><option value="impeded">Slow / seasonally wet</option><option value="wet">High water table / waterlogged</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="kicker">Plant groups to show</div>
+        <span class="row"><button class="btn ghost sm" type="button" id="fAll">All</button><button class="btn ghost sm" type="button" id="fNone">None</button></span>
+      </div>
+      <div class="filters" id="filters" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <div class="cal-head">
+    <div><div class="kicker">The year, week by week</div><h2 style="margin-top:10px">Your planting calendar</h2></div>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--green)"></span>Best time</span>
+    <span><span class="sw" style="background:var(--green-40)"></span>Possible, with extra care</span>
+    <span><span class="sw" style="background:var(--grey-40);border:1px solid var(--grey)"></span>Not recommended</span>
+    <span><span class="sw" style="background:#fff;outline:2px solid var(--yellow);outline-offset:-2px"></span>This week</span>
+    <span class="muted">Underline:</span>
+    <span><span class="sw f-frost" style="height:4px"></span>Frost or frozen ground</span>
+    <span><span class="sw f-wet" style="height:4px"></span>Waterlogging on your soil</span>
+    <span><span class="sw f-dry" style="height:4px"></span>Dry soil</span>
+    <span class="muted">Hover any week or plant name for detail.</span>
+  </div>
+  <div class="scroller"><div class="grid" id="grid"></div></div>
+  </div>
+
+  <section class="method">
+    <div class="wrap">
+    <div class="kicker">Method and sources</div>
+    <h2>How we build the calendar</h2>
+    <div class="cols">
+    <div>
+    <h3><span class="n">01</span>Location</h3>
+    <p>The postcode is turned into latitude and longitude with <a href="https://postcodes.io/" target="_blank" rel="noopener">postcodes.io</a>, built on the ONS Postcode Directory. Partial or retired postcodes such as “TW9” use the centre of that district.</p>
+    <h3><span class="n">02</span>Weather history, up to this week</h3>
+    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the current year is compared with it to tell you whether this season is running early or late.</p>
+    <p>From the normal year we work out these key dates for your location:</p>
+    <ul>
+      <li><b>Last spring frost:</b> the median date of the last air frost (0&nbsp;°C or below), plus a “frost-safe” date after which 9 years in 10 had no frost.</li>
+      <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
+      <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 7.5&nbsp;°C. Bare-root stock is lifted and planted in this window.</li>
+      <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week, how often the soil is at its wettest, and when it is at its summer low.</li>
+    </ul>
+    </div>
+    <div>
+    <h3><span class="n">03</span>Soil</h3>
+    <p>For England and Wales we query <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Across Great Britain we also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content. Where neither covers the point, as in Northern Ireland, we fall back to <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a>. These maps describe the typical soil of the area, not your plot.</p>
+    <ul>
+      <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded, and evergreens, grasses, perennials and climbers are steered towards spring.</li>
+      <li><b>Sand and chalk</b> warm about a week early and drain freely, so winter planting stays open; they dry fast in summer, so spring planting closes sooner and autumn is usually better.</li>
+      <li><b>Loam and silt</b> sit in between. Soil pH has little effect on timing but a large one on what will grow, so it is shown on the soil card.</li>
+    </ul>
+    <h3><span class="n">04</span>Plant groups</h3>
+    <p>The rows follow botanical life forms (the Raunkiær system, used for life-form records in Kew’s <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a> and World Checklist of Vascular Plants), each with a plain-English name. Within each group, rows are split by how the plant is supplied (bare-root, root-balled, container, plug, seed, bulb), because that matters more for timing than species. Every row is a vascular plant; only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
+    <p>Base windows follow Royal Horticultural Society and UK nursery guidance (bare-root from leaf-fall to bud-break, evergreens in early autumn or mid-spring, lawn seed in early autumn or mid-spring, tulips in November, tender plants after the last frost), each tied to your local dates rather than fixed months.</p>
+    <h3><span class="n">05</span>Limits</h3>
+    <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards.</p>
+    </div>
+    </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach">
+    <p>Planting calendar. Data: Open-Meteo (Copernicus ERA5), postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL), ISRIC SoilGrids. Photo — Kew Reach.</p>
+  </div>
+</footer>
+<div id="tip"></div>
+<script>
+'use strict';
+/* =========================================================================
+   Local Planting Calendar. Author: Nick de Lisle
+   Data: postcodes.io, Open-Meteo (ERA5), Cranfield Soilscapes, BGS Soil
+   Parent Material, ISRIC SoilGrids (fallback).
+   ========================================================================= */
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_START = [0,31,59,90,120,151,181,212,243,273,304,334];
+const mod = d => ((Math.round(d) % 365) + 365) % 365;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function doyOf(iso){ const m = +iso.slice(5,7), d = +iso.slice(8,10); if (m === 2 && d === 29) return null; return MONTH_START[m-1] + d - 1; }
+function dateLabel(doy){ const dt = new Date(Date.UTC(2025, 0, 1 + mod(doy))); return dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()]; }
+function isoDate(dt){ return dt.toISOString().slice(0,10); }
+function todayDoy(){ const n = new Date(); return doyOf(isoDate(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())))) ?? 58; }
+function weekOf(doy){ return Math.min(51, Math.floor(mod(doy) / 7)); }
+function shiftWords(days){
+  if (Math.abs(days) < 4) return 'on time';
+  const w = Math.abs(days) / 7, txt = w >= 1.5 ? `${Math.round(w)} weeks` : (Math.abs(days) >= 10 ? 'about 2 weeks' : `${Math.abs(Math.round(days))} days`);
+  return `${txt} ${days < 0 ? 'early' : 'late'}`;
+}
+
+async function fetchJSON(url, label, timeoutMs = 30000){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
+  let r;
+  try { r = await fetch(url, { signal: ctl.signal }); }
+  catch (e){ throw new Error(`${label}: network request failed (${e.name === 'AbortError' ? `timed out after ${timeoutMs/1000}s` : e.message}).\nURL: ${url}`); }
+  finally { clearTimeout(t); }
+  let body; const text = await r.text();
+  try { body = JSON.parse(text); } catch { throw new Error(`${label}: HTTP ${r.status}, response was not JSON: ${text.slice(0,200)}\nURL: ${url}`); }
+  if (!r.ok || body.error) throw new Error(`${label}: HTTP ${r.status} ${body.reason || body.error?.message || body.error || ''}\nURL: ${url}`);
+  return body;
+}
+
+/* ---------------------------- 1. Location ---------------------------- */
+async function lookupPostcode(raw){
+  const pc = raw.trim().toUpperCase().replace(/\s+/g, '');
+  if (!pc) throw new Error('Please enter a postcode.');
+  try {
+    const j = await fetchJSON(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`, 'Postcode lookup');
+    const r = j.result;
+    if (r.latitude == null) throw new Error(`Postcode lookup: ${r.postcode} has no coordinates (it may be a non-geographic postcode such as a PO box).`);
+    return { label: r.postcode, lat: r.latitude, lon: r.longitude, place: [r.admin_ward, r.admin_district].filter(Boolean).join(', '), country: r.country };
+  } catch (e){
+    // Fall back to the outward code ("TW9") for partial or retired postcodes
+    const outcode = pc.length > 4 && /\d[A-Z]{2}$/.test(pc) ? pc.slice(0, -3) : pc;
+    try {
+      const j = await fetchJSON(`https://api.postcodes.io/outcodes/${encodeURIComponent(outcode)}`, 'Outcode lookup');
+      const r = j.result;
+      return { label: r.outcode + ' (district centre)', lat: r.latitude, lon: r.longitude, place: (r.admin_district || []).slice(0,2).join(', '), country: (r.country || [])[0] || '' };
+    } catch { throw new Error(`Couldn't find “${raw}”. Check it's a valid UK postcode or district (e.g. TW9 3AB or TW9).\nDetail: ${e.message}`); }
+  }
+}
+
+/* ---------------------------- 2. Weather ----------------------------- */
+async function fetchWeather(lat, lon){
+  const now = new Date(), Y = now.getFullYear();
+  const end = new Date(now.getTime() - 86400000); // yesterday: the archive runs ~1 day behind
+  const vars = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean';
+  const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${Y-30}-01-01&end_date=${isoDate(end)}&daily=${vars}&timezone=Europe%2FLondon`;
+  for (let attempt = 0; ; attempt++){
+    try { return await fetchJSON(url, 'Open-Meteo weather archive', 60000); }
+    catch (e){
+      // Open-Meteo's free tier has a per-minute limit and 30 years of data counts heavily against it.
+      if (attempt < 2 && /HTTP 429/.test(e.message)){
+        for (let s = 65; s > 0; s--){ setStatus(`The free weather service is rate-limited (too many requests this minute). Retrying automatically in ${s}s…`); await new Promise(r => setTimeout(r, 1000)); }
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+// Processed climate is cached per location for the day, so switching back and forth costs no API calls.
+function climateCacheKey(lat, lon){ return `pc-clim3:${lat.toFixed(2)},${lon.toFixed(2)}:${isoDate(new Date())}`; }
+function loadClimateCache(lat, lon){ try { return JSON.parse(localStorage.getItem(climateCacheKey(lat, lon)) || 'null'); } catch { return null; } }
+function saveClimateCache(lat, lon, c){
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('pc-clim'));
+    keys.filter(k => !k.endsWith(isoDate(new Date()))).forEach(k => localStorage.removeItem(k)); // drop older days
+    if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(climateCacheKey(lat, lon), JSON.stringify(c, (k, v) => v instanceof Float64Array ? Array.from(v, x => Math.round(x * 1000) / 1000) : v));
+  } catch (e){ console.warn('Could not cache climate (storage full?):', e); }
+}
+
+function smooth(a, half){
+  const n = a.length, out = new Float64Array(n);
+  for (let i = 0; i < n; i++){ let s = 0, c = 0; for (let k = -half; k <= half; k++){ const v = a[(i + k + n) % n]; if (Number.isFinite(v)){ s += v; c++; } } out[i] = c ? s / c : NaN; }
+  return out;
+}
+const pct = (arr, p) => { const s = [...arr].sort((a,b) => a-b); return s[Math.min(s.length-1, Math.max(0, Math.round(p * (s.length-1))))]; };
+const argmin = a => { let b = 0; for (let i = 1; i < a.length; i++) if (a[i] < a[b]) b = i; return b; };
+const argmax = a => { let b = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[b]) b = i; return b; };
+
+function buildClimate(w){
+  const D = w.daily, t = D.time, Y = new Date().getFullYear();
+  const keys = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean' };
+  const sum = {}, cnt = {}; for (const k in keys){ sum[k] = new Float64Array(365); cnt[k] = new Float64Array(365); }
+  const frozenN = new Float64Array(365), frostN = new Float64Array(365), nYearDays = new Float64Array(365);
+  const tminByYear = {};
+  // Saturation threshold: this location's wettest 10% of days (used to find the core waterlogging weeks)
+  const smAll = D[keys.sm].filter(v => v != null), smP90 = pct(smAll, 0.9);
+  const satN = new Float64Array(365), smDays = new Float64Array(365);
+  const cur = { st: new Array(365).fill(null), tmean: new Array(365).fill(null), sm: new Array(365).fill(null), rain: new Array(365).fill(null), tmin: new Array(365).fill(null), lastDoy: -1, lastDate: null };
+  for (let i = 0; i < t.length; i++){
+    const y = +t[i].slice(0,4), d = doyOf(t[i]); if (d == null) continue;
+    if (y === Y){
+      for (const k of ['st','tmean','sm','rain','tmin']) cur[k][d] = D[keys[k]][i];
+      if (D[keys.tmean][i] != null){ cur.lastDoy = d; cur.lastDate = t[i]; }
+      continue;
+    }
+    for (const k in keys){ const v = D[keys[k]][i]; if (v != null){ sum[k][d] += v; cnt[k][d]++; } }
+    const tm = D[keys.tmin][i], s = D[keys.st][i], smv = D[keys.sm][i];
+    if (smv != null){ smDays[d]++; if (smv >= smP90) satN[d]++; }
+    if (tm != null){
+      nYearDays[d]++;
+      if (tm <= 0) frostN[d]++;
+      if ((s != null && s <= 0.5) || tm <= -4) frozenN[d]++;
+      (tminByYear[y] ||= new Array(365).fill(null))[d] = tm;
+    }
+  }
+  const clim = {};
+  for (const k in keys){ const m = new Float64Array(365); for (let d = 0; d < 365; d++) m[d] = cnt[k][d] ? sum[k][d] / cnt[k][d] : NaN; clim[k] = smooth(smooth(m, 7), 7); }
+  const frozen = smooth(Array.from(frozenN, (v, d) => nYearDays[d] ? v / nYearDays[d] : 0), 5);
+  const frost  = smooth(Array.from(frostN,  (v, d) => nYearDays[d] ? v / nYearDays[d] : 0), 5);
+  // Per-year frost dates
+  const LFs = [], FFs = [];
+  for (const y in tminByYear){
+    const a = tminByYear[y]; if (a.filter(v => v != null).length < 330) continue;
+    let lf = 0; for (let d = 0; d < 181; d++) if (a[d] != null && a[d] <= 0) lf = d;
+    let ff = 364; for (let d = 181; d < 365; d++) if (a[d] != null && a[d] <= 0){ ff = d; break; }
+    LFs.push(lf); FFs.push(ff);
+  }
+  // Soil-moisture index: 0 = driest point of normal year, 1 = wettest
+  const smMin = Math.min(...clim.sm), smMax = Math.max(...clim.sm);
+  const wetIdx = Array.from(clim.sm, v => (v - smMin) / Math.max(1e-6, smMax - smMin));
+  const satRaw = smooth(Array.from(satN, (v, d) => smDays[d] ? v / smDays[d] : 0), 14);
+  const satMax = Math.max(...satRaw) || 1;
+  const sat = Array.from(satRaw, v => v / satMax); // 1 = the week most often saturated
+  return {
+    clim, frozen, frost, wetIdx, sat, cur, years: LFs.length,
+    firstYear: Y - 30, lastYear: Y - 1,
+    LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), FF10: pct(FFs, .1),
+    elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude,
+  };
+}
+
+/* ---------------------------- 3. Soil -------------------------------- */
+async function fetchSoilscapes(lat, lon){
+  const url = `https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/0/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SOILSCAPE,URL&returnGeometry=false&f=json`;
+  const j = await fetchJSON(url, 'Cranfield Soilscapes', 20000);
+  const f = (j.features || [])[0];
+  if (!f || !f.attributes.SOILSCAPE || /unclassified|water/i.test(f.attributes.SOILSCAPE)) return null;
+  return { name: f.attributes.SOILSCAPE, url: (f.attributes.URL || 'https://www.landis.org.uk/soilscapes/').replace(/^http:/, 'https:') };
+}
+async function fetchBGS(lat, lon){
+  const L = 'Parent.Material.Soil.texture.simple';
+  const bbox = [lat - .001, lon - .001, lat + .001, lon + .001].join(',');
+  const url = `https://map.bgs.ac.uk/arcgis/services/UKSO/UKSO_BGS/MapServer/WMSServer?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=${L}&query_layers=${L}&styles=&crs=EPSG:4326&bbox=${bbox}&width=3&height=3&i=1&j=1&info_format=application/geo%2Bjson`;
+  const j = await fetchJSON(url, 'BGS Soil Parent Material', 20000);
+  const f = (j.features || [])[0];
+  return f ? f.properties : null;
+}
+async function fetchSoilGrids(lat, lon){
+  const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon.toFixed(4)}&lat=${lat.toFixed(4)}&property=clay&property=sand&property=silt&property=phh2o&property=soc&depth=0-5cm&depth=5-15cm&value=mean`;
+  const j = await fetchJSON(url, 'ISRIC SoilGrids', 20000);
+  const out = {};
+  for (const l of j.properties.layers){ const vals = l.depths.map(d => d.values.mean).filter(v => v != null); if (vals.length) out[l.name] = vals.reduce((a,b) => a+b, 0) / vals.length / l.unit_measure.d_factor; }
+  return Object.keys(out).length ? out : null;
+}
+
+const TEX = {
+  sand:  { label:'Sandy (light)',               spring:-7, autumn:-4, dry:1.25 },
+  loam:  { label:'Loamy (medium)',              spring: 0, autumn: 0, dry:1.0  },
+  silt:  { label:'Silty',                       spring: 3, autumn: 1, dry:0.95 },
+  clay:  { label:'Clay (heavy)',                spring:10, autumn: 4, dry:0.9  },
+  chalk: { label:'Chalky / shallow over rock',  spring:-5, autumn:-2, dry:1.3  },
+  peat:  { label:'Peaty (organic)',             spring:14, autumn: 3, dry:0.8  },
+};
+const DRAIN = {
+  free:    { label:'Free-draining',                    wet:0.25 },
+  impeded: { label:'Slow-draining, seasonally wet',    wet:0.8 },
+  wet:     { label:'High water table, often waterlogged', wet:1.0 },
+};
+
+function classifySoil(ss, bgs, sg){
+  let texture = null, drainage = null, ph = null, phText = null; const basis = [];
+  if (ss){
+    const n = ss.name.toLowerCase();
+    texture = /peat/.test(n) ? 'peat' : /chalk|limestone/.test(n) ? 'chalk' : /sand/.test(n) && !/loamy and clayey/.test(n) ? 'sand' : /clayey/.test(n) ? 'clay' : 'loam';
+    drainage = /peat|groundwater|saltmarsh|bog|naturally wet|wet peaty|coastal flats/.test(n) ? 'wet'
+             : /impeded|slowly permeable|seasonally wet/.test(n) ? 'impeded' : 'free';
+    phText = /very acid/.test(n) ? 'Very acid (about pH 4–5)' : /lime-rich|chalk|limestone/.test(n) ? 'Lime-rich / alkaline (about pH 7.5–8.3)'
+           : /slightly acid/.test(n) ? 'Slightly acid (about pH 6–6.5)' : /base-rich/.test(n) ? 'Near neutral' : /acid/.test(n) ? 'Acid (about pH 5–6)' : /saltmarsh/.test(n) ? 'Saline' : null;
+    basis.push('Soilscapes');
+  }
+  if (bgs){
+    const g = (bgs.SOIL_GROUP || '').toUpperCase(), tx = (bgs.SIMPLE_TEX || '').toUpperCase(), desc = (bgs.ESB_DESC || '').toUpperCase();
+    let bt = /PEAT/.test(desc) || /ORGANIC/.test(tx) ? 'peat' : /^HEAVY/.test(g) || /^CLAY\b/.test(tx) ? 'clay' : /^LIGHT/.test(g) && /SAND/.test(tx) && !/CLAY/.test(tx) ? 'sand' : /SILT/.test(tx) && !/CLAY/.test(tx) ? 'silt' : 'loam';
+    if (bgs.CACO3_RANK && !/NONE|NA/.test(bgs.CACO3_RANK) && /CHALK|LIMESTONE/.test(desc + ' ' + (bgs.GEN_PMLITH || '')) && /SHALLOW/.test(bgs.SOIL_DEPTH || '')) bt = 'chalk';
+    if (!texture) texture = bt;
+    if (!drainage) drainage = bt === 'clay' ? 'impeded' : bt === 'peat' ? 'wet' : 'free';
+    if (!phText && bgs.CACO3_RANK) phText = /NONE/.test(bgs.CACO3_RANK) ? 'No free lime (neutral to acid)' : `Lime present (${bgs.CACO3_RANK.toLowerCase()}), likely alkaline`;
+    basis.push('BGS parent material');
+  }
+  if (sg && !texture){
+    const clay = sg.clay ?? 20, sand = sg.sand ?? 40, soc = sg.soc ?? 0;
+    texture = soc > 120 ? 'peat' : clay >= 35 ? 'clay' : sand >= 60 ? 'sand' : (sg.silt ?? 0) >= 55 ? 'silt' : 'loam';
+    drainage = texture === 'clay' ? 'impeded' : texture === 'peat' ? 'wet' : 'free';
+    basis.push('SoilGrids');
+  }
+  if (sg && sg.phh2o != null){ ph = sg.phh2o; if (!phText) phText = `About pH ${ph.toFixed(1)}`; }
+  return { texture: texture || 'loam', drainage: drainage || 'free', phText, basis, mapped: !!texture };
+}
+
+/* ------------------------- 4. Plant groups --------------------------- */
+// Windows: [fromDoy, toDoy, level(2 best / 1 possible), seasonTag]. Uses local markers M.
+const W = (a, b, l, tag = '') => [a, b, l, tag];
+const GROUPS = [
+  { id:'trees',  name:'Trees',                           bot:'Phanerophytes: woody plants with buds well above ground' },
+  { id:'hedges', name:'Hedges',                          bot:'Phanerophytes planted as a line' },
+  { id:'shrubs', name:'Shrubs, roses & climbers',        bot:'Nanophanerophytes and climbing phanerophytes' },
+  { id:'herbs',  name:'Perennials, grasses & ferns',     bot:'Hemicryptophytes (buds at soil level) and pteridophytes' },
+  { id:'seed',   name:'Lawns, meadows & seed',           bot:'Poaceae and wildflower seed mixes' },
+  { id:'bulbs',  name:'Bulbs, corms & tubers',           bot:'Geophytes: buds below ground in a storage organ' },
+  { id:'annual', name:'Annuals & bedding',               bot:'Therophytes: survive the bad season as seed' },
+  { id:'water',  name:'Pond & bog plants',               bot:'Hydrophytes and helophytes' },
+];
+const ALL_YEAR = [0, 364];
+const CATS = [
+  // Trees
+  { id:'whips', g:'trees', name:'Bare-root whips & transplants', act:'Plant', ex:'Young trees, 40–120 cm, sold with bare roots for woodland, shelter belts and hedgerow trees: oak, birch, rowan, hazel, field maple.', bare:1, wetS:1,
+    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+7, 1, 'win')] },
+  { id:'brtree', g:'trees', name:'Bare-root standard & feathered trees', act:'Plant', ex:'Larger single trees lifted without soil (feathered = side branches kept). Stake on planting.', bare:1, wetS:1,
+    rule:M => [W(M.DS+7, M.DE-21, 2, 'win'), W(M.DS-7, M.DE, 1, 'win')] },
+  { id:'fruit', g:'trees', name:'Bare-root fruit trees & bushes', act:'Plant', ex:'Apples, pears, plums, cherries, plus currants, gooseberries and raspberry canes.', bare:1, wetS:1,
+    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+10, 1, 'win')] },
+  { id:'rbtree', g:'trees', name:'Root-balled trees', act:'Plant', ex:'Field-grown trees lifted with soil in hessian. Bigger instant effect; heavy to handle.', wetS:1,
+    rule:M => [W(M.DS-21, M.DS+42, 2, 'aut'), W(M.DE-35, M.DE, 2, 'spr'), W(M.DS-35, M.DE+14, 1, 'win')] },
+  { id:'ctree', g:'trees', name:'Container-grown trees', act:'Plant', ex:'Trees grown in pots. Can go in at most times of year if you water well, but autumn is easiest.', wetS:1,
+    rule:M => [W(M.s12d-14, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+21, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'conifer', g:'trees', name:'Conifers & evergreen trees', act:'Plant', ex:'Gymnosperms (pine, yew, Scots pine, cedar) and broadleaf evergreens (holly, holm oak). Need warm soil to root before winter wind.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(M.s12d-35, M.DS+30, 1, 'aut'), W(M.s6u, M.s12u+30, 1, 'spr')] },
+  // Hedges
+  { id:'hedgebr', g:'hedges', name:'Native mixed hedging, bare-root', act:'Plant', ex:'Hawthorn, blackthorn, hazel, dog rose, field maple, beech and hornbeam whips (usually 2–3 per metre). Earlier is better: losses rise in late winter.', bare:1, wetS:1,
+    rule:M => [W(M.DS, M.DE-21, 2, 'win'), W(M.DS-14, M.DE+7, 1, 'win')] },
+  { id:'hedgeev', g:'hedges', name:'Evergreen hedging', act:'Plant', ex:'Yew, holly, box, privet, laurel, Portuguese laurel: root-balled or pot-grown.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(M.s12d-35, M.DS+40, 1, 'aut'), W(M.s6u, M.LF90+40, 1, 'spr')] },
+  // Shrubs
+  { id:'shrubd', g:'shrubs', name:'Deciduous shrubs (pot-grown)', act:'Plant', ex:'Dogwood, buddleja, hydrangea, philadelphus, viburnum, spiraea.', wetS:1,
+    rule:M => [W(M.s12d-7, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+28, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'shrube', g:'shrubs', name:'Evergreen shrubs (pot-grown)', act:'Plant', ex:'Choisya, pittosporum, sarcococca, hebe, skimmia, rhododendron (acid soil), lavender and rosemary (dry soil).', wetS:1, pref:1,
+    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'roses', g:'shrubs', name:'Bare-root roses', act:'Plant', ex:'Shrub, climbing and rambling roses sold dormant without soil.', bare:1, wetS:1,
+    rule:M => [W(M.DS, M.DE-14, 2, 'win'), W(M.DS-14, M.DE+14, 1, 'win')] },
+  { id:'climb', g:'shrubs', name:'Climbers & wall shrubs', act:'Plant', ex:'Clematis, honeysuckle, ivy, climbing hydrangea, wisteria. Plant 30–45 cm from walls, where soil stays drier.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-14, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  // Herbaceous
+  { id:'perenn', g:'herbs', name:'Hardy herbaceous perennials', act:'Plant', ex:'Plants that die down each winter and regrow: geraniums, salvias, asters, echinacea, hellebores.', wetS:1, pref:1,
+    rule:M => [W(M.s12d-28, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+21, 2, 'spr'), W(M.s6u, M.s6d, 1)] },
+  { id:'grassc', g:'herbs', name:'Ornamental grasses, cool-season', act:'Plant', ex:'Grow in spring and autumn: Festuca, Deschampsia, Calamagrostis, Stipa tenuissima, Carex (a sedge).', wetS:1, pref:1,
+    rule:M => [W(M.s12d-28, M.s10d, 2, 'aut'), W(M.s8u, M.s12u, 2, 'spr'), W(M.s6u, M.s6d, 1)] },
+  { id:'grassw', g:'herbs', name:'Ornamental grasses, warm-season', act:'Plant', ex:'Start growing late and dislike cold wet roots: Miscanthus, Panicum, Pennisetum, Molinia. Spring only.', wetS:1,
+    rule:M => [W(M.s10u, M.LF90+42, 2, 'spr'), W(M.s8u, M.s12d-14, 1, 'spr')] },
+  { id:'ferns', g:'herbs', name:'Ferns', act:'Plant', ex:'Pteridophytes (spore-bearing vascular plants): male fern, hart’s-tongue, soft shield fern. Best as fronds unfurl, in moist shade.', wetS:0,
+    rule:M => [W(M.s8u, M.s12u+21, 2, 'spr'), W(M.s12d-21, M.s10d, 1, 'aut'), W(M.s6u, M.s8d, 1)] },
+  { id:'plugs', g:'herbs', name:'Wildflower plugs', act:'Plant', ex:'Small cell-grown native plants for meadows, verges and lawns: knapweed, ox-eye daisy, cowslip, bird’s-foot trefoil, yellow rattle.', wetS:1,
+    rule:M => [W(M.s12d-21, M.s8d, 2, 'aut'), W(M.s8u, M.s12u, 2, 'spr'), W(M.s12d-45, M.DS+30, 1, 'aut'), W(M.s6u, M.s12u+21, 1, 'spr')] },
+  // Seed
+  { id:'lawn', g:'seed', name:'Lawn & amenity grass seed', act:'Sow', ex:'Ryegrass, fescue and bent mixes. Needs topsoil around 8–10 °C or warmer and some rain. Early autumn usually beats spring.', seed:1, wetS:1,
+    rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s10u, M.s12u+21, 2, 'spr'), W(M.s12d-60, M.s8d, 1, 'aut'), W(M.s8u, M.s12u+40, 1, 'spr')] },
+  { id:'turf', g:'seed', name:'Turf (laying rolls)', act:'Lay', ex:'Ready-grown grass. Lay any time the ground isn’t frozen, waterlogged or baking dry.', wetS:1,
+    rule:M => [W(M.s12d-21, M.DS+30, 2, 'aut'), W(M.s6u, M.s10u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many need a winter chill before they germinate, so autumn sowing is best.', seed:1, wetS:1,
+    rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s10d, M.s8d, 1, 'aut'), W(M.s8u, M.s12u+14, 1, 'spr')] },
+  { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Needs bare, disturbed soil.', seed:1, wetS:1,
+    rule:M => [W(M.s8u, M.s12u, 2, 'spr'), W(M.s12d-28, M.s10d, 1, 'aut')] },
+  // Bulbs
+  { id:'bulbsp', g:'bulbs', name:'Spring-flowering bulbs', act:'Plant', ex:'Daffodils, crocus, alliums, hyacinths, fritillaries, camassia: plant at 2–3× the bulb’s depth.', wetS:1,
+    rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s12d-50, M.s6d, 1, 'aut')] },
+  { id:'tulips', g:'bulbs', name:'Tulips', act:'Plant', ex:'Plant later than other bulbs, once the soil has cooled. That cuts the fungal disease tulip fire.', wetS:1,
+    rule:M => [W(M.s10d, M.DS+30, 2, 'aut'), W(M.s12d-14, M.s6d+21, 1, 'aut')] },
+  { id:'green', g:'bulbs', name:'Snowdrops & bluebells “in the green”', act:'Plant', ex:'Sold just after flowering with leaves still on, which establishes far better than dry bulbs. Native bluebells only (not Spanish).', wetS:0,
+    rule:M => [W(M.s6u-14, M.s8u, 2, 'spr'), W(M.s6u-28, M.s8u+14, 1, 'spr')] },
+  { id:'bulbsu', g:'bulbs', name:'Summer-flowering bulbs & tubers', act:'Plant', ex:'Lilies, gladioli, dahlias, cannas, crocosmia. Tender ones only once the risk of frost has passed.', wetS:1,
+    rule:M => [W(M.s10u, M.LF90+28, 2, 'spr'), W(M.s8u, M.LF90+50, 1, 'spr')] },
+  // Annuals
+  { id:'hardyann', g:'annual', name:'Hardy annuals, sown direct', act:'Sow', ex:'Calendula, nigella, nasturtium, sweet peas (outdoors), sunflowers: sow where they are to flower.', seed:1, wetS:1,
+    rule:M => [W(M.s8u, M.s10u+21, 2, 'spr'), W(M.s10u+21, M.s12u+45, 1, 'spr'), W(M.s12d-28, M.s10d, 1, 'aut')] },
+  { id:'tender', g:'annual', name:'Half-hardy annuals & tender bedding', act:'Plant', ex:'Cosmos, petunias, begonias, zinnias, tender salvias. Killed by frost, so plant only after the frost-safe date.', wetS:0,
+    rule:M => [W(M.LF90, M.LF90+35, 2, 'spr'), W(M.LF90+35, M.LF90+80, 1, 'spr')] },
+  // Water
+  { id:'aquatic', g:'water', name:'Pond, marginal & bog plants', act:'Plant', ex:'Water lilies, flag iris, marsh marigold, purple loosestrife. Plant once the water has warmed and growth is under way.', dryOK:1,
+    rule:M => [W(M.s12u, M.s12u+60, 2, 'spr'), W(M.s10u, M.s12d, 1, 'spr')] },
+];
+
+/* -------------------- 5. Season engine (sliders + soil) -------------------- */
+const state = { loc:null, climate:null, soilRaw:null, soil:null, shownCats:new Set(JSON.parse(localStorage.getItem('pc-shown') || 'null') || CATS.map(c => c.id)) };
+
+// Blend weight: 1 near late Nov (autumn/winter transition), 0 near late May (spring/summer transition)
+const winterWeight = d => 0.5 + 0.5 * Math.cos(2 * Math.PI * (d - 330) / 365);
+function shiftAt(d, sh){ return winterWeight(mod(d)) * sh.winter + (1 - winterWeight(mod(d))) * sh.summer; }
+// A climate curve as it would look with the season shifted: value at d = normal value at d - shift
+const warp = (curve, sh) => Array.from({ length: 365 }, (_, d) => curve[mod(d - shiftAt(d, sh))]);
+
+function crossUp(c, thr){ const i0 = argmin(c); for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] >= thr) return d; } return Math.max(...c) < thr ? argmax(c) : i0; }
+function crossDown(c, thr){ const i0 = argmax(c); for (let k = 0; k < 365; k++){ const d = (i0 + k) % 365; if (c[d] < thr) return d; } return Math.min(...c) >= thr ? argmin(c) : i0; }
+// Unwrap so spring dates sit before autumn ones within one calendar year
+const springish = d => d > 250 ? d - 365 : d;
+
+function effectiveSoil(){
+  const s = state.soil || { texture:'loam', drainage:'free' };
+  const tx = $('texSel').value, dr = $('drnSel').value;
+  return { texture: tx === 'auto' ? s.texture : tx, drainage: dr === 'auto' ? s.drainage : dr, overridden: tx !== 'auto' || dr !== 'auto' };
+}
+
+function computeModel(){
+  const C = state.climate, sh = { summer: +$('sumS').value, winter: +$('winS').value };
+  const soil = effectiveSoil(), T = TEX[soil.texture], Dr = DRAIN[soil.drainage];
+  const st = C.clim.st, at = C.clim.tmean;
+  const m = {};
+  const sUp = thr => springish(crossUp(st, thr)), sDn = thr => crossDown(st, thr);
+  const mv = d => d + shiftAt(d, sh); // move a normal-year date by the slider setting
+  const autumnish = d => d < 182 ? d + 365 : d; // autumn dates that fall after New Year stay "after" spring
+  for (const t of [6, 8, 10, 12]){ m['s'+t+'u'] = mv(sUp(t)) + T.spring; m['s'+t+'d'] = mv(autumnish(sDn(t))) + T.autumn; }
+  // keep spring thresholds in order even when the soil offset is large
+  m.s8u = Math.max(m.s8u, m.s6u + 3); m.s10u = Math.max(m.s10u, m.s8u + 3); m.s12u = Math.max(m.s12u, m.s10u + 3);
+  m.s10d = Math.max(m.s10d, m.s12d + 3); m.s8d = Math.max(m.s8d, m.s10d + 3); m.s6d = Math.max(m.s6d, m.s8d + 3);
+  m.DS = mv(clamp(crossDown(at, 9), 285, 345));
+  m.DE = mv(clamp(springish(crossUp(at, 7.5)), 40, 125));
+  m.LF = mv(C.LF); m.LF90 = mv(Math.max(C.LF90, C.LF)); m.FF = mv(C.FF); m.FF10 = mv(C.FF10);
+  // Environmental constraints per day, on the shifted season
+  const frozen = warp(C.frozen, sh), frost = warp(C.frost, sh), wetI = warp(C.wetIdx, sh);
+  const wet = warp(C.sat, sh).map(v => v * Dr.wet);
+  const dry = wetI.map(v => clamp((1 - v) * T.dry, 0, 1.5));
+  const pref = (soil.texture === 'clay' || soil.texture === 'peat' || soil.drainage !== 'free') ? 'spring'
+             : (soil.texture === 'sand' || soil.texture === 'chalk') ? 'autumn' : 'neutral';
+  return { M: m, frozen, frost, wet, dry, pref, soil, sh, stW: warp(st, sh), atW: warp(at, sh) };
+}
+
+const REASON = {
+  frozen: 'Ground often frozen this week',
+  frost:  'Hard frosts fairly common; only plant on mild days',
+  wet:    'Soil usually saturated on your soil type; wait for a drier spell',
+  dry:    'Soil usually dry; water in well and keep watering',
+  drySeed:'Soil usually too dry for seed to establish',
+  prefS:  'Heavy or wet soil: spring planting is safer for this group',
+  prefA:  'Light soil: autumn lets roots establish before summer drought',
+};
+function computeRow(cat, E){
+  const lv = new Int8Array(365), tag = new Array(365).fill('');
+  for (const [a, b, l, tg] of cat.rule(E.M)){
+    const A = Math.round(a); let B = Math.round(b);
+    if (tg !== 'win' && B < A) B = A + 7; // a seasonal window squeezed shut by a cold/heavy site: keep a short one
+    const len = mod(B - A); if (B - A >= 364){ for (let d = 0; d < 365; d++) if (l > lv[d]){ lv[d] = l; tag[d] = tg; } continue; }
+    for (let k = 0; k <= len; k++){ const d = mod(A + k); if (l > lv[d]){ lv[d] = l; tag[d] = tg; } }
+  }
+  const weeks = [];
+  for (let w = 0; w < 52; w++){
+    const days = w === 51 ? [357,358,359,360,361,362,363,364] : [0,1,2,3,4,5,6].map(i => w*7 + i);
+    let tot = 0; const why = new Set();
+    for (const d of days){
+      let L = lv[d];
+      if (L > 0){
+        if (cat.pref && E.pref === 'spring' && tag[d] === 'aut' && L === 2){ L = 1; why.add('prefS'); }
+        if (cat.pref && E.pref === 'autumn' && tag[d] === 'aut' && L === 2) why.add('prefA');
+        if (E.frozen[d] > 0.3){ L = 0; why.add('frozen'); }
+        else if (E.frost[d] > 0.55 && !cat.dryOK){ L = Math.min(L, 1); why.add('frost'); }
+        if (cat.wetS && E.wet[d] > 0.6){ L = Math.max(0, L - 1); why.add('wet'); }
+        if (!cat.dryOK && E.dry[d] > 0.7){ if (cat.seed){ L = 0; why.add('drySeed'); } else { L = Math.min(L, 1); why.add('dry'); } }
+      }
+      tot += L;
+    }
+    const avg = tot / days.length;
+    weeks.push({ level: avg >= 1.5 ? 2 : avg >= 0.5 ? 1 : 0, why: [...why] });
+  }
+  return weeks;
+}
+
+/* ------------------------------ 6. Render ------------------------------ */
+function renderFilters(){
+  const f = $('filters'); f.innerHTML = '';
+  for (const g of GROUPS){
+    const cats = CATS.filter(c => c.g === g.id);
+    const box = document.createElement('div'); box.className = 'fgroup';
+    const on = cats.filter(c => state.shownCats.has(c.id)).length;
+    box.innerHTML = `<label><input type="checkbox" data-g="${g.id}" ${on === cats.length ? 'checked' : ''}> ${esc(g.name)}</label>
+      <div class="items">${cats.map(c => `<label><input type="checkbox" data-c="${c.id}" ${state.shownCats.has(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>`;
+    const gcb = box.querySelector('[data-g]'); gcb.indeterminate = on > 0 && on < cats.length;
+    f.appendChild(box);
+  }
+}
+function setShown(ids, on){ ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); localStorage.setItem('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
+
+function renderGrid(){
+  const grid = $('grid'); grid.innerHTML = '';
+  if (!state.climate) return;
+  const E = computeModel(); state.E = E;
+  const nowW = weekOf(todayDoy());
+  const add = (cls, html, style) => { const el = document.createElement('div'); if (cls) el.className = cls; if (html != null) el.innerHTML = html; if (style) el.style.cssText = style; grid.appendChild(el); return el; };
+  // Month header
+  add('', '');
+  for (let mo = 0; mo < 12; mo++){
+    const w0 = Math.ceil(MONTH_START[mo] / 7), w1 = mo === 11 ? 52 : Math.ceil(MONTH_START[mo+1] / 7);
+    add('mh', MONTHS[mo], `grid-column:${w0 + 2}/${w1 + 2}`);
+  }
+  // Climate chart row
+  add('chartlabel', `<div class="label" style="margin-bottom:4px">Your normal year</div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm<br><span class="k" style="background:var(--navy-40)"></span>Air temperature<br><span class="k" style="background:var(--green);height:6px;width:6px;border-radius:50%"></span>This year’s soil<br><span class="k" style="background:var(--blue-40);height:10px;vertical-align:-1px"></span>Frost on over 30% of nights`);
+  const cc = add('chartcell', chartSVG(E));
+  cc.dataset.tip = 'chart';
+  add('', ''); add('nowcap', `<span style="left:${(nowW + .5) / 52 * 100}%">This week</span>`);
+  // Category rows
+  for (const g of GROUPS){
+    const cats = CATS.filter(c => c.g === g.id && state.shownCats.has(c.id)); if (!cats.length) continue;
+    add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>`);
+    for (const c of cats){
+      const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
+      lab.dataset.tip = 'cat:' + c.id;
+      const weeks = computeRow(c, E);
+      weeks.forEach((wk, w) => {
+        const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
+        const flags = wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost');
+        const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}`, flags.length ? `<span class="fl">${[...new Set(flags)].map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
+        el.dataset.tip = `cell:${c.id}:${w}`; el._wk = wk;
+      });
+    }
+  }
+  renderNow(E); renderKeyDates(E);
+}
+
+function chartSVG(E){
+  const C = state.climate, W_ = 520, H = 130, yMin = -4, yMax = 24;
+  const x = d => (d + .5) / 365 * W_, y = v => H - (v - yMin) / (yMax - yMin) * H;
+  const line = arr => arr.map((v, d) => `${d ? 'L' : 'M'}${x(d).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  let frostRects = '';
+  for (let d = 0; d < 365; d++) if (E.frost[d] > 0.3) frostRects += `<rect x="${x(d)-.72}" y="0" width="1.44" height="${H}" fill="rgba(153,224,255,.45)"/>`;
+  const grid = [0, 6, 8, 10, 12, 20].map(v => `<line x1="0" x2="${W_}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#A7A7BB' : '#E4E4E2'}" stroke-dasharray="${v === 0 ? '' : '3 3'}" vector-effect="non-scaling-stroke"/>`).join('');
+  // this year, 7-day mean
+  const cur = C.cur.st; let dots = '';
+  for (let d = 3; d <= C.cur.lastDoy; d += 3){ const s = cur.slice(d-3, d+4).filter(v => v != null); if (s.length >= 4){ const v = s.reduce((a,b)=>a+b,0)/s.length; dots += `<circle cx="${x(d)}" cy="${y(v)}" r="1.6" fill="#00BD9E"/>`; } }
+  const marks = [['DS','leaf-fall'],['DE','bud-break'],['LF90','frost-safe']].map(([k, lbl]) => `<line x1="${x(mod(E.M[k]))}" x2="${x(mod(E.M[k]))}" y1="0" y2="${H}" stroke="#00BD9E" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
+  return `<svg viewBox="0 0 ${W_} ${H}" preserveAspectRatio="none" aria-label="Normal-year soil and air temperature">
+    ${frostRects}${grid}${marks}
+    <path d="${line(E.atW)}" fill="none" stroke="#A7A7BB" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    <path d="${line(E.stW)}" fill="none" stroke="#242456" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+    ${dots}</svg>
+    <div style="position:absolute;left:2px;top:${y(12)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">12 °C</div>
+    <div style="position:absolute;left:2px;top:${y(6)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">6 °C</div>
+    <div style="position:absolute;left:2px;top:${y(0)/H*100}%;font:400 11px var(--mono);color:#54547A;transform:translateY(-100%)">0 °C</div>`;
+}
+
+function renderLocation(){
+  const L = state.loc, C = state.climate;
+  $('cardLoc').innerHTML = `<div class="kicker">01 Location and climate</div>
+    <div class="big" style="margin-top:12px">${esc(L.label)}</div><div class="muted">${esc(L.place)}${L.country ? ', ' + esc(L.country) : ''}</div>
+    <dl><dt>Coordinates</dt><dd>${L.lat.toFixed(4)}, ${L.lon.toFixed(4)}</dd>
+    <dt>Weather grid</dt><dd>${C.gridLat.toFixed(2)}, ${C.gridLon.toFixed(2)} · ${Math.round(C.elevation)} m above sea level</dd>
+    <dt>Normal year from</dt><dd>${C.years} full years, ${C.firstYear}–${C.lastYear}</dd>
+    <dt>Latest data</dt><dd>${C.cur.lastDate ? new Date(C.cur.lastDate).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '–'}</dd></dl>
+    <div id="keyDates"></div>`;
+}
+function renderKeyDates(E){
+  const el = $('keyDates'); if (!el) return; const M = E.M;
+  const shifted = E.sh.summer || E.sh.winter;
+  el.innerHTML = `<h3>Key dates${shifted ? ' <span class="small muted" style="font-weight:300">(with sliders applied)</span>' : ''}</h3>
+    <dl>
+      <dt>Last frost</dt><dd>${dateLabel(M.LF)} usually · frost-safe after <b>${dateLabel(M.LF90)}</b></dd>
+      <dt>First autumn frost</dt><dd>${state.climate.FF >= 364 ? 'rare' : dateLabel(M.FF)}</dd>
+      <dt>Soil reaches 8 / 10 °C</dt><dd>${dateLabel(M.s8u)} / ${dateLabel(M.s10u)}</dd>
+      <dt>Soil drops below 10 / 8 °C</dt><dd>${dateLabel(M.s10d)} / ${dateLabel(M.s8d)}</dd>
+      <dt>Dormant (bare-root) season</dt><dd>${dateLabel(M.DS)} to ${dateLabel(M.DE)}</dd>
+    </dl>`;
+}
+
+function renderSoil(){
+  const raw = state.soilRaw, s = state.soil, eff = effectiveSoil();
+  const parts = [];
+  if (raw.ss) parts.push(`<div class="big">${esc(raw.ss.name)}</div><div class="small muted">Cranfield Soilscapes · <a href="${esc(raw.ss.url)}" target="_blank" rel="noopener">read the full description of this soil type</a> · <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">map viewer</a></div>`);
+  else parts.push(`<div class="small muted">Soilscapes covers England and Wales only${raw.errors.ss ? ' (request failed, see status above)' : ''}.</div>`);
+  const b = raw.bgs;
+  if (b) parts.push(`<dl><dt>Parent material</dt><dd>${esc(cap(b.ESB_DESC))}</dd><dt>Texture</dt><dd>${esc(cap(b.SIMPLE_TEX))}</dd><dt>Depth</dt><dd>${esc(b.SOIL_DEPTH_DESC || cap(b.SOIL_DEPTH))}</dd><dt>Lime (CaCO₃)</dt><dd>${esc(cap(b.CACO3_RANK))}</dd></dl><div class="small muted">BGS Soil Parent Material model · <a href="https://www.ukso.org/" target="_blank" rel="noopener">UK Soil Observatory</a></div>`);
+  if (raw.sg) parts.push(`<div class="small">SoilGrids estimate (top 15 cm): clay ${raw.sg.clay?.toFixed(0)}%, sand ${raw.sg.sand?.toFixed(0)}%, silt ${raw.sg.silt?.toFixed(0)}%${raw.sg.phh2o ? `, pH ${raw.sg.phh2o.toFixed(1)}` : ''} · <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a></div>`);
+  if (!raw.ss && !raw.bgs && !raw.sg) parts.push(`<div class="up small">No soil map answered for this location, so a medium loam is assumed. Use the soil override to set your own.</div>`);
+  const notes = {
+    sand: 'Warms early in spring and drains fast, so winter planting stays open. Dries out quickly in summer: favour autumn planting and water spring plantings hard.',
+    loam: 'The easiest soil: holds moisture without waterlogging and warms at an average rate. Standard timings apply.',
+    silt: 'Fertile and moisture-holding but compacts and caps when wet. Avoid working it in wet weeks; spring warming slightly behind average.',
+    clay: 'Slow to warm, so spring dates run about 10 days later. Holds water in winter, so avoid the wettest weeks and never dig it when sticky. Autumn suits hardy deciduous plants; spring suits evergreens, grasses and bulbs.',
+    chalk: 'Thin, free-draining and lime-rich. Warms early and dries fast: autumn planting is usually best. Lime-hating plants (rhododendron, camellia, heathers) will struggle.',
+    peat: 'Wet and acid, and slow to warm, so spring is late. Raise or drain planting areas; choose acid-tolerant plants.',
+  };
+  $('cardSoil').innerHTML = `<div class="kicker">02 Soil</div><div style="height:12px"></div>${parts.join('<div style="height:10px"></div>')}
+    <div style="margin-top:10px"><span class="tag">${esc(TEX[eff.texture].label)}</span><span class="tag">${esc(DRAIN[eff.drainage].label)}</span>${s.phText ? `<span class="tag">${esc(s.phText)}</span>` : ''}${eff.overridden ? '<span class="tag ov">Your override</span>' : ''}</div>
+    <p class="small" style="margin:10px 0 0"><b>Effect on timing:</b> ${notes[eff.texture]}${eff.drainage !== 'free' ? ' <b>Drainage:</b> the wettest winter weeks are downgraded for planting here.' : ''}</p>`;
+}
+const cap = s => s ? String(s).charAt(0) + String(s).slice(1).toLowerCase() : '–';
+
+function seasonAnomaly(){
+  // Compare the last 28 days of actual soil temperature with the normal year.
+  const C = state.climate, end = C.cur.lastDoy; if (end < 28) return null;
+  let a = 0, n = 0; for (let d = end - 27; d <= end; d++){ const v = C.cur.st[d]; if (v != null && Number.isFinite(C.clim.st[d])){ a += v - C.clim.st[d]; n++; } }
+  if (n < 20) return null; a /= n;
+  const mid = end - 14, slope = (C.clim.st[mod(mid + 15)] - C.clim.st[mod(mid - 15)]) / 30; // °C per day
+  const autumn = mid >= 182;
+  if (Math.abs(slope) < 0.04) return { anomaly: a, shift: null, autumn };
+  return { anomaly: a, shift: clamp(Math.round(-a / slope), -42, 42), autumn };
+}
+
+function renderNow(E){
+  const C = state.climate, cur = C.cur, end = cur.lastDoy;
+  if (end < 7){ $('cardNow').innerHTML = '<div class="kicker">03 This week</div><div class="muted" style="margin-top:10px">Not enough data for this year yet.</div>'; return; }
+  const span = [...Array(7)].map((_, i) => end - i);
+  const avg = (arr, ds) => { const v = ds.map(d => arr[d]).filter(x => x != null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  const stNow = avg(cur.st, span), stNorm = avg(C.clim.st, span), atNow = avg(cur.tmean, span), atNorm = avg(C.clim.tmean, span);
+  const rain = span.map(d => cur.rain[d] ?? 0).reduce((a,b)=>a+b,0), rainNorm = span.map(d => C.clim.rain[d]).reduce((a,b)=>a+b,0);
+  const smNow = avg(cur.sm, span), smNorm = avg(C.clim.sm, span);
+  const diff = (v, n, u, dp = 1) => { const x = v - n; return `<span class="${x > 0 ? 'up' : 'down'}">${x > 0 ? '+' : ''}${x.toFixed(dp)}${u}</span>`; };
+  const an = seasonAnomaly();
+  let anTxt = '';
+  if (an){
+    anTxt = an.shift == null ? `Soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal over the last 4 weeks (too close to the turn of the season to convert into days).`
+      : `Taking the last 4 weeks as a whole, the soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal: <b>${an.autumn ? 'winter is arriving' : 'summer is arriving'} ${shiftWords(an.shift).replace('on time', 'about on time')}</b>.`;
+  }
+  const nowW = weekOf(todayDoy());
+  const good = CATS.map(c => ({ c, wk: computeRow(c, E)[nowW] })).filter(o => o.wk.level === 2);
+  const ok = CATS.map(c => ({ c, wk: computeRow(c, E)[nowW] })).filter(o => o.wk.level === 1);
+  $('cardNow').innerHTML = `<div class="kicker">03 This week</div><div class="big" style="margin-top:12px">Seven days to ${dateLabel(end)}</div>
+    <dl>
+      <dt>Soil temperature</dt><dd><b>${stNow?.toFixed(1)} °C</b> · ${diff(stNow, stNorm, ' °C')} vs normal</dd>
+      <dt>Air temperature</dt><dd>${atNow?.toFixed(1)} °C · ${diff(atNow, atNorm, ' °C')} vs normal</dd>
+      <dt>Rain</dt><dd>${rain.toFixed(0)} mm (normal ${rainNorm.toFixed(0)} mm)</dd>
+      <dt>Soil moisture</dt><dd>${smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
+    </dl>
+    <p class="small" style="margin:8px 0 0">${anTxt}</p>
+    <h3>Best to plant or sow now</h3>
+    <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : '<li class="muted">Nothing is at its best this week.</li>'}</ul>
+    ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
+  $('matchNote').textContent = an && an.shift != null ? `This year so far: ${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}.` : '';
+}
+
+/* ------------------------------ Tooltip ------------------------------ */
+const tip = $('tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; }
+  const k = t.dataset.tip; let html = '';
+  if (k.startsWith('cat:')){ const c = CATS.find(x => x.id === k.slice(4)); const g = GROUPS.find(x => x.id === c.g); html = `<b>${esc(c.name)}</b><br>${esc(c.ex)}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
+  else if (k.startsWith('cell:')){
+    const [, id, w] = k.split(':'); const c = CATS.find(x => x.id === id); const wk = t._wk;
+    const from = +w * 7, to = +w === 51 ? 364 : from + 6;
+    html = `<b>${esc(c.act)}: ${esc(c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${['Not recommended','Possible','Best time'][wk.level]}</b>${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
+  }
+  else if (k === 'chart'){
+    const r = t.getBoundingClientRect(); const d = clamp(Math.floor((e.clientX - r.left) / r.width * 365), 0, 364); const E = state.E, C = state.climate;
+    const cs = C.cur.st[d];
+    html = `<b>${dateLabel(d)}</b><br>Normal soil ${E.stW[d].toFixed(1)} °C · air ${E.atW[d].toFixed(1)} °C<br>Chance of air frost: ${Math.round(E.frost[d]*100)}%${cs != null && d <= C.cur.lastDoy ? `<br>This year: soil ${cs.toFixed(1)} °C` : ''}`;
+  }
+  tip.innerHTML = html; tip.style.display = 'block';
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+
+/* ------------------------------ Wiring ------------------------------ */
+function setStatus(html){ $('status').innerHTML = html; }
+async function run(pcRaw){
+  const app = $('app'); app.classList.add('loading');
+  setStatus(`Looking up <b>${esc(pcRaw)}</b>…`);
+  try {
+    const loc = await lookupPostcode(pcRaw); state.loc = loc;
+    setStatus(`Found ${esc(loc.label)}. Fetching 30 years of daily weather and the soil maps…`);
+    const errors = {};
+    const soft = (p, key) => p.catch(e => { errors[key] = e.message; return null; });
+    const cached = loadClimateCache(loc.lat, loc.lon);
+    const [w, ss, bgs] = await Promise.all([cached ? null : fetchWeather(loc.lat, loc.lon), soft(fetchSoilscapes(loc.lat, loc.lon), 'ss'), soft(fetchBGS(loc.lat, loc.lon), 'bgs')]);
+    let sg = null;
+    if (!ss && !bgs){ setStatus('No GB soil map covers this point; asking ISRIC SoilGrids (global, can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); } // Northern Ireland, or gaps
+    state.climate = cached || buildClimate(w);
+    if (!cached) saveClimateCache(loc.lat, loc.lon, state.climate);
+    state.soilRaw = { ss, bgs, sg, errors };
+    state.soil = classifySoil(ss, bgs, sg);
+    localStorage.setItem('pc-last', pcRaw);
+    renderLocation(); renderSoil(); renderGrid();
+    const errList = Object.entries(errors).map(([k, v]) => `<span class="err">Soil source not available: ${esc(v)}</span>`).join('');
+    setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${state.climate.years} years of weather (${state.climate.firstYear}–${state.climate.lastYear}) plus this year to ${dateLabel(state.climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${errList}`);
+  } catch (e){
+    console.error(e);
+    setStatus(`<b style="color:var(--warn)">Couldn't build the calendar.</b><span class="err">${esc(e.message)}\n${esc(e.stack || '')}</span>`);
+  } finally { app.classList.remove('loading'); }
+}
+
+$('pcForm').addEventListener('submit', e => { e.preventDefault(); run($('pc').value); });
+const syncSliders = () => { $('sumV').textContent = shiftWords(+$('sumS').value); $('winV').textContent = shiftWords(+$('winS').value); if (state.climate) renderGrid(); };
+$('sumS').addEventListener('input', syncSliders); $('winS').addEventListener('input', syncSliders);
+$('btnReset').addEventListener('click', () => { $('sumS').value = 0; $('winS').value = 0; syncSliders(); });
+$('btnMatch').addEventListener('click', () => {
+  const an = state.climate && seasonAnomaly();
+  if (!an || an.shift == null){ $('matchNote').textContent = 'This year’s data is too close to midwinter or midsummer to convert into an early/late shift.'; return; }
+  if (an.autumn) $('winS').value = an.shift; else $('sumS').value = an.shift;
+  syncSliders();
+});
+['texSel','drnSel'].forEach(id => $(id).addEventListener('change', () => { if (state.climate){ renderSoil(); renderGrid(); } }));
+$('filters').addEventListener('change', e => {
+  const g = e.target.dataset.g, c = e.target.dataset.c;
+  if (g) setShown(CATS.filter(x => x.g === g).map(x => x.id), e.target.checked);
+  if (c) setShown([c], e.target.checked);
+});
+$('fAll').addEventListener('click', () => setShown(CATS.map(c => c.id), true));
+$('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false));
+
+renderFilters();
+const last = localStorage.getItem('pc-last'); if (last) $('pc').value = last;
+run($('pc').value);
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Local Planting Calendar
+
+A one-page, year-round planting calendar for any UK postcode. The timings come from that location's own weather history and mapped soil type.
+
+## Run it
+
+```powershell
+node serve.js
+```
+
+Then open http://localhost:8765. No install or API keys are needed. Use the local server rather than opening the file directly, because some soil-map services check where requests come from.
+
+## What it does
+
+- **Postcode → location** via postcodes.io. Partial or retired postcodes fall back to the district centre.
+- **30 years of daily weather up to yesterday** (Open-Meteo / ERA5): air and soil temperature, frost, rain and soil moisture. From these it works out local key dates: last frost, frost-safe date, when the soil passes 6/8/10/12 °C, and the dormant season for bare-root planting.
+- **Soil**: Cranfield Soilscapes (England & Wales) and BGS Soil Parent Material (Great Britain), with ISRIC SoilGrids as a fallback (e.g. Northern Ireland). Texture and drainage move the dates: clay and peat warm late and waterlog, while sand and chalk warm early and dry out. There is a manual override.
+- **28 plant groups** in 8 botanical life-form families (Raunkiær life forms, as recorded in Kew's Plants of the World Online), each with a plain-English name and examples. Each group can be toggled on or off.
+- **Season sliders** shift spring warm-up and autumn cool-down by up to ±6 weeks. "Match this year so far" sets them from the last 4 weeks of real soil temperatures.
+
+The method, sources and limits are explained at the bottom of the page.
+
+## Brand
+
+Styled to the Kew Reach Design System. The fonts, logo, yellow keyline and first-party photo in `assets/` are copied from the design system artifact.
+
+## Notes
+
+- Open-Meteo's free tier is rate-limited per minute. Each location's processed climate is cached in `localStorage` for the day, and a rate-limited request retries automatically.
+- The soil maps show the typical soil of the area, not your plot.
