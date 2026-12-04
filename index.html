@@ -146,7 +146,7 @@
   .c .fl{position:absolute;left:2px;right:2px;bottom:2px;height:3px;display:flex;gap:1px}
   .c .fl i{flex:1;border-radius:1px}
   .f-frost{background:var(--navy)} .f-wet{background:var(--blue)} .f-dry{background:#C79A00}
-  .c.adj::before{content:"";position:absolute;left:2px;right:2px;top:2px;height:3px;border-radius:1px;background:var(--purple)}
+  .c.adj::before{content:"";position:absolute;left:2px;right:2px;top:2px;height:4px;border-radius:1px;background:var(--purple)}
   .recent-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px 32px;margin-top:12px}
   @media (max-width:900px){.recent-grid{grid-template-columns:minmax(0,1fr)}}
   .rtab{border-collapse:collapse;width:100%;font-size:14px}
@@ -162,8 +162,11 @@
   .fd.frost{background:var(--blue-40)}
   .fd.wetday .r{font-weight:600}
   .toggle{display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer}
-  .chartlabel{font-size:13px;line-height:1.5;padding-right:10px}
-  .chartlabel .k{display:inline-block;width:16px;height:3px;vertical-align:3px;margin-right:6px;border-radius:2px}
+  .chartlabel{font-size:13px;line-height:1.35;padding-right:14px;display:flex;flex-direction:column;gap:9px}
+  .chartlabel .label{margin-bottom:2px}
+  .chartlabel .k{display:inline-block;width:18px;height:3px;vertical-align:3px;margin-right:8px;border-radius:2px}
+  .callegend{grid-column:1/-1;justify-self:start;position:sticky;left:0;max-width:var(--keyw,100%);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13.5px;margin:8px 0 2px;padding:12px 0 4px;border-top:1px solid var(--grey)}
+  .callegend .label{margin-right:4px}
   .chartcell{grid-column:2/-1;height:210px;position:relative;cursor:crosshair}
   .chartcell svg{width:100%;height:100%;display:block}
   .nowcap{grid-column:2/-1;position:relative;height:18px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
@@ -264,17 +267,6 @@
   <div class="cal-head" id="cal">
     <div><div class="kicker">The year, week by week</div><h2 style="margin-top:10px">Your planting calendar</h2></div>
   </div>
-  <div class="legend">
-    <span><span class="sw" style="background:var(--green)"></span>Best time</span>
-    <span><span class="sw" style="background:var(--green-40)"></span>Possible, with extra care</span>
-    <span><span class="sw" style="background:var(--grey-40);border:1px solid var(--grey)"></span>Not recommended</span>
-    <span><span class="sw" style="background:#fff;outline:2px solid var(--yellow);outline-offset:-2px"></span>This week</span>
-    <span class="muted">Underline:</span>
-    <span><span class="sw f-frost" style="height:4px"></span>Frost or frozen ground</span>
-    <span><span class="sw f-wet" style="height:4px"></span>Waterlogging on your soil</span>
-    <span><span class="sw f-dry" style="height:4px"></span>Dry soil</span>
-    <span><span class="sw" style="height:4px;background:var(--purple)"></span>Top bar: adjusted for recent weather or forecast</span>
-  </div>
   <div class="calbar">
     <span class="muted small">Hover any week or plant name for detail.</span>
     <div class="ov">
@@ -324,7 +316,7 @@
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
       <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 8 weeks are compared with normal for the same dates, together with how wet the topsoil is now compared with usual, and a 16-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 8 weeks of rain at 150% of normal or more with the topsoil wetter than usual, heavy rain or hard frost push planting back a step; 8 weeks at 60% of normal rain or less with the topsoil drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is now compared with usual, and a 16-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
       <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture, and wet and dry spells are left out.</li>
     </ul>
     </div>
@@ -427,8 +419,8 @@ async function lookupPostcode(raw){
    Two requests: the 30-year normals (heavy, cached for 30 days) and the
    last ~13 months (light, cached for the day). Open-Meteo's free tier
    weights requests by length, so this keeps repeat visits cheap. */
-const VARS = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean';
-const K = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean' };
+const VARS = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean';
+const K = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean', rz:'soil_moisture_7_to_28cm_mean' };
 async function fetchArchive(lat, lon, start, end, what){
   const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${start}&end_date=${end}&daily=${VARS}&timezone=Europe%2FLondon&cell_selection=land`;
   for (let attempt = 0; ; attempt++){
@@ -495,7 +487,7 @@ function buildNormals(w){
   const fc = smP90, wp = smP90 * 0.45;
   const avail = clim.sm.map(v => smOK ? clamp((v - wp) / Math.max(1e-6, fc - wp), 0, 1) : 1);
   return {
-    v: 6, fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
+    v: 7, rzOK: (() => { const r = clim.rz.filter(Number.isFinite); return r.length > 300 && Math.max(...r) - Math.min(...r) > 0.01; })(), fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
     firstYear: +t[0].slice(0,4), lastYear: +t[t.length-1].slice(0,4),
     LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), frostRare: frostFreeYears > LFs.length / 2,
     elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude, fetched: Date.now(),
@@ -505,12 +497,12 @@ function buildNormals(w){
 // Last 12 months, indexed by day of year, for "this week" and the chart overlay
 function buildRecent(w){
   const D = w.daily, t = D.time;
-  const cur = { st: new Array(365).fill(null), tmean: new Array(365).fill(null), tmin: new Array(365).fill(null), sm: new Array(365).fill(null), rain: new Array(365).fill(null), lastDoy: -1, lastDate: null };
+  const cur = { st: new Array(365).fill(null), tmean: new Array(365).fill(null), tmin: new Array(365).fill(null), sm: new Array(365).fill(null), rz: new Array(365).fill(null), rain: new Array(365).fill(null), lastDoy: -1, lastDate: null };
   let lastI = -1; for (let i = t.length - 1; i >= 0; i--) if (D[K.tmean][i] != null){ lastI = i; break; }
   if (lastI < 0) return cur;
   for (let i = Math.max(0, lastI - 364); i <= lastI; i++){
     const d = doyOf(t[i]); if (d == null) continue;
-    cur.st[d] = D[K.st][i]; cur.tmean[d] = D[K.tmean][i]; cur.tmin[d] = D[K.tmin][i]; cur.sm[d] = D[K.sm][i]; cur.rain[d] = D[K.rain][i];
+    cur.st[d] = D[K.st][i]; cur.tmean[d] = D[K.tmean][i]; cur.tmin[d] = D[K.tmin][i]; cur.sm[d] = D[K.sm][i]; cur.rz[d] = D[K.rz][i]; cur.rain[d] = D[K.rain][i];
   }
   cur.lastDoy = doyOf(t[lastI]) ?? doyOf(t[lastI - 1]); cur.lastDate = t[lastI];
   return cur;
@@ -518,6 +510,8 @@ function buildRecent(w){
 
 const cacheKey = (kind, lat, lon) => `pc-${kind}6:${lat.toFixed(2)},${lon.toFixed(2)}`;
 function cacheGet(key, maxAgeMs){ try { const o = JSON.parse(store.get(key) || 'null'); return o && Date.now() - o.at < maxAgeMs ? o.data : null; } catch { return null; } }
+// Any saved copy, however old: used only when the weather service refuses (e.g. its free daily limit)
+function cacheGetStale(key){ try { const o = JSON.parse(store.get(key) || 'null'); return o ? { data: o.data, at: o.at } : null; } catch { return null; } }
 function cachePut(key, data){
   const keys = store.keys().filter(k => k.startsWith('pc-norm') || k.startsWith('pc-rec') || k.startsWith('pc-fc') || k.startsWith('pc-clim'));
   for (const k of keys) if (!/^pc-(norm|rec|fc)6:/.test(k)) store.del(k);            // old formats
@@ -528,19 +522,23 @@ function cachePut(key, data){
 async function getClimate(loc){
   const now = new Date(), Y = now.getFullYear();
   const yest = localISO(new Date(now.getTime() - 86400000));
-  let normals = cacheGet(cacheKey('norm', loc.lat, loc.lon), 30 * 864e5);
-  if (normals && normals.lastYear !== Y - 1) normals = null;                        // new year: rebuild
-  let recent = cacheGet(cacheKey('rec', loc.lat, loc.lon), 6 * 3600e3);
-  let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null;
+  const nk = cacheKey('norm', loc.lat, loc.lon), rk = cacheKey('rec', loc.lat, loc.lon);
+  let normals = cacheGet(nk, 30 * 864e5);
+  if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz)) normals = null;  // new year, or saved before root-zone data: refresh
+  let recent = cacheGet(rk, 3 * 3600e3);
+  if (recent && !recent.rz) recent = null;
+  let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null, staleFrom = null;
+  // if the weather service refuses, fall back to whatever this browser saved earlier
+  const orStale = (p, key) => p.catch(e => { const old = cacheGetStale(key); if (old){ staleFrom = Math.min(staleFrom ?? Infinity, old.at); return { stale: old.data }; } throw e; });
   const [nw, rw, fw] = await Promise.all([
-    normals ? null : fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'),
-    recent ? null : fetchArchive(loc.lat, loc.lon, localISO(new Date(now.getTime() - 400 * 864e5)), yest, 'last 12 months'),
+    normals ? null : orStale(fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'), nk),
+    recent ? null : orStale(fetchArchive(loc.lat, loc.lon, localISO(new Date(now.getTime() - 400 * 864e5)), yest, 'last 12 months'), rk),
     fc ? null : fetchForecast(loc.lat, loc.lon).catch(e => { fcError = e.message; return null; }),  // optional: the calendar works without it
   ]);
-  if (nw){ normals = buildNormals(nw); cachePut(cacheKey('norm', loc.lat, loc.lon), normals); }
-  if (rw){ recent = buildRecent(rw); cachePut(cacheKey('rec', loc.lat, loc.lon), recent); }
+  if (nw){ if (nw.stale) normals = nw.stale; else { normals = buildNormals(nw); cachePut(nk, normals); } }
+  if (rw){ if (rw.stale) recent = rw.stale; else { recent = buildRecent(rw); cachePut(rk, recent); } }
   if (fw){ fc = fw; cachePut(cacheKey('fc', loc.lat, loc.lon), fc); }
-  return { ...normals, cur: recent, fcast: fc || [], fcError };
+  return { ...normals, cur: recent, fcast: fc || [], fcError, staleFrom };
 }
 // 16-day forecast (Open-Meteo forecast API, a light request): daily minimum and maximum temperature and rain
 async function fetchForecast(lat, lon){
@@ -809,7 +807,7 @@ function computeRecent(C, soil){
       if (cur.st[d] != null && Number.isFinite(C.clim.st[d])){ sa += cur.st[d] - C.clim.st[d]; sc++; } }
     return c >= n * 0.8 ? { n, rain: r * n / c, norm: rn * n / c, pct: rn > 0 ? r / rn : null, stA: sc ? sa / sc : null } : null;
   };
-  const P = { w8: win(56) }, p8 = P.w8;
+  const P = { w2: win(14), w4: win(28), w6: win(42) }, p6 = P.w6;
   let smNow = null, smNorm = null;
   { let a = 0, b = 0, c = 0; for (let k = 0; k < 3; k++){ const d = mod(end - k); if (cur.sm[d] != null){ a += cur.sm[d]; b += C.clim.sm[d]; c++; } } if (c){ smNow = a / c; smNorm = b / c; } }
   const moist = !!(C.smOK && smNow != null && C.fc);
@@ -820,12 +818,19 @@ function computeRecent(C, soil){
   // 2–15% of weeks, i.e. genuinely unusual weather. A saturated topsoil alone is normal in a UK winter and a
   // dry one is normal in summer (the normal-year calendar already allows for both), so each rule needs the
   // 8-week rain AND the topsoil now to agree.
-  const pct = p8 && p8.pct;
+  const pct = p6 && p6.pct;
   const satNow = moist && smNow >= C.fc * 0.98;
   const wetter = moist && smNow >= smNorm + 0.02, drier = moist && smNow < smNorm - 0.02;
-  const wet = pct != null && (moist ? pct >= 1.5 && wetter : pct >= 1.6);
-  const dry = pct != null && (moist ? pct <= 0.6 && drier : pct <= 0.5);
-  const cold = !!(p8 && p8.stA != null && p8.stA <= -1.5);
+  // Root zone (7–28 cm): follows the rain over weeks, like the rain totals, and is where new roots are.
+  // The top 7 cm can swing from dry to saturated within days, so it is shown but no longer drives the rules.
+  let rzNow = null, rzNorm = null;
+  { let a = 0, b = 0, c = 0; for (let k = 0; k < 3; k++){ const d = mod(end - k); if (cur.rz && cur.rz[d] != null && C.clim.rz){ a += cur.rz[d]; b += C.clim.rz[d]; c++; } } if (c){ rzNow = a / c; rzNorm = b / c; } }
+  const rzKnown = !!(C.rzOK && rzNow != null);
+  const rzWetter = rzKnown && rzNow >= rzNorm + 0.03, rzDrier = rzKnown && rzNow <= rzNorm - 0.03;
+  const rzA = rzKnown ? rzNow - rzNorm : null;
+  const wet = pct != null && (rzKnown ? pct >= 1.5 && rzWetter : pct >= 1.6);
+  const dry = pct != null && (rzKnown ? pct <= 0.5 && rzDrier : pct <= 0.45);
+  const cold = !!(p6 && p6.stA != null && p6.stA <= -1.5);
   const nowW = weekOf(todayDoy()), fcW = {};
   for (const f of (C.fcast || [])){
     const w = weekOf(f.doy), o = fcW[w] ||= { days: 0, rain: 0, norm: 0, frost: 0, hard: 0, minT: 99, maxT: -99 };
@@ -846,7 +851,7 @@ function computeRecent(C, soil){
     }
     adj[w] = a;
   }
-  return { P, smNow, smNorm, avail, moist, wet, dry, cold, satNow, wetter, drier, fcW, adj, nowW };
+  return { P, smNow, smNorm, avail, moist, wet, dry, cold, satNow, wetter, drier, rzKnown, rzWetter, rzDrier, rzA, fcW, adj, nowW };
 }
 
 const REASON = {
@@ -862,7 +867,7 @@ const REASON = {
   rDry:   'The last few weeks have been dry: water in well',
   rDrySeed:'Recent dry spell: water the seedbed or wait for rain',
   fDry:   'A dry, warm spell is forecast: water in well',
-  rCold:  'Soil has been well below its normal temperature: seed will be slow',
+  rCold:  'Soil has been well below its normal temperature for 6 weeks: seed will be slow',
   fFrost: 'Frost forecast this week',
   fHard:  'Hard frosts forecast: don’t plant into frozen ground',
 };
@@ -941,9 +946,23 @@ function renderGrid(){
     const w0 = Math.ceil(MONTH_START[mo] / 7), w1 = mo === 11 ? 52 : Math.ceil(MONTH_START[mo+1] / 7);
     add('mh', MONTHS[mo], `grid-column:${w0 + 2}/${w1 + 2}`);
   }
-  add('chartlabel', `<div class="label" style="margin-bottom:4px">Your normal year</div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm<br><span class="k" style="background:repeating-linear-gradient(90deg,var(--navy-60) 0 5px,transparent 5px 8px)"></span>Air temperature (dashed)<br><span class="k" style="background:var(--green);height:6px;width:6px;border-radius:50%"></span>Soil, last 12 months<br><span class="k" style="background:var(--blue-40);height:10px;vertical-align:-1px"></span>Air frost on over 30% of nights<br><span class="k" style="background:var(--green);height:1px"></span>Dashed: leaf-fall, bud-break, frost-safe`);
+  add('chartlabel', `<div class="label">Graph: your normal year</div>
+    <div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm</div>
+    <div><span class="k" style="background:repeating-linear-gradient(90deg,var(--navy-60) 0 5px,transparent 5px 8px)"></span>Air temperature (dashed)</div>
+    <div><span class="k" style="background:var(--green);height:7px;width:7px;border-radius:50%;margin-left:4px;margin-right:11px"></span>Soil, last 12 months</div>
+    <div><span class="k" style="background:var(--blue-40);height:12px;vertical-align:-2px"></span>Air frost on over 30% of nights</div>
+    <div><span class="k" style="background:repeating-linear-gradient(90deg,var(--green) 0 3px,transparent 3px 6px);height:2px"></span>Leaf-fall, bud-break and frost-safe dates</div>`);
   const cc = add('chartcell', chartSVG(E)); cc.dataset.tip = 'chart';
   add('', ''); add('nowcap', `<span style="left:${(nowW + .5) / 52 * 100}%">This week</span>`);
+  const key = add('callegend', `<span class="label">Calendar key</span>
+    <span><span class="sw" style="background:var(--green)"></span>Best time</span>
+    <span><span class="sw" style="background:var(--green-40)"></span>Possible, with extra care</span>
+    <span><span class="sw" style="background:var(--grey-40);border:1px solid var(--grey)"></span>Not recommended</span>
+    <span><span class="sw" style="background:#fff;outline:2px solid var(--yellow);outline-offset:-2px"></span>This week</span>
+    <span><span class="sw f-frost" style="height:4px"></span>Line under a week: frost</span>
+    <span><span class="sw f-wet" style="height:4px"></span>waterlogging</span>
+    <span><span class="sw f-dry" style="height:4px"></span>dry soil</span>
+    <span><span class="sw" style="height:4px;background:var(--purple)"></span>Line along the top: advice changed by recent weather or the forecast <span class="muted" id="adjNone"></span></span>`);
   const shown = CATS.filter(c => state.shownCats.has(c.id));
   if (!shown.length) add('gh', '<span>No plant groups selected. Tick some under “Plant groups to show”.</span>');
   for (const g of GROUPS){
@@ -961,6 +980,10 @@ function renderGrid(){
       });
     }
   }
+  // keep the key inside the visible part of the sideways-scrolling calendar
+  const sc = grid.parentElement; grid.style.setProperty('--keyw', Math.max(280, sc.clientWidth - 32) + 'px');
+  const nAdj = grid.querySelectorAll('.c.adj').length, an = key.querySelector('#adjNone');
+  if (an) an.textContent = !E.applyR ? '(switched off)' : nAdj ? '' : '(none at the moment)';
   renderNow(E); renderKeyDates(E); renderRecent(E);
 }
 
@@ -1064,10 +1087,12 @@ function renderRecent(E){
   if (!R){ el.innerHTML = '<div class="kicker">04 Recent weather and the next two weeks</div><p class="muted">No recent weather data yet.</p>'; return; }
   const diffTxt = p => p == null ? '–' : (() => { const d = Math.round((p - 1) * 100); return `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}%`; })();
   const sgn = v => v == null || !Number.isFinite(v) ? '–' : Math.abs(v) < 0.05 ? '0.0 °C' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} °C`;
-  const p = R.P.w8;
-  const rows = p
-    ? `<tr><td>Last 8 weeks</td><td class="num">${p.rain.toFixed(0)} mm</td><td class="num norm">${p.norm.toFixed(0)} mm</td><td class="num diff">${diffTxt(p.pct)}</td><td class="num">${sgn(p.stA)}</td></tr>`
-    : `<tr><td>Last 8 weeks</td><td class="num">–</td><td class="num norm">–</td><td class="num diff">–</td><td class="num">–</td></tr>`;
+  const rows = [['Last 2 weeks', R.P.w2], ['Last 4 weeks', R.P.w4], ['Last 6 weeks', R.P.w6]].map(([l, p]) => p
+    ? `<tr><td>${l}</td><td class="num">${p.rain.toFixed(0)} mm</td><td class="num norm">${p.norm.toFixed(0)} mm</td><td class="num diff">${diffTxt(p.pct)}</td><td class="num">${sgn(p.stA)}</td></tr>`
+    : `<tr><td>${l}</td><td class="num">–</td><td class="num norm">–</td><td class="num diff">–</td><td class="num">–</td></tr>`).join('');
+  const rzTxt = !C.clim.rz ? 'not in the weather saved in this browser yet; it will appear when the page next refreshes its data.' : !R.rzKnown ? 'not available for this location.'
+    : R.rzWetter ? 'wetter than normal for the time of year.' : R.rzDrier ? 'drier than normal for the time of year.'
+    : R.rzA > 0.01 ? 'a little wetter than normal.' : R.rzA < -0.01 ? 'a little drier than normal.' : 'about normal for the time of year.';
   const soilTxt = !R.moist ? 'Not available for this location (the weather grid cell is mostly sea).'
     : R.satNow ? (R.wetter ? 'Saturated, and wetter than normal for the time of year.' : 'Saturated, as usual for the time of year.')
     : R.avail < 0.35 ? (R.drier ? 'Dry, and drier than normal for the time of year.' : 'Dry, as usual for the time of year.')
@@ -1081,11 +1106,11 @@ function renderRecent(E){
     const w = (R.nowW + a.i) % 52, lbl = `${a.i === 0 ? 'This week' : a.i === 1 ? 'Next week' : 'The week after'} (${dateLabel(w * 7)} – ${dateLabel(w === 51 ? 364 : w * 7 + 6)})`;
     const t = [];
     const freeD = E.soil.drainage === 'free', effect = freeD ? '“best” weeks for bare-root, turf, sowing and most planting become “possible”: plant on drier days' : 'bare-root, turf, sowing and most planting drop one step on your slow-draining soil';
-    if (a.wet) t.push(`after 8 weeks of well-above-normal rain (${diffTxt(R.P.w8.pct)}) with the topsoil wetter than usual, ` + effect);
+    if (a.wet) t.push(`after 6 weeks of well-above-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone wetter than usual, ` + effect);
     if (a.heavy) t.push(`heavy rain forecast (${a.f.rain.toFixed(0)} mm), so ${freeD ? 'wait for drier days' : 'planting drops a further step'}`);
-    if (a.dry) t.push(`after 8 weeks of well-below-normal rain (${diffTxt(R.P.w8.pct)}) with the topsoil drier than usual, “best” becomes “possible, with watering”`);
+    if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone drier than usual, “best” becomes “possible, with watering”`);
     else if (a.dryFc) t.push('a dry, warm spell is forecast, so “best” becomes “possible, with watering”');
-    if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w8.stA).toFixed(1)} °C below normal over 8 weeks, so sowing drops one step`);
+    if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w6.stA).toFixed(1)} °C below normal over 6 weeks, so sowing drops one step`);
     if (a.frost) t.push(`${a.frost} frost night${a.frost > 1 ? 's' : ''} forecast (lowest ${a.f.minT.toFixed(0)} °C), so tender plants wait${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
     if (t.length) notes.push(`<li><span><b>${lbl}:</b> ${t.join('; ')}.</span></li>`);
   });
@@ -1097,7 +1122,9 @@ function renderRecent(E){
     <div class="recent-grid">
       <div>
         <div style="overflow-x:auto"><table class="rtab"><thead><tr><th></th><th class="num">Rain</th><th class="num">Normal</th><th class="num">Difference</th><th class="num">Soil temp vs normal</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="small" style="margin:10px 0 0"><b>Topsoil now:</b> ${soilTxt}</p>
+        <p class="small" style="margin:10px 0 0"><b>Topsoil now</b> (top 7 cm, last 3 days): ${soilTxt}</p>
+        <p class="small" style="margin:4px 0 0"><b>Root zone</b> (7–28 cm): ${rzTxt}</p>
+        <p class="small muted" style="margin:4px 0 0">The top few centimetres dry out within days of a dry spell and soak up again with the next rain, so they can read drier than normal even after a wet month. The root zone follows the rain over weeks, so the calendar uses it.</p>
       </div>
       <div>
         <div class="label" style="margin-bottom:6px">Forecast, next 16 days ${(C.fcast || []).length ? '' : '<span class="muted">(not available right now)</span>'}</div>
@@ -1107,7 +1134,7 @@ function renderRecent(E){
     </div>
     <h3>What this changes in the calendar${on ? '' : ' <span class="small muted" style="font-weight:300">(adjustment switched off)</span>'}</h3>
     ${notes.length ? `<ul>${notes.join('')}</ul>` : '<p class="small" style="margin:4px 0 0">Recent weather has been close to normal and the forecast has no frosts, heavy rain or dry spells that matter, so the calendar shows the usual advice.</p>'}
-    <p class="small muted" style="margin:8px 0 0">Only this week and the next two change; adjusted weeks have a purple bar along the top. Recent weather says a lot about the ground now but little about months ahead, so later weeks keep the normal-year advice.</p>`;
+    <p class="small muted" style="margin:8px 0 0">Only this week and the next two can change; any week whose advice has changed gets a purple line along the top of its square in the calendar. Recent weather says a lot about the ground now but little about months ahead, so later weeks keep the normal-year advice.</p>`;
 }
 function renderNow(E){
   const C = state.climate, cur = C.cur, end = cur.lastDoy;
@@ -1249,6 +1276,7 @@ document.addEventListener('mousemove', showTip);
 document.addEventListener('click', e => { if (e.pointerType !== 'mouse') showTip(e); }); // tap to see detail on touch screens
 document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.tip){ const r = e.target.getBoundingClientRect(); showTip({ target: e.target, clientX: r.left, clientY: r.bottom }); } });
 window.addEventListener('scroll', () => { tip.style.display = 'none'; }, { passive: true });
+window.addEventListener('resize', () => { const g = $('grid'); if (g && g.parentElement) g.style.setProperty('--keyw', Math.max(280, g.parentElement.clientWidth - 32) + 'px'); });
 
 /* ------------------------------ Wiring ------------------------------ */
 function setStatus(html){ $('status').innerHTML = html; }
@@ -1273,7 +1301,8 @@ async function run(input){
     if (typeof input === 'string') store.set('pc-last', input);
     renderLocation(); renderSoil(); renderGrid(); renderMap();
     const errList = Object.values(errors).map(v => `<span class="err">Soil source not available: ${esc(v)}</span>`).join('');
-    setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${climate.years} years of weather (${climate.firstYear}–${climate.lastYear}) plus the last 12 months to ${dateLabel(climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${errList}`);
+    const staleNote = climate.staleFrom ? ` <span class="err" style="color:var(--navy);background:var(--yellow-20);border-left-color:var(--yellow)">The free weather service has reached its limit for your network, so this uses weather saved in your browser on ${esc(new Date(climate.staleFrom).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}. It will refresh automatically once the service allows.</span>` : '';
+    setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${climate.years} years of weather (${climate.firstYear}–${climate.lastYear}) plus the last 12 months to ${dateLabel(climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${staleNote}${errList}`);
   } catch (e){
     console.error(e);
     if (my === runId) setStatus(`<b class="up">Couldn’t build the calendar.</b><span class="err">${esc(e.message)}</span>`);
