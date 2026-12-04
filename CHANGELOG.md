@@ -1,3 +1,4 @@
+[2026-12-04] docs: soil moisture labelled as a model estimate (ERA5) in the tool and the Word master; no ground readings are used, COSMOS-UK noted as a possible check
 [2026-12-04] fix: waterlogging frequency now smoothed over 21 days (was 29) to match the methodological statement; frost wording in the Word master set to 11 days (a centred window needs an odd length). Cached normals refresh via v8
 [2026-12-04] decision: the Word methodological statement (master edited in OneDrive) is the source of truth; PDF removed, methodology_spec.py kept for reference only and must not be used to rebuild. Doc now says frost/frozen smoothing 10 days and waterlogging 21 days; tool still uses 11 and 29
 [2026-12-04] docs: methodological statement V0.1 (Kew Reach print kit) for expert review of the advice metrics; rebuild from docs/methodology_spec.py when the method changes

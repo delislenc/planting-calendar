@@ -309,14 +309,14 @@
     <h3><span class="n">01</span>Location</h3>
     <p>The postcode is turned into latitude and longitude with <a href="https://postcodes.io/" target="_blank" rel="noopener">postcodes.io</a>, built on the ONS Postcode Directory. Partial or retired postcodes such as “TW9” use the centre of that district.</p>
     <h3><span class="n">02</span>Weather history, up to this week</h3>
-    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the last 12 months are compared with it to tell you whether this season is running early or late. Your browser keeps the 30-year record for a month and the recent weather for a few hours, so returning to a location is quick.</p>
+    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and estimated soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the last 12 months are compared with it to tell you whether this season is running early or late. Your browser keeps the 30-year record for a month and the recent weather for a few hours, so returning to a location is quick.</p>
     <p>From the normal year we work out these key dates for your location:</p>
     <ul>
       <li><b>Last spring frost:</b> the median date of the last frost, plus a “frost-safe” date after which 9 years in 10 had none. Weather grids smooth out clear-night frosts in hollows and on open ground, so we count any night with a grid minimum of 2&nbsp;°C or below as a likely ground frost.</li>
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
       <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is now compared with usual, and a 16-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 16-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
       <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture, and wet and dry spells are left out.</li>
     </ul>
     </div>
@@ -1107,9 +1107,9 @@ function renderRecent(E){
     const w = (R.nowW + a.i) % 52, lbl = `${a.i === 0 ? 'This week' : a.i === 1 ? 'Next week' : 'The week after'} (${dateLabel(w * 7)} – ${dateLabel(w === 51 ? 364 : w * 7 + 6)})`;
     const t = [];
     const freeD = E.soil.drainage === 'free', effect = freeD ? '“best” weeks for bare-root, turf, sowing and most planting become “possible”: plant on drier days' : 'bare-root, turf, sowing and most planting drop one step on your slow-draining soil';
-    if (a.wet) t.push(`after 6 weeks of well-above-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone wetter than usual, ` + effect);
+    if (a.wet) t.push(`after 6 weeks of well-above-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone estimated to be wetter than usual, ` + effect);
     if (a.heavy) t.push(`heavy rain forecast (${a.f.rain.toFixed(0)} mm), so ${freeD ? 'wait for drier days' : 'planting drops a further step'}`);
-    if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone drier than usual, “best” becomes “possible, with watering”`);
+    if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) with the root zone estimated to be drier than usual, “best” becomes “possible, with watering”`);
     else if (a.dryFc) t.push('a dry, warm spell is forecast, so “best” becomes “possible, with watering”');
     if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w6.stA).toFixed(1)} °C below normal over 6 weeks, so sowing drops one step`);
     if (a.frost) t.push(`${a.frost} frost night${a.frost > 1 ? 's' : ''} forecast (lowest ${a.f.minT.toFixed(0)} °C), so tender plants wait${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
@@ -1123,9 +1123,9 @@ function renderRecent(E){
     <div class="recent-grid">
       <div>
         <div style="overflow-x:auto"><table class="rtab"><thead><tr><th></th><th class="num">Rain</th><th class="num">Normal</th><th class="num">Difference</th><th class="num">Soil temp vs normal</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="small" style="margin:10px 0 0"><b>Topsoil now</b> (top 7 cm, last 3 days): ${soilTxt}</p>
-        <p class="small" style="margin:4px 0 0"><b>Root zone</b> (7–28 cm): ${rzTxt}</p>
-        <p class="small muted" style="margin:4px 0 0">The top few centimetres dry out within days of a dry spell and soak up again with the next rain, so they can read drier than normal even after a wet month. The root zone follows the rain over weeks, so the calendar uses it.</p>
+        <p class="small" style="margin:10px 0 0"><b>Topsoil now</b> (top 7 cm, last 3 days, estimated): ${soilTxt}</p>
+        <p class="small" style="margin:4px 0 0"><b>Root zone</b> (7–28 cm, estimated): ${rzTxt}</p>
+        <p class="small muted" style="margin:4px 0 0">Both soil readings are estimates: the ERA5 weather model works them out from the recent rain, sun and temperature; nothing is measured in the ground. The top few centimetres dry out within days of a dry spell and soak up again with the next rain, so they can read drier than normal even after a wet month. The root zone follows the rain over weeks, so the calendar uses it.</p>
       </div>
       <div>
         <div class="label" style="margin-bottom:6px">Forecast, next 16 days ${(C.fcast || []).length ? '' : '<span class="muted">(not available right now)</span>'}</div>
@@ -1161,7 +1161,7 @@ function renderNow(E){
       <dt>Soil temperature</dt><dd>${stNow != null ? `<b>${stNow.toFixed(1)} °C</b>${diff(stNow, stNorm, ' °C')}` : '–'}</dd>
       <dt>Air temperature</dt><dd>${atNow != null ? `${atNow.toFixed(1)} °C${diff(atNow, atNorm, ' °C')}` : '–'}</dd>
       <dt>Rain</dt><dd>${rain.toFixed(0)} mm (normal ${rainNorm.toFixed(0)} mm)</dd>
-      <dt>Soil moisture</dt><dd>${C.smOK && smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
+      <dt>Soil moisture (estimated)</dt><dd>${C.smOK && smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
     </dl>
     <p class="small" style="margin:8px 0 0">${anTxt}</p>
     <h3>Best to plant or sow now${shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
