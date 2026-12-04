@@ -132,16 +132,19 @@
   .legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13.5px;margin:0 0 12px}
   .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
   .scroller{overflow-x:auto;background:#fff;border:1px solid var(--grey);border-radius:16px;padding:14px 16px 18px;box-shadow:var(--shadow-sm)}
-  .grid{display:grid;grid-template-columns:270px repeat(52,minmax(15px,1fr));min-width:1080px;row-gap:3px}
-  .mh{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);border-left:1px solid var(--grey);padding-left:5px}
+  .grid{--lab:270px;position:relative;display:grid;grid-template-columns:var(--lab) repeat(52,minmax(15px,1fr));min-width:1080px;row-gap:3px}
+  .mh{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);padding-left:6px}
+  .mh.sub{font-size:11px;padding-top:4px;padding-bottom:2px;color:#035f86}
+  /* month boundaries: one full-height line per month, placed by percentage so it holds when printed */
+  .mline{position:absolute;top:0;bottom:0;width:1px;background:rgba(0,178,255,.75);pointer-events:none;z-index:1;
+         left:calc(var(--lab) + (100% - var(--lab)) * var(--k) / 52 - 1px)}
   .rowlabel{padding:3px 10px 3px 0;font-size:14px;line-height:1.25;cursor:help;font-weight:400}
   .rowlabel i{display:block;font:400 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);font-style:normal;margin-top:2px}
-  .gh{grid-column:1/-1;margin-top:16px;padding:6px 0 4px;border-bottom:1px solid var(--grey);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  .gh{grid-column:1/-1;margin-top:16px;padding:6px 0 4px;border-bottom:1px solid var(--grey);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;position:relative;z-index:2;background:#fff}
   .gh strong{font:300 20px/1.2 var(--display);letter-spacing:-.01em}
   .gh span{font:400 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
   .c{height:28px;margin-right:1px;position:relative;cursor:crosshair;border-radius:2px}
   .c.l0{background:var(--grey-40)} .c.l1{background:var(--green-40)} .c.l2{background:var(--green)}
-  .c.m0{box-shadow:-1px 0 0 var(--grey)}
   .c.now{outline:2px solid var(--yellow);outline-offset:-2px}
   .c .fl{position:absolute;left:2px;right:2px;bottom:2px;height:3px;display:flex;gap:1px}
   .c .fl i{flex:1;border-radius:1px}
@@ -176,6 +179,30 @@
     .hero-photo{min-height:220px;order:2;margin-right:0}
     .hero-photo>img.kl{height:auto;width:110%;transform:translate(-5%,-30%)}
     .logo{height:36px;margin-bottom:24px}
+  }
+  /* Printing: A4 landscape, colours kept, on-screen controls left out */
+  @page{size:A4 landscape;margin:10mm}
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-size:12px}
+    .hero-photo,form.pc,.hero p.stand,#status,.controls,.calbar .ov,.calnote details,#tip,.nowcap{display:none!important}
+    .hero .wrap{display:block}.hero-text{padding:10px 0 12px}.logo{height:26px;margin-bottom:8px}.hero h1{font-size:24px;margin-top:6px}
+    main{padding-top:10px}.wrap{max-width:none;padding:0}
+    .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+    .card{box-shadow:none;padding:10px 12px;break-inside:avoid}.card .big{font-size:17px}.card dl,.card ul{font-size:11px}
+    .cal-head{break-before:page;margin:0 0 6px}.cal-head h2{font-size:22px}
+    .legend{font-size:11px;margin-bottom:6px}#ovNote{font-size:11px;padding:4px 8px}
+    .scroller{overflow:visible;border:0;box-shadow:none;padding:0;border-radius:0}
+    .scroller.flash{animation:none}
+    .grid{--lab:190px;min-width:0;grid-template-columns:var(--lab) repeat(52,minmax(0,1fr));row-gap:2px}
+    .rowlabel{font-size:10.5px;padding:1px 6px 1px 0}.rowlabel i{font-size:9px}
+    .c{height:16px}.chartcell{height:90px}.chartlabel{font-size:10px}
+    .gh{margin-top:8px;break-after:avoid}.gh strong{font-size:15px}.gh span{font-size:9.5px}
+    .mh{font-size:10px}.mh.sub{break-after:avoid}
+    .rowlabel,.c,.gh,.mh{break-inside:avoid}
+    section.method{break-before:page;background:none;border:0}
+    section.method p,section.method li{font-size:11px}
+    footer{background:none;color:var(--navy)}footer img{display:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -829,11 +856,14 @@ function renderGrid(){
   const E = computeModel(); state.E = E;
   const nowW = weekOf(todayDoy());
   const add = (cls, html, style) => { const el = document.createElement('div'); if (cls) el.className = cls; if (html != null) el.innerHTML = html; if (style) el.style.cssText = style; grid.appendChild(el); return el; };
-  add('', '');
-  for (let mo = 0; mo < 12; mo++){
-    const w0 = Math.ceil(MONTH_START[mo] / 7), w1 = mo === 11 ? 52 : Math.ceil(MONTH_START[mo+1] / 7);
-    add('mh', MONTHS[mo], `grid-column:${w0 + 2}/${w1 + 2}`);
-  }
+  const monthRow = cls => {
+    add('', '');
+    for (let mo = 0; mo < 12; mo++){
+      const w0 = Math.ceil(MONTH_START[mo] / 7), w1 = mo === 11 ? 52 : Math.ceil(MONTH_START[mo+1] / 7);
+      add(cls, MONTHS[mo], `grid-column:${w0 + 2}/${w1 + 2}`);
+    }
+  };
+  monthRow('mh');
   add('chartlabel', `<div class="label" style="margin-bottom:4px">Your normal year</div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm<br><span class="k" style="background:var(--navy-40)"></span>Air temperature<br><span class="k" style="background:var(--green);height:6px;width:6px;border-radius:50%"></span>Soil, last 12 months<br><span class="k" style="background:var(--blue-40);height:10px;vertical-align:-1px"></span>Air frost on over 30% of nights<br><span class="k" style="background:var(--green);height:1px"></span>Dashed: leaf-fall, bud-break, frost-safe`);
   const cc = add('chartcell', chartSVG(E)); cc.dataset.tip = 'chart';
   add('', ''); add('nowcap', `<span style="left:${(nowW + .5) / 52 * 100}%">This week</span>`);
@@ -842,18 +872,20 @@ function renderGrid(){
   for (const g of GROUPS){
     const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
     add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>`);
+    monthRow('mh sub'); // repeat the months under every group, so you always know where you are (and on printed pages)
     for (const c of cats){
       const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
       lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
       computeRow(c, E).forEach((wk, w) => {
-        const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
         const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
-        const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
+        const el = add(`c l${wk.level}${w === nowW ? ' now' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
         el.dataset.tip = `cell:${c.id}:${w}`; el._wk = wk;
         el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${c.name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
       });
     }
   }
+  // blue month lines: the start of each month plus the end of December
+  [...MONTH_START.map(s => Math.ceil(s / 7)), 52].forEach(k => add('mline', null, `--k:${k}`).setAttribute('aria-hidden', 'true'));
   renderNow(E); renderKeyDates(E);
 }
 
