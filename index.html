@@ -38,7 +38,8 @@
   b,strong{font-weight:600}
   a{color:var(--green-ink);text-decoration-thickness:1px;text-underline-offset:2px}
   a:hover{color:var(--green-dk)}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+  :root{--pad:clamp(20px,4vw,72px);--hh:clamp(560px,72vh,720px)}
+  .wrap{max-width:1760px;margin:0 auto;padding:0 var(--pad)}
   .kicker{display:flex;align-items:center;gap:12px;font:500 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
   .kicker::before{content:"";width:28px;height:3px;background:var(--green);flex:none}
   .on-navy .kicker{color:var(--green)}
@@ -48,9 +49,11 @@
 
   /* Hero */
   .hero{background:var(--navy);color:#fff}
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:stretch}
-  .hero-text{padding:clamp(28px,4vw,48px) 0 clamp(32px,4vw,56px)}
-  .logo{display:block;height:44px;width:auto;margin-bottom:clamp(28px,4vw,56px)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:stretch}
+  .hero-text{padding:clamp(28px,4vw,48px) 0 clamp(24px,3vw,36px);min-height:var(--hh);display:flex;flex-direction:column}
+  .hero-foot{margin-top:auto;padding-top:28px;display:flex;justify-content:flex-end}
+  .rbgk{display:block;height:56px;width:auto}
+  .logo{display:block;height:68px;width:auto;align-self:flex-start;margin-bottom:clamp(28px,4vw,52px)}
   .hero h1{font-family:var(--display);font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.01em;margin:18px 0 0;text-wrap:balance}
   .hero p.stand{font-size:clamp(17px,1.7vw,20px);line-height:1.4;color:rgba(255,255,255,.85);max-width:56ch;margin:18px 0 28px}
   form.pc{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
@@ -64,9 +67,9 @@
   .btn.ghost{background:#fff;color:var(--navy);border-color:var(--navy)}
   .btn.ghost:hover{background:var(--green-20)}
   .btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
-  .hero-photo{position:relative;overflow:hidden;min-height:360px;margin-right:calc(-1 * (max(4vw,16px) + max(0px,(100vw - 1240px) / 2)))}
+  .hero-photo{position:relative;overflow:hidden;min-height:var(--hh);width:calc(var(--hh) * 0.9004);align-self:stretch;margin-right:calc(-1 * (var(--pad) + max(0px, (100vw - 1760px) / 2)))}
   .hero-photo>img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-  .hero-photo>img.kl{position:absolute;top:0;left:0;height:105.5%;width:auto;transform:translate(-7.4%,-2.6%);pointer-events:none}
+  .hero-photo>img.kl{position:absolute;left:-8.537%;top:-2.709%;width:117.074%;height:105.418%;object-fit:fill;pointer-events:none}
   .hero-photo .credit{position:absolute;right:10px;bottom:8px;font:400 12px var(--mono);color:#fff;background:rgba(36,36,86,.55);padding:2px 8px;border-radius:6px}
 
   main{padding:clamp(24px,3vw,40px) 0 0}
@@ -208,10 +211,11 @@
 
   @media (max-width:760px){
     .hero .wrap{grid-template-columns:minmax(0,1fr);padding:0}
-    .hero-text{padding:28px max(4vw,16px) 28px}
-    .hero-photo{min-height:220px;order:2;margin-right:0}
-    .hero-photo>img.kl{height:auto;width:110%;transform:translate(-5%,-30%)}
-    .logo{height:36px;margin-bottom:24px}
+    .hero-text{padding:28px var(--pad) 24px;min-height:0}
+    .rbgk{height:42px}
+    .hero-photo{height:240px;min-height:0;width:auto;order:2;margin-right:0}
+    .hero-photo>img.kl{left:0;top:0;height:auto;width:110%;transform:translate(-5%,-30%)}
+    .logo{height:48px;margin-bottom:24px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -229,6 +233,7 @@
         <input id="pc" value="TW9 3AB" autocomplete="postal-code" spellcheck="false">
         <button class="btn" type="submit">Build calendar</button>
       </form>
+      <div class="hero-foot"><img class="rbgk" src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew"></div>
     </div>
     <div class="hero-photo">
       <img class="ph" src="assets/img/kr-street-tree-plaza.jpg" alt="A young street tree in a city plaza between office buildings">

@@ -1,3 +1,5 @@
+[2026-12-04] fix: hero photo sized to the yellow keyline (0.90 x height) and flush to the screen edge; page content widened (max 1760px) so text starts nearer the left; larger Kew Reach logo; white RBG Kew logo added bottom right of the navy at user request
+[2026-12-04] decision: methodological statement master moved to Kew Reach SharePoint (KR - Documents/Non-Project Specific/1.4 - Products/Planting Calendar); code stays in this repo, matching how other Kew Reach tools keep docs there and code here. docs/ docx is a snapshot only
 [2026-12-04] feat: daily weather symbols in the forecast from the WMO weather code; drawn flat in brand colours as a deliberate exception to the design system no-icons rule (display only, not used in rules)
 [2026-12-04] fix: forecast boxes headed "Fri 4th" in brand green (deeper green on frost days) instead of separate day and date numbers
 [2026-12-04] fix: forecast limited to 14 days in both the rules and the download, matching the two 7-day rows on the page; Word master updated from 16-day to 14-day
