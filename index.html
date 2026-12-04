@@ -205,7 +205,9 @@
   section.method ul{padding-left:18px}
   footer{background:var(--navy);color:rgba(255,255,255,.8)}
   footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;padding-top:32px;padding-bottom:32px}
-  footer img{height:34px;width:auto;display:block}
+  footer .flogos{display:flex;align-items:center;gap:clamp(24px,3vw,44px)}
+  footer img{height:60px;width:auto;display:block}
+  @media (max-width:600px){footer img{height:44px}}
   footer p{margin:0;font:400 12px/1.6 var(--mono);letter-spacing:.02em;max-width:80ch}
   footer a{color:var(--green)}
 
@@ -366,7 +368,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach">
+    <div class="flogos"><img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach"><img src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew"></div>
     <p>Planting calendar. Data: Open-Meteo (Copernicus ERA5), postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL), ISRIC SoilGrids. Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
   </div>
 </footer>
