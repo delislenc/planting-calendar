@@ -1,3 +1,4 @@
+[2026-12-04] fix: footer now carries the Open-Meteo attribution link, CC BY 4.0 licence link, a note of how the data were changed and the Copernicus credit, as the Open-Meteo licence requires (colleague licence check); free-API commercial-use question still open
 [2026-12-04] docs: hero blurb reworded to mention the 2-week forecast, at user request
 [2026-12-04] fix: footer RBG Kew logo set to 47px so its visible artwork matches the Kew Reach logo (that PNG has ~21% transparent padding)
 [2026-12-04] fix: removed the "Photo — Kew Reach" label from the hero photo at user request; credit kept in the footer sources line
