@@ -99,10 +99,17 @@
   @media (max-width:600px){.ov label{flex:1 1 100%;justify-content:space-between}.ov select{flex:1;min-width:0}}
   @keyframes kr-flash{0%{box-shadow:0 0 0 3px rgba(0,189,158,.55)}100%{box-shadow:var(--shadow-sm)}}
   .scroller.flash{animation:kr-flash .9s ease-out}
-  #map{height:340px;border-radius:10px;border:1px solid var(--grey);margin-top:12px;z-index:0;background:var(--grey-20)}
+  #map{height:380px;border-radius:10px;border:1px solid var(--grey);margin-top:12px;z-index:0;background:var(--grey-20)}
   .leaflet-container{font:300 13px var(--sans)}
   .leaflet-control-layers{font:400 13px var(--sans);color:var(--navy);border-radius:10px!important}
   .leaflet-popup-content-wrapper{border-radius:10px}
+  .soiltip{font:300 13.5px/1.4 var(--sans);color:var(--navy)}
+  .leaflet-tooltip.soiltip{white-space:normal;width:270px;padding:10px 12px;border-radius:10px;border:1px solid var(--grey);box-shadow:var(--shadow-lg)}
+  .soiltip .label{margin-bottom:4px}
+  .soiltip .st-name{font-weight:600;margin-bottom:2px}
+  .soiltip dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0}
+  .soiltip dt{color:var(--text-2)} .soiltip dd{margin:0}
+  .soiltip .st-src{font:400 11.5px var(--mono);color:var(--text-2);margin-top:6px}
   @media (max-width:900px){.controls{grid-template-columns:minmax(0,1fr)}}
   .slider{margin:14px 0 18px}
   .slider label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
@@ -225,7 +232,7 @@
       </div>
       <p class="small muted" id="matchNote" style="margin:8px 0 0"></p>
       <div class="kicker" style="margin-top:22px">Soil map</div>
-      <p class="small muted" style="margin:8px 0 0">Coloured areas are the soil types mapped around your location; switch layers with the control at top right. Click or tap anywhere to see the soil at that point, or to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
+      <p class="small muted" style="margin:8px 0 0">Two soil maps are shown together: Cranfield’s Soilscapes soil types (England and Wales) and the British Geological Survey’s soil texture (Great Britain); turn either off with the control at top right. Rest the pointer anywhere to see the soil composition there, or click or tap to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
       <div id="map" role="region" aria-label="Map of the location with soil layers"></div>
     </div>
     <div class="card">
@@ -985,10 +992,19 @@ function renderMap(){
     map = L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([lat, lon], 12);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
-    const ss = L.tileLayer(`${SOILSCAPES_URL}/tile/{z}/{y}/{x}`, { maxZoom: 18, opacity: 0.55, attribution: 'Soilscapes © Cranfield University' }).addTo(map);
-    const bgs = L.tileLayer.wms(BGS_WMS, { layers: 'Parent.Material.Soil.texture.simple', format: 'image/png', transparent: true, opacity: 0.6, maxZoom: 18, attribution: 'Soil parent material © BGS / UKRI' });
+    // BGS draws its detailed layer only when zoomed in (larger than 1:47,000) and a 1 km version when zoomed out, so request both
+    const bgs = L.tileLayer.wms(BGS_WMS, { layers: 'Parent.Material.Soil.texture.simple,Parent.Material.Soil.texture.1km', styles: ',', format: 'image/png', transparent: true, opacity: 0.35, maxZoom: 18, attribution: 'Soil parent material © BGS / UKRI' }).addTo(map);
+    const ss = L.tileLayer(`${SOILSCAPES_URL}/tile/{z}/{y}/{x}`, { maxZoom: 18, opacity: 0.45, attribution: 'Soilscapes © Cranfield University' }).addTo(map);
     L.control.layers(null, { 'Soil types (Soilscapes, England & Wales)': ss, 'Soil texture (BGS, Great Britain)': bgs }, { collapsed: true, position: 'topright' }).addTo(map);
     map.on('click', e => mapQuery(e.latlng));
+    // Hover: after the pointer rests for a moment, show what soil is underneath
+    map.on('mousemove', e => {
+      clearTimeout(hoverTimer); hoverSeq++;
+      if (hoverTip) map.closeTooltip(hoverTip);
+      if (map._popup && map.hasLayer(map._popup)) return;   // a click popup is open: leave it in charge
+      hoverTimer = setTimeout(() => showSoilHover(e.latlng), 350);
+    });
+    map.on('mouseout', () => { clearTimeout(hoverTimer); hoverSeq++; if (hoverTip) map.closeTooltip(hoverTip); });
   } else {
     map.setView([lat, lon], Math.max(map.getZoom(), 11));
   }
@@ -996,11 +1012,54 @@ function renderMap(){
   pin = L.circleMarker([lat, lon], { radius: 8, color: '#FFD200', weight: 3, fillColor: '#242456', fillOpacity: 1 }).addTo(map).bindTooltip(esc(state.loc.label));
   setTimeout(() => map.invalidateSize(), 50);
 }
+// Soil at a point, from both maps; remembered so moving back over a spot is instant
+const soilCache = new Map();
+function soilAt(lat, lng){
+  const k = lat.toFixed(4) + ',' + lng.toFixed(4);
+  if (!soilCache.has(k)){
+    soilCache.set(k, Promise.all([fetchSoilscapes(lat, lng).catch(() => null), fetchBGS(lat, lng).catch(() => null)]));
+    if (soilCache.size > 400) soilCache.delete(soilCache.keys().next().value);
+  }
+  return soilCache.get(k);
+}
+function soilHTML(ss, bgs){
+  const rows = [];
+  if (ss){
+    const hit = SOILSCAPES[ss.name.toLowerCase().trim()];
+    rows.push(`<div class="st-name">${esc(ss.name)}</div>`);
+    if (hit) rows.push(`<div>${esc(TEX[hit[0]].label)} · ${esc(DRAIN[hit[1]].label.toLowerCase())} · ${esc(hit[2].charAt(0).toLowerCase() + hit[2].slice(1))}</div>`);
+  }
+  if (bgs){
+    const depth = bgs.SOIL_DEPTH ? cap(bgs.SOIL_DEPTH) + ' soil' : '';
+    const lime = !bgs.CACO3_RANK ? '' : /NONE/i.test(bgs.CACO3_RANK) ? 'no free lime' : `lime ${String(bgs.CACO3_RANK).toLowerCase()}`;
+    rows.push(`<dl>
+      <dt>Texture</dt><dd>${esc(cap(bgs.SIMPLE_TEX))}</dd>
+      <dt>Formed from</dt><dd>${esc(cap(bgs.ESB_DESC))}</dd>
+      ${depth || lime ? `<dt>Depth, lime</dt><dd>${esc([depth, lime].filter(Boolean).join(', '))}</dd>` : ''}</dl>`);
+  }
+  if (!rows.length) rows.push('<div>No soil data here. Built-up areas, water and places outside Great Britain are usually unmapped.</div>');
+  return `<div class="label">Soil here</div>${rows.join('')}${ss || bgs ? `<div class="st-src">${[ss && 'Soilscapes, Cranfield', bgs && 'BGS parent material'].filter(Boolean).join(' · ')}</div>` : ''}`;
+}
+let hoverTip = null, hoverTimer = 0, hoverSeq = 0;
+async function showSoilHover(ll){
+  const my = ++hoverSeq;
+  // open the box away from the nearest map edge so it isn't clipped
+  const p = map.latLngToContainerPoint(ll), sz = map.getSize();
+  const dir = p.y > sz.y * 0.55 ? 'top' : p.y < sz.y * 0.3 ? 'bottom' : p.x > sz.x / 2 ? 'left' : 'right';
+  const off = { top: [0, -12], bottom: [0, 12], left: [-14, 0], right: [14, 0] }[dir];
+  if (hoverTip) map.closeTooltip(hoverTip);
+  hoverTip = L.tooltip({ direction: dir, offset: off, className: 'soiltip', opacity: 1 });
+  hoverTip.setLatLng(ll).setContent('<div class="label">Soil here</div><div>Checking…</div>');
+  map.openTooltip(hoverTip);
+  const [ss, bgs] = await soilAt(ll.lat, ll.lng);
+  if (my !== hoverSeq) return;                                     // pointer has moved on
+  hoverTip.setContent(soilHTML(ss, bgs) + '<div class="st-src">Click to build the calendar for this spot</div>');
+}
 async function mapQuery(ll){
-  const pop = L.popup().setLatLng(ll).setContent('<span class="small">Checking the soil here…</span>').openOn(map);
-  const [ss, bgs] = await Promise.all([fetchSoilscapes(ll.lat, ll.lng).catch(() => null), fetchBGS(ll.lat, ll.lng).catch(() => null)]);
-  const body = ss ? esc(ss.name) : bgs ? esc(cap(bgs.SIMPLE_TEX)) + ' (BGS)' : 'No soil data at this point';
-  pop.setContent(`<div style="font:300 14px/1.4 var(--sans);color:var(--navy)"><div class="label" style="margin-bottom:4px">Soil here</div>${body}<br><button class="btn sm" type="button" style="margin-top:8px" id="mapUse">Build calendar for this spot</button></div>`);
+  clearTimeout(hoverTimer); hoverSeq++; if (hoverTip) map.closeTooltip(hoverTip);
+  const pop = L.popup({ maxWidth: 300 }).setLatLng(ll).setContent('<span class="small">Checking the soil here…</span>').openOn(map);
+  const [ss, bgs] = await soilAt(ll.lat, ll.lng);
+  pop.setContent(`<div class="soiltip">${soilHTML(ss, bgs)}<button class="btn sm" type="button" style="margin-top:10px" id="mapUse">Build calendar for this spot</button></div>`);
   setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '' }); }; }, 0);
 }
 

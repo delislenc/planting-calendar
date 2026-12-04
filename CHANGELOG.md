@@ -1,3 +1,4 @@
+[2026-12-04] feat: both soil layers on by default and a hover box with soil composition; BGS WMS needs its 1 km layer too, as the detailed one only draws below 1:47,000
 [2026-12-04] fix: soil texture/drainage drop-downs moved into the calendar header row so they read as calendar settings, with a "what do these mean" explainer
 [2026-12-04] fix: soil override moved below the map with plain-English options and a live "what changed" note; users read the drop-downs as map controls
 [2026-12-04] fix: audit — frost-safe now uses a 2 °C ground-frost proxy plus nights >7 °C; ERA5 air frost put tender planting ~4 weeks early
