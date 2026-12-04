@@ -1,3 +1,4 @@
+[2026-12-04] fix: recent-weather rules retuned by replaying 1996-2025 at Kew and Fort William (old wet rule fired 31% of winter weeks, dry 42% of summer weeks); now one 8-week rain figure AND topsoil vs usual, each firing ~2-15% of weeks; chart taller with fitted scale
 [2026-12-04] feat: recent weather (2/4/8-week rain and soil temp vs normal, topsoil wetness now) and 16-day forecast adjust this week and the next two; downgrade-only, scaled by drainage, switchable (boss review: data was fetched but recent weather did not affect advice)
 [2026-12-04] decision: tried repeated month labels per group, full-height blue month lines and a print layout; reverted at user request as too busy
 [2026-12-04] feat: both soil layers on by default and a hover box with soil composition; BGS WMS needs its 1 km layer too, as the detailed one only draws below 1:47,000
