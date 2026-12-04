@@ -1,3 +1,5 @@
+[2026-12-04] feat: recent weather (2/4/8-week rain and soil temp vs normal, topsoil wetness now) and 16-day forecast adjust this week and the next two; downgrade-only, scaled by drainage, switchable (boss review: data was fetched but recent weather did not affect advice)
+[2026-12-04] decision: tried repeated month labels per group, full-height blue month lines and a print layout; reverted at user request as too busy
 [2026-12-04] feat: both soil layers on by default and a hover box with soil composition; BGS WMS needs its 1 km layer too, as the detailed one only draws below 1:47,000
 [2026-12-04] fix: soil texture/drainage drop-downs moved into the calendar header row so they read as calendar settings, with a "what do these mean" explainer
 [2026-12-04] fix: soil override moved below the map with plain-English options and a live "what changed" note; users read the drop-downs as map controls
