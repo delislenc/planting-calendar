@@ -167,10 +167,12 @@
   .rtab .num{text-align:right;font-family:var(--mono);white-space:nowrap}
   .rtab .norm{color:#035f86}
   .rtab .diff{color:#9b2c2d}
-  .fstrip{display:grid;grid-template-columns:repeat(16,minmax(34px,1fr));gap:3px;overflow-x:auto}
-  .fd{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:6px;background:var(--grey-20);font:400 11px var(--mono);min-width:34px}
-  .fd b{font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
-  .fd .t{font-size:12px}.fd .lo{color:var(--text-2)}.fd .r{color:#035f86}
+  .fhead{font:600 13px var(--sans);margin:0 0 5px}
+  .fstrip+.fhead{margin-top:12px}
+  .fstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .fd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:8px;background:var(--grey-20);font:400 12px var(--mono);min-width:0}
+  .fd b{font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  .fd .t{font-size:13.5px}.fd .lo{color:var(--text-2)}.fd .r{color:#035f86}
   .fd.frost{background:var(--blue-40)}
   .fd.wetday .r{font-weight:600}
   .toggle{display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer}
@@ -1109,17 +1111,19 @@ function renderRecent(E){
   const rows = [['Last 2 weeks', R.P.w2], ['Last 4 weeks', R.P.w4], ['Last 6 weeks', R.P.w6]].map(([l, p]) => p
     ? `<tr><td>${l}</td><td class="num">${p.rain.toFixed(0)} mm</td><td class="num norm">${p.norm.toFixed(0)} mm</td><td class="num diff">${diffTxt(p.pct)}</td><td class="num">${sgn(p.stA)}</td></tr>`
     : `<tr><td>${l}</td><td class="num">–</td><td class="num norm">–</td><td class="num diff">–</td><td class="num">–</td></tr>`).join('');
-  const rzTxt = !C.clim.rz ? 'not in the weather saved in this browser yet; it will appear when the page next refreshes its data.' : !R.rzKnown ? 'not available for this location.'
+  const rzTxt = !C.clim.rz ? 'not in the weather saved in this browser yet; it will appear when the page next refreshes its data.' : !R.rzKnown ? (C.rzOK ? 'no recent estimate available yet.' : 'not available for this location.')
     : R.rzWetter ? 'wetter than normal for the time of year.' : R.rzDrier ? 'drier than normal for the time of year.'
     : R.rzA > 0.01 ? 'a little wetter than normal.' : R.rzA < -0.01 ? 'a little drier than normal.' : 'about normal for the time of year.';
   const soilTxt = !R.moist ? 'Not available for this location (the weather grid cell is mostly sea).'
     : R.satNow ? (R.wetter ? 'Saturated, and wetter than normal for the time of year.' : 'Saturated, as usual for the time of year.')
     : R.avail < 0.35 ? (R.drier ? 'Dry, and drier than normal for the time of year.' : 'Dry, as usual for the time of year.')
     : R.wetter ? 'Moist, wetter than normal.' : R.drier ? 'Moist, drier than normal.' : 'About normal for the time of year.';
-  const days = (C.fcast || []).slice(0, 16).map(f => {
+  const dayCells = list => list.map(f => {
     const dt = new Date(f.date + 'T12:00'), wd = dt.toLocaleDateString('en-GB', { weekday: 'short' });
-    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm"><b>${wd}</b><span>${dt.getDate()}</span><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + 'mm'}</span></div>`;
+    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm"><b>${wd}</b><span>${dt.getDate()}</span><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + ' mm'}</span></div>`;
   }).join('');
+  const fc = C.fcast || [];
+  const strip = (title, list) => list.length ? `<div class="fhead">${title}</div><div class="fstrip">${dayCells(list)}</div>` : '';
   const notes = [];
   Object.values(R.adj).sort((a, b) => a.i - b.i).forEach(a => {
     const w = (R.nowW + a.i) % 52, lbl = `${a.i === 0 ? 'This week' : a.i === 1 ? 'Next week' : 'The week after'} (${dateLabel(w * 7)} – ${dateLabel(w === 51 ? 364 : w * 7 + 6)})`;
@@ -1146,8 +1150,8 @@ function renderRecent(E){
         <p class="small muted" style="margin:4px 0 0">Both soil readings are estimates: the ERA5 weather model works them out from the recent rain, sun and temperature; nothing is measured in the ground. The top few centimetres dry out within days of a dry spell and soak up again with the next rain, so they can read drier than normal even after a wet month. The root zone follows the rain over weeks, so the calendar uses it.</p>
       </div>
       <div>
-        <div class="label" style="margin-bottom:6px">Forecast, next 16 days ${(C.fcast || []).length ? '' : '<span class="muted">(not available right now)</span>'}</div>
-        <div class="fstrip">${days}</div>
+        <div class="label" style="margin-bottom:8px">Forecast ${fc.length ? '' : '<span class="muted">(not available right now)</span>'}</div>
+        ${strip('Next 7 days', fc.slice(0, 7))}${strip('Days 8–14', fc.slice(7, 14))}
         <p class="small muted" style="margin:6px 0 0">Maximum and minimum temperature and rain per day. Blue: frost (0 °C or below). Bold rain: 10 mm or more.</p>
       </div>
     </div>
