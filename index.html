@@ -168,6 +168,8 @@
   .rtab .norm{color:#035f86}
   .rtab .diff{color:#9b2c2d}
   .fhead{font:600 13px var(--sans);margin:0 0 5px}
+  .fd .wx{display:block;width:46px;height:38px;margin:0 auto 2px}
+  .fd .wx svg{width:100%;height:100%;display:block}
   .fstrip+.fhead{margin-top:12px}
   .fstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .fd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:8px;background:var(--grey-20);font:400 12px var(--mono);min-width:0}
@@ -547,7 +549,9 @@ async function getClimate(loc){
   if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz || (normals.v || 0) < 8)) normals = null;  // new year, older method (pre root-zone, pre 21-day waterlogging window): refresh
   let recent = cacheGet(rk, 3 * 3600e3);
   if (recent && !recent.rz) recent = null;
-  let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null, staleFrom = null;
+  let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null;
+  if (fc && fc.length && !('code' in fc[0])) fc = null;   // saved before weather symbols
+  let staleFrom = null;
   // if the weather service refuses, fall back to whatever this browser saved earlier
   const orStale = (p, key) => p.catch(e => { const old = cacheGetStale(key); if (old){ staleFrom = Math.min(staleFrom ?? Infinity, old.at); return { stale: old.data }; } throw e; });
   const [nw, rw, fw] = await Promise.all([
@@ -562,9 +566,9 @@ async function getClimate(loc){
 }
 // 14-day forecast (Open-Meteo forecast API, a light request): daily minimum and maximum temperature and rain
 async function fetchForecast(lat, lon){
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=temperature_2m_min,temperature_2m_max,precipitation_sum&forecast_days=14&timezone=Europe%2FLondon`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum&forecast_days=14&timezone=Europe%2FLondon`;
   const j = await fetchJSON(url, 'Open-Meteo forecast', 20000), d = j.daily;
-  return d.time.map((t, i) => ({ date: t, doy: doyOf(t), tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i], rain: d.precipitation_sum[i] }))
+  return d.time.map((t, i) => ({ date: t, doy: doyOf(t), tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i], rain: d.precipitation_sum[i], code: d.weather_code ? d.weather_code[i] : null }))
                .filter(x => x.doy != null && x.tmin != null && x.tmax != null);
 }
 
@@ -1104,6 +1108,44 @@ function seasonAnomaly(){
   return { anomaly: a, shift: clamp(Math.round(-a / slope), -42, 42), autumn };
 }
 
+/* Weather symbols. The Kew Reach system has no icon set, so these are drawn here: flat shapes in brand
+   colours (Yellow sun, Navy-tint clouds, Blue rain), one per WMO weather code group. */
+const WX = (() => {
+  const sun = (cx, cy, r) => `<g stroke="#FFD200" stroke-width="2.2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => { const t = a * Math.PI / 180; return `<line x1="${(cx + Math.cos(t) * (r + 3)).toFixed(1)}" y1="${(cy + Math.sin(t) * (r + 3)).toFixed(1)}" x2="${(cx + Math.cos(t) * (r + 6)).toFixed(1)}" y2="${(cy + Math.sin(t) * (r + 6)).toFixed(1)}"/>`; }).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFD200"/>`;
+  const cloud = (fill, y = 0) => `<g fill="${fill}" transform="translate(0 ${y})"><circle cx="19" cy="19" r="7"/><circle cx="29" cy="15" r="9.5"/><circle cx="37" cy="20" r="6"/><rect x="12" y="18" width="31" height="9" rx="4.5"/></g>`;
+  const drops = (k, len) => `<g stroke="#00B2FF" stroke-width="2.2" stroke-linecap="round">${[18, 26, 34, 22, 30].slice(0, k).map((x, i) => `<line x1="${x}" y1="${i > 2 ? 33 : 30}" x2="${x - 1.5}" y2="${(i > 2 ? 33 : 30) + len}"/>`).join('')}</g>`;
+  const flakes = k => `<g fill="#FFFFFF" stroke="#2F7FB0" stroke-width="0.9">${[[18,31],[26,33],[34,31],[22,35],[30,35]].slice(0, k).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9"/>`).join('')}</g>`;
+  const bolt = '<polygon points="29,25 23,32 27,32 24,38 33,29 29,29 31,25" fill="#FFD200" stroke="#C79A00" stroke-width="0.8"/>';
+  const fog = '<g stroke="#8C8CA3" stroke-width="2.4" stroke-linecap="round"><line x1="11" y1="26" x2="39" y2="26"/><line x1="14" y1="31" x2="42" y2="31"/><line x1="11" y1="36" x2="35" y2="36"/></g>';
+  const L = '#C9C9D6', M = '#A7A7BB', D = '#7B7B98';
+  const set = (label, body) => ({ label, svg: `<svg viewBox="0 -3 48 43" aria-hidden="true">${body}</svg>` });
+  return code => {
+    switch (code){
+      case 0: return set('Sunny', sun(24, 20, 8));
+      case 1: return set('Mainly sunny', sun(19, 15, 7) + cloud(L, 5));
+      case 2: return set('Partly cloudy', sun(17, 13, 6.5) + cloud(L, 3));
+      case 3: return set('Cloudy', cloud(M, 2));
+      case 45: case 48: return set('Fog', cloud(L, -4) + fog);
+      case 51: case 53: return set('Drizzle', cloud(M) + drops(3, 2.5));
+      case 55: return set('Heavy drizzle', cloud(M) + drops(5, 2.5));
+      case 56: case 57: return set('Freezing drizzle', cloud(M) + drops(2, 2.5) + flakes(2).replace('<g', '<g transform="translate(6 0)"'));
+      case 61: return set('Light rain', cloud(M) + drops(3, 4));
+      case 63: return set('Rain', cloud(D) + drops(3, 6));
+      case 65: return set('Heavy rain', cloud(D) + drops(5, 6));
+      case 66: case 67: return set('Freezing rain', cloud(D) + drops(3, 5));
+      case 71: return set('Light snow', cloud(M) + flakes(3));
+      case 73: case 77: return set('Snow', cloud(M) + flakes(5));
+      case 75: return set('Heavy snow', cloud(D) + flakes(5));
+      case 80: return set('Light showers', sun(17, 12, 6.5) + cloud(L) + drops(3, 4));
+      case 81: return set('Showers', sun(17, 12, 6.5) + cloud(M) + drops(3, 6));
+      case 82: return set('Heavy showers', sun(17, 12, 6.5) + cloud(D) + drops(5, 6));
+      case 85: case 86: return set('Snow showers', sun(17, 12, 6.5) + cloud(M) + flakes(3));
+      case 95: return set('Thunderstorm', cloud(D, -2) + bolt);
+      case 96: case 99: return set('Thunderstorm with hail', cloud(D, -2) + bolt + flakes(2));
+      default: return null;
+    }
+  };
+})();
 function renderRecent(E){
   const el = $('cardRecent'), R = E.R, C = state.climate; if (!el) return;
   if (!R){ el.innerHTML = '<div class="kicker">04 Recent weather and the next two weeks</div><p class="muted">No recent weather data yet.</p>'; return; }
@@ -1122,7 +1164,8 @@ function renderRecent(E){
   const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
   const dayCells = list => list.map(f => {
     const dt = new Date(f.date + 'T12:00'), wd = dt.toLocaleDateString('en-GB', { weekday: 'short' });
-    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm"><b>${wd} ${ordinal(dt.getDate())}</b><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + ' mm'}</span></div>`;
+    const wx = WX(f.code);
+    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${wx ? wx.label + ', ' : ''}${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm">${wx ? `<span class="wx" role="img" aria-label="${wx.label}">${wx.svg}</span>` : ''}<b>${wd} ${ordinal(dt.getDate())}</b><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + ' mm'}</span></div>`;
   }).join('');
   const fc = C.fcast || [];
   const strip = (title, list) => list.length ? `<div class="fhead">${title}</div><div class="fstrip">${dayCells(list)}</div>` : '';
@@ -1154,7 +1197,7 @@ function renderRecent(E){
       <div>
         <div class="label" style="margin-bottom:8px">Forecast ${fc.length ? '' : '<span class="muted">(not available right now)</span>'}</div>
         ${strip('Next 7 days', fc.slice(0, 7))}${strip('Days 8–14', fc.slice(7, 14))}
-        <p class="small muted" style="margin:6px 0 0">Maximum and minimum temperature and rain per day. Blue: frost (0 °C or below). Bold rain: 10 mm or more.</p>
+        <p class="small muted" style="margin:6px 0 0">Weather, maximum and minimum temperature, and rain per day. Blue: frost (0 °C or below). Bold rain: 10 mm or more.</p>
       </div>
     </div>
     <h3>What this changes in the calendar${on ? '' : ' <span class="small muted" style="font-weight:300">(adjustment switched off)</span>'}</h3>
@@ -1376,7 +1419,7 @@ $('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false))
 renderFilters();
 const last = store.get('pc-last'); if (last) $('pc').value = last;
 run($('pc').value);
-window.__pc = { state, CATS, computeRow, dateLabel, run }; // for debugging in the console
+window.__pc = { state, CATS, computeRow, dateLabel, run, WX }; // for debugging in the console
 }
 </script>
 </body>

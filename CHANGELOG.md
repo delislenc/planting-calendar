@@ -1,3 +1,4 @@
+[2026-12-04] feat: daily weather symbols in the forecast from the WMO weather code; drawn flat in brand colours as a deliberate exception to the design system no-icons rule (display only, not used in rules)
 [2026-12-04] fix: forecast boxes headed "Fri 4th" in brand green (deeper green on frost days) instead of separate day and date numbers
 [2026-12-04] fix: forecast limited to 14 days in both the rules and the download, matching the two 7-day rows on the page; Word master updated from 16-day to 14-day
 [2026-12-04] fix: forecast shown as two 7-day rows (Next 7 days, Days 8-14) instead of one scrolling 16-day strip; rules still read all forecast days
