@@ -481,13 +481,14 @@ function buildNormals(w){
   }
   // Soil moisture: an ocean-dominated grid cell has no soil water at all
   const smOK = smAll.length > 300 && (smP90 - smP02) > 0.02;
-  const sat = (() => { const raw = smooth(Array.from(satN, (v, d) => smDays[d] ? v / smDays[d] : 0), 14); const mx = Math.max(...raw) || 1; return raw.map(v => smOK ? v / mx : 0); })();
+  // Waterlogging frequency: 21-day centred window (10 days either side), as in the methodological statement
+  const sat = (() => { const raw = smooth(Array.from(satN, (v, d) => smDays[d] ? v / smDays[d] : 0), 10); const mx = Math.max(...raw) || 1; return raw.map(v => smOK ? v / mx : 0); })();
   // Plant-available water, approximated from the site's own record: field capacity = its 90th percentile
   // (the drained winter level), wilting point = 45% of that (typical of medium soils in ERA5's land model).
   const fc = smP90, wp = smP90 * 0.45;
   const avail = clim.sm.map(v => smOK ? clamp((v - wp) / Math.max(1e-6, fc - wp), 0, 1) : 1);
   return {
-    v: 7, rzOK: (() => { const r = clim.rz.filter(Number.isFinite); return r.length > 300 && Math.max(...r) - Math.min(...r) > 0.01; })(), fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
+    v: 8, rzOK: (() => { const r = clim.rz.filter(Number.isFinite); return r.length > 300 && Math.max(...r) - Math.min(...r) > 0.01; })(), fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
     firstYear: +t[0].slice(0,4), lastYear: +t[t.length-1].slice(0,4),
     LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), frostRare: frostFreeYears > LFs.length / 2,
     elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude, fetched: Date.now(),
@@ -524,7 +525,7 @@ async function getClimate(loc){
   const yest = localISO(new Date(now.getTime() - 86400000));
   const nk = cacheKey('norm', loc.lat, loc.lon), rk = cacheKey('rec', loc.lat, loc.lon);
   let normals = cacheGet(nk, 30 * 864e5);
-  if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz)) normals = null;  // new year, or saved before root-zone data: refresh
+  if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz || (normals.v || 0) < 8)) normals = null;  // new year, older method (pre root-zone, pre 21-day waterlogging window): refresh
   let recent = cacheGet(rk, 3 * 3600e3);
   if (recent && !recent.rz) recent = null;
   let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null, staleFrom = null;
