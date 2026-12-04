@@ -171,8 +171,9 @@
   .fstrip+.fhead{margin-top:12px}
   .fstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .fd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:8px;background:var(--grey-20);font:400 12px var(--mono);min-width:0}
-  .fd b{font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
-  .fd .t{font-size:13.5px}.fd .lo{color:var(--text-2)}.fd .r{color:#035f86}
+  .fd b{font:600 12.5px var(--sans);color:var(--green-dk);margin-bottom:2px;white-space:nowrap}
+  .fd.frost b{color:var(--green-ink)}
+  .fd .t{font-size:13.5px;color:var(--navy)}.fd .lo{color:var(--text-2)}.fd .r{color:#035f86}
   .fd.frost{background:var(--blue-40)}
   .fd.wetday .r{font-weight:600}
   .toggle{display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer}
@@ -1118,9 +1119,10 @@ function renderRecent(E){
     : R.satNow ? (R.wetter ? 'Saturated, and wetter than normal for the time of year.' : 'Saturated, as usual for the time of year.')
     : R.avail < 0.35 ? (R.drier ? 'Dry, and drier than normal for the time of year.' : 'Dry, as usual for the time of year.')
     : R.wetter ? 'Moist, wetter than normal.' : R.drier ? 'Moist, drier than normal.' : 'About normal for the time of year.';
+  const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
   const dayCells = list => list.map(f => {
     const dt = new Date(f.date + 'T12:00'), wd = dt.toLocaleDateString('en-GB', { weekday: 'short' });
-    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm"><b>${wd}</b><span>${dt.getDate()}</span><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + ' mm'}</span></div>`;
+    return `<div class="fd${f.tmin <= 0 ? ' frost' : ''}${(f.rain || 0) >= 10 ? ' wetday' : ''}" title="${esc(dateLabel(f.doy))}: ${f.tmin.toFixed(0)} to ${f.tmax.toFixed(0)} °C, ${(f.rain || 0).toFixed(1)} mm"><b>${wd} ${ordinal(dt.getDate())}</b><span class="t">${Math.round(f.tmax)}°</span><span class="t lo">${Math.round(f.tmin)}°</span><span class="r">${(f.rain || 0) < 0.5 ? '–' : (f.rain || 0).toFixed(0) + ' mm'}</span></div>`;
   }).join('');
   const fc = C.fcast || [];
   const strip = (title, list) => list.length ? `<div class="fhead">${title}</div><div class="fstrip">${dayCells(list)}</div>` : '';
