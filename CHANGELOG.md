@@ -1,3 +1,4 @@
+[2026-12-04] docs: hero blurb reworded to mention the 2-week forecast, at user request
 [2026-12-04] fix: footer RBG Kew logo set to 47px so its visible artwork matches the Kew Reach logo (that PNG has ~21% transparent padding)
 [2026-12-04] fix: removed the "Photo — Kew Reach" label from the hero photo at user request; credit kept in the footer sources line
 [2026-12-04] fix: footer shows Kew Reach and RBG Kew logos side by side at the same size (60px)
