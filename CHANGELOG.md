@@ -1,3 +1,4 @@
+[2026-12-04] fix: forecast limited to 14 days in both the rules and the download, matching the two 7-day rows on the page; Word master updated from 16-day to 14-day
 [2026-12-04] fix: forecast shown as two 7-day rows (Next 7 days, Days 8-14) instead of one scrolling 16-day strip; rules still read all forecast days
 [2026-12-04] feat: season setting defaults to "Match this year so far" (active button light green, slider moves = custom); plant groups now a tick-list dropdown beside Your soil; controls re-laid as compact adjusters + wide map; hover hint above first bars
 [2026-12-04] docs: soil moisture labelled as a model estimate (ERA5) in the tool and the Word master; no ground readings are used, COSMOS-UK noted as a possible check

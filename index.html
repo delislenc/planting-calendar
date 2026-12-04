@@ -334,7 +334,7 @@
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
       <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 16-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
       <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture, and wet and dry spells are left out.</li>
     </ul>
     </div>
@@ -559,9 +559,9 @@ async function getClimate(loc){
   if (fw){ fc = fw; cachePut(cacheKey('fc', loc.lat, loc.lon), fc); }
   return { ...normals, cur: recent, fcast: fc || [], fcError, staleFrom };
 }
-// 16-day forecast (Open-Meteo forecast API, a light request): daily minimum and maximum temperature and rain
+// 14-day forecast (Open-Meteo forecast API, a light request): daily minimum and maximum temperature and rain
 async function fetchForecast(lat, lon){
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=temperature_2m_min,temperature_2m_max,precipitation_sum&forecast_days=16&timezone=Europe%2FLondon`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=temperature_2m_min,temperature_2m_max,precipitation_sum&forecast_days=14&timezone=Europe%2FLondon`;
   const j = await fetchJSON(url, 'Open-Meteo forecast', 20000), d = j.daily;
   return d.time.map((t, i) => ({ date: t, doy: doyOf(t), tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i], rain: d.precipitation_sum[i] }))
                .filter(x => x.doy != null && x.tmin != null && x.tmax != null);
@@ -815,7 +815,7 @@ function computeModel(){
   return E;
 }
 
-/* Recent weather (last 2, 4 and 8 weeks) and the 16-day forecast. They adjust only this week and the
+/* Recent weather (last 2, 4 and 6 weeks) and the 14-day forecast. They adjust only this week and the
    next two: recent conditions tell you about the ground now, not about months ahead. Only downgrades. */
 function computeRecent(C, soil){
   const cur = C.cur, end = cur.lastDoy; if (end < 0) return null;
@@ -851,7 +851,7 @@ function computeRecent(C, soil){
   const dry = pct != null && (rzKnown ? pct <= 0.5 && rzDrier : pct <= 0.45);
   const cold = !!(p6 && p6.stA != null && p6.stA <= -1.5);
   const nowW = weekOf(todayDoy()), fcW = {};
-  for (const f of (C.fcast || [])){
+  for (const f of (C.fcast || []).slice(0, 14)){   // the 14 days shown on the page
     const w = weekOf(f.doy), o = fcW[w] ||= { days: 0, rain: 0, norm: 0, frost: 0, hard: 0, minT: 99, maxT: -99 };
     o.days++; o.rain += f.rain || 0; o.norm += C.clim.rain[f.doy] || 0;
     if (f.tmin <= 0) o.frost++; if (f.tmin <= -3) o.hard++;
