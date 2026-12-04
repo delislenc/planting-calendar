@@ -1,3 +1,4 @@
+[2026-12-04] fix: soil override moved below the map with plain-English options and a live "what changed" note; users read the drop-downs as map controls
 [2026-12-04] fix: audit — frost-safe now uses a 2 °C ground-frost proxy plus nights >7 °C; ERA5 air frost put tender planting ~4 weeks early
 [2026-12-04] fix: dryness is plant-available water vs the site's own field capacity (was relative, so every site was "dry" each summer and autumn sowing vanished); dry only caps at possible
 [2026-12-04] fix: sea-dominated ERA5 cells (e.g. Scilly) have no soil moisture; detected and wet/dry rules skipped instead of blanking seed rows
