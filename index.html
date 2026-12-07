@@ -78,6 +78,8 @@
   .palbar label{display:flex;align-items:center;gap:8px;font-weight:500}
   .palbar .pw{flex-basis:100%;margin:0;padding:8px 12px;background:var(--yellow-20);border-radius:8px}
   .rowlabel i.sci{font:italic 300 12.5px var(--sans);letter-spacing:0;text-transform:none}
+  .palask{grid-column:1/-1;justify-self:start;position:sticky;left:0;max-width:var(--keyw,100%);display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:8px 0 4px;padding:14px 16px;background:var(--yellow-20);border-left:3px solid var(--yellow);border-radius:8px;font-size:14px}
+  select.need{border-color:var(--navy);background:var(--yellow-20)}
   .gh .btn{margin-left:8px;min-height:30px;padding:3px 12px;font-size:13px}
   .rbgk{display:block;height:56px;width:auto}
   .logo{display:block;height:68px;width:auto;align-self:flex-start;margin-bottom:clamp(24px,3vw,40px)}
@@ -397,7 +399,7 @@
     <h3><span class="n">04</span>Plant groups</h3>
     <p>The groups are named after the Raunkiær life forms, the scheme Kew’s World Checklist of Vascular Plants uses for its life-form field (shown in <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a>), each with a plain-English name. They are a guide to how plants are grouped, not a strict classification: some tender bedding plants are perennials grown as annuals, for instance. Within each group, rows are split by how the plant is supplied (bare-root, root-balled, container, plug, seed, bulb), because that matters more for timing than the species does. Every row is a vascular plant; among land plants only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
     <p>Base windows follow Royal Horticultural Society and UK nursery guidance (bare-root from leaf-fall to bud-break, evergreens in early autumn or mid-spring, Mediterranean shrubs in spring, lawn seed in early autumn or mid-spring, tulips in November, tender plants once frosts are over and nights are mild), each tied to your local dates rather than fixed months.</p>
-    <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
+    <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied, which you choose unless the file says), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards.</p>
     </div>
@@ -1009,10 +1011,13 @@ function setShown(ids, on){ if (state.palette) state.palette.general = true; ids
 
 /* Uploaded site palette: species sorted into the calendar's planting types, one row each */
 const PAL_TYPES = [
-  ['brtree', 'Deciduous, bare-root'], ['rbtree', 'Deciduous, root-balled'], ['ctree', 'Deciduous, container-grown'],
+  ['whips', 'Deciduous, saplings and whips'], ['brtree', 'Deciduous, larger bare-root'], ['rbtree', 'Deciduous, root-balled'], ['ctree', 'Deciduous, container-grown'],
   ['conifer', 'Evergreens and conifers'], ['medit', 'Borderline-hardy: plant in spring'],
 ];
-const PAL_STOCK = { bare:'brtree', ball:'rbtree', pot:'ctree' };
+const PAL_STOCK = { whip:'whips', bare:'brtree', ball:'rbtree', pot:'ctree' };
+const STOCK_OPTS = [['whip', 'Saplings and whips (bare-root)'], ['bare', 'Larger trees, bare-root'], ['ball', 'Root-balled'], ['pot', 'Container-grown']];
+// Deciduous species still waiting for the user to say how they are supplied. There is no default on purpose: the answer changes the dates too much to guess
+const paletteWaiting = () => state.palette && !state.palette.stock ? state.palette.items.filter(it => it.habit === 'deciduous' && !it.stock) : [];
 const plural = (n, w = 'species', ws = 'species') => `${n} ${n === 1 ? w : ws}`;
 function paletteGroups(){
   const P = state.palette; if (!P) return [];
@@ -1023,8 +1028,8 @@ const shownGroups = () => state.palette && !state.palette.general ? [] : CATS.fi
 function renderPalBar(){
   const P = state.palette, el = $('palBar'); el.hidden = !P; if (!P){ el.innerHTML = ''; return; }
   const ask = P.items.some(it => it.habit === 'deciduous' && !it.stock);
-  el.innerHTML = `<div class="pt"><span class="label">Your site palette</span><br><b>${esc(P.site || P.fileName)}</b>${P.area && !/^default/i.test(P.area) ? ` · ${esc(P.area)}` : ''}<br>${plural(P.items.length)}, timed for <b style="font-size:inherit">${esc(state.loc ? state.loc.label : '–')}</b></div>
-    ${ask ? `<label for="palStock">Deciduous trees supplied as <select id="palStock">${[['ball','Root-balled'],['pot','Container-grown'],['bare','Bare-root']].map(([v, t]) => `<option value="${v}"${P.stock === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+  el.innerHTML = `<div class="pt"><span class="label">Your site palette</span><br><b>${esc(P.site || P.fileName)}</b>${P.area && !/^default/i.test(P.area) ? ` · ${esc(P.area)}` : ''}<br>${plural(P.items.length)} at <b style="font-size:inherit">${esc(state.loc ? state.loc.label : '–')}</b></div>
+    ${ask ? `<label for="palStock">Deciduous trees supplied as <select id="palStock"${P.stock ? '' : ' class="need"'}>${P.stock ? '' : '<option value="" selected disabled>Please choose</option>'}${STOCK_OPTS.map(([v, t]) => `<option value="${v}"${P.stock === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
     <label><input type="checkbox" id="palGeneral" ${P.general ? 'checked' : ''}> Show general plant groups too</label>
     <button class="btn ghost sm" type="button" id="palRemove">Remove palette</button>
     ${P.unknown.length ? `<p class="pw"><b>Not shown:</b> ${plural(P.unknown.length)} this tool doesn’t recognise: ${P.unknown.map(u => `<i>${esc(u.sci)}</i>`).join(', ')}.</p>` : ''}`;
@@ -1067,7 +1072,11 @@ function renderGrid(){
     el.dataset.tip = `cell:${key}:${w}`; el._wk = wk; el._name = name;
     el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
   });
-  const pal = paletteGroups(), MAX = 12;
+  const pal = paletteGroups(), MAX = 12, waiting = paletteWaiting();
+  if (waiting.length){
+    add('gh', `<strong>Deciduous trees and shrubs</strong><span>${plural(waiting.length)}</span>`);
+    add('palask', `<div><b>How will your deciduous trees be supplied?</b><br>Their planting dates depend on it, so pick one to see them. You can change it at any time.</div><div class="row" role="group" aria-label="How will your deciduous trees be supplied?">${STOCK_OPTS.map(([v, t]) => `<button class="btn sm" type="button" data-palstock="${v}">${t}</button>`).join('')}</div>`);
+  }
   pal.forEach((g, gi) => {
     const all = g.items.length <= MAX + 3 || state.palette.open.has(g.id), wks = computeRow(g.cat, E);
     add('gh', `<strong>${esc(g.name)}</strong><span>${plural(g.items.length)}${g.items.length > 1 ? ' · same planting windows' : ''}</span>${g.items.length > MAX + 3 ? `<button class="btn ghost sm" type="button" data-palopen="${g.id}">${all ? `Show first ${MAX}` : `Show all ${g.items.length}`}</button>` : ''}${gi === 0 ? HINT : ''}`);
@@ -1077,7 +1086,7 @@ function renderGrid(){
       cells(wks, nm, g.id);
     }
   });
-  if (!shown.length && !pal.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
+  if (!shown.length && !pal.length && !waiting.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
   for (const g of GROUPS){
     const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
     add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>${!pal.length && g === GROUPS.find(x => shown.some(c => c.g === x.id)) ? HINT : ''}`);
@@ -1301,7 +1310,7 @@ function renderNow(E){
       : `Taking the last 4 weeks as a whole, the soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal: <b>${an.autumn ? 'winter is arriving' : 'summer is arriving'} ${shiftWords(an.shift).replace('on time', 'about on time')}</b>.`;
   }
   const nowW = weekOf(todayDoy());
-  const shown = shownGroups(), pal = paletteGroups();
+  const shown = shownGroups(), pal = paletteGroups(), waiting = paletteWaiting();
   const rows = [...pal.map(g => ({ c: { name: `${g.name.split(':')[0]} (${plural(g.items.length)} in your palette)` }, wk: computeRow(g.cat, E)[nowW] })), ...shown.map(c => ({ c, wk: computeRow(c, E)[nowW] }))];
   const good = rows.filter(o => o.wk.level === 2), ok = rows.filter(o => o.wk.level === 1);
   $('cardNow').innerHTML = `<div class="kicker">03 This week</div><div class="big" style="margin-top:12px">Seven days to ${dateLabel(end)}</div>
@@ -1313,7 +1322,8 @@ function renderNow(E){
     </dl>
     <p class="small" style="margin:8px 0 0">${anTxt}</p>
     <h3>Best to plant or sow now${pal.length && !shown.length ? ' <span class="small muted" style="font-weight:300">(your palette)</span>' : shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
-    <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : '<li class="muted">Nothing is at its best this week.</li>'}</ul>
+    <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : rows.length || !waiting.length ? '<li class="muted">Nothing is at its best this week.</li>' : ''}</ul>
+    ${waiting.length ? `<p class="small" style="margin:6px 0 0">${plural(waiting.length)} of deciduous tree or shrub not included yet: <a href="#cal">choose how they’re supplied</a>.</p>` : ''}
     ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
   const yr = an && an.shift != null ? `${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}` : null;
   $('matchNote').textContent = state.seasonMode === 'match' ? (yr ? `Matched to this year so far: ${yr}.` : 'This year is too close to midwinter or midsummer to measure an early or late season, so the long-term average is shown.')
@@ -1485,7 +1495,11 @@ async function showPalette(P, where, my){   // where: a location, or a postcode 
   state.palette = P; await run(where); if (my !== palSeq) return;
   if (state.loc === was){ state.palette = prev; askPostcode(P, 'The calendar couldn’t be built for that location. <a href="#status">See why</a>, or try another postcode.', 'bad', typeof where === 'string' ? where : where.postcode); return; }
   $('pc').value = typeof where === 'string' ? where : where.postcode;
-  palMsg(`<b>${plural(P.items.length)}</b> timed for ${esc(state.loc.label)}. <a href="#cal">See your calendar</a>`);
+  palDone();
+}
+function palDone(){
+  const P = state.palette, at = esc(state.loc.label);
+  palMsg(paletteWaiting().length ? `<b>${plural(P.items.length)}</b> found for ${at}. One more step: <a href="#cal">choose how your deciduous trees are supplied</a>` : `<b>${plural(P.items.length)}</b> timed for ${at}. <a href="#cal">See your calendar</a>`);
 }
 // For files with no usable location: ask for the site's postcode beside the upload, apart from the main postcode box
 function askPostcode(P, why, kind, value = ''){
@@ -1500,7 +1514,7 @@ async function loadPalette(file){
   try {
     const { readPalette } = await import('./assets/palette.js');
     const P = await readPalette(file); if (my !== palSeq) return;
-    Object.assign(P, { stock: 'ball', general: false, open: new Set() });
+    Object.assign(P, { stock: '', general: false, open: new Set() });
     if (!P.items.length) throw new Error(`None of the ${P.unknown.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
     let loc = P.postcode, why = 'This file doesn’t include the site’s location, so enter its postcode:';
     if (P.coords){
@@ -1517,12 +1531,13 @@ $('palFile').addEventListener('change', e => loadPalette(e.target.files[0]));
 ['dragleave','drop'].forEach(t => $('upBtn').addEventListener(t, e => { e.preventDefault(); $('upBtn').classList.remove('drag'); }));
 $('upBtn').addEventListener('drop', e => { if (!$('palFile').disabled) loadPalette(e.dataTransfer.files[0]); });
 $('palBar').addEventListener('change', e => {
-  if (e.target.id === 'palStock') state.palette.stock = e.target.value;
+  if (e.target.id === 'palStock'){ state.palette.stock = e.target.value; palDone(); }
   if (e.target.id === 'palGeneral') state.palette.general = e.target.checked;
   const id = e.target.id; if (state.climate) renderGrid(); if ($(id)) $(id).focus();
 });
 $('palBar').addEventListener('click', e => { if (e.target.id === 'palRemove') clearPalette(); });
-$('grid').addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.palopen; if (id){ const o = state.palette.open; o.has(id) ? o.delete(id) : o.add(id); renderGrid(); } });
+$('grid').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.palstock; if (v){ state.palette.stock = v; palDone(); renderGrid(); if ($('palStock')) $('palStock').focus({ preventScroll: true }); return; }
+  const id = e.target.dataset && e.target.dataset.palopen; if (id){ const o = state.palette.open; o.has(id) ? o.delete(id) : o.add(id); renderGrid(); } });
 // Season setting: 'match' (default: sliders set from this year so far), 'normal' (long-term average) or 'custom' (moved by hand)
 state.seasonMode = 'match';
 const showMode = () => { for (const [id, m] of [['btnMatch', 'match'], ['btnReset', 'normal']]) $(id).setAttribute('aria-pressed', String(state.seasonMode === m)); };

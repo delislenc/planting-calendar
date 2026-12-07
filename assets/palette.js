@@ -32,7 +32,8 @@ export function habitOf(sci, leaf = ''){
   if (EVERGREEN.has(g) || EVERGREEN_SP.has(keyOf(sci))) return 'evergreen';
   return DECIDUOUS.has(g) ? 'deciduous' : null;
 }
-const stockOf = s => /bare/i.test(s) ? 'bare' : /ball/i.test(s) ? 'ball' : /contain|pot\b|potted|air/i.test(s) ? 'pot' : '';
+// grade tells a bare-root whip from a larger bare-root tree
+const stockOf = (s, grade = '') => /bare/i.test(s) ? (/whip|transplant|sapling|seedling/i.test(s + grade) ? 'whip' : 'bare') : /ball/i.test(s) ? 'ball' : /contain|pot\b|potted|air/i.test(s) ? 'pot' : /whip|transplant|sapling|seedling/i.test(s) ? 'whip' : '';
 
 /* ------------------------------ Shared helpers ------------------------------ */
 const SCI = /^(?:[x×X]\s?)?[A-Z][a-zë-]{2,}\s(?:[x×]\s?)?(?:[a-zë-]{2,}|['‘’].+)/;
@@ -56,12 +57,12 @@ function fromTables(tables){
     }
     if (h < 0) continue;
     const col = re => rows[h].findIndex(c => re.test(clean(c)));
-    const cSci = col(/^(scientific|botanical|latin) name$/i), cName = col(/^(species|common name|name)$/i), cQty = col(/^(quantity|qty)$/i), cLeaf = col(/^leaf type$/i), cStock = col(/^stock( type)?$/i);
+    const cSci = col(/^(scientific|botanical|latin) name$/i), cName = col(/^(species|common name|name)$/i), cQty = col(/^(quantity|qty)$/i), cLeaf = col(/^leaf type$/i), cStock = col(/^stock( type)?$/i), cGrade = col(/^grade$/i);
     for (const r of rows.slice(h + 1)){
       const sci = clean(r[cSci]); if (!SCI.test(sci)) continue;
       let it = seen.get(sci);
       if (!it){ it = { sci, name: cName < 0 ? '' : clean(r[cName]), qty: 0, leaf: '', stock: '' }; seen.set(sci, it); out.items.push(it); }
-      it.qty = it.qty || +r[cQty] || 0; it.leaf = it.leaf || clean(r[cLeaf]); it.stock = it.stock || stockOf(clean(r[cStock]));
+      it.qty = it.qty || +r[cQty] || 0; it.leaf = it.leaf || clean(r[cLeaf]); it.stock = it.stock || stockOf(clean(r[cStock]), clean(r[cGrade]));
     }
   }
   return out;
