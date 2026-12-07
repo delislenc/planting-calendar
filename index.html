@@ -67,6 +67,10 @@
   .upnote a{color:inherit} .upnote a:hover{color:var(--green-40)}
   .upmsg{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--green);background:rgba(255,255,255,.08);border-radius:6px;font-size:14px;line-height:1.45;color:#fff;overflow-wrap:anywhere}
   .upmsg.warn{border-left-color:var(--yellow)} .upmsg.bad{border-left-color:var(--red-40)}
+  .sitepc{display:flex;gap:8px;margin:8px 0 4px}
+  .sitepc input{flex:1;width:100px;min-height:38px;padding:6px 10px;border:0;border-radius:8px;background:#fff;color:var(--navy);font:400 15px var(--mono);letter-spacing:.02em}
+  .sitepc input:not(:placeholder-shown){text-transform:uppercase}
+  .sitepc input:focus{outline:none;box-shadow:var(--focus)} .sitepc .btn{white-space:nowrap}
   .upmsg:empty{display:none} .upmsg a{color:var(--green-40)}
   .palbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:0 0 16px;padding:14px 18px;background:var(--green-20);border-radius:12px;font-size:14px}
   .palbar[hidden]{display:none}
@@ -1023,7 +1027,6 @@ function renderPalBar(){
     ${ask ? `<label for="palStock">Deciduous trees supplied as <select id="palStock">${[['ball','Root-balled'],['pot','Container-grown'],['bare','Bare-root']].map(([v, t]) => `<option value="${v}"${P.stock === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
     <label><input type="checkbox" id="palGeneral" ${P.general ? 'checked' : ''}> Show general plant groups too</label>
     <button class="btn ghost sm" type="button" id="palRemove">Remove palette</button>
-    ${P.needLoc ? `<p class="pw"><b>Check the location.</b> This file doesn’t include the site’s location, so the dates are for ${esc(state.loc ? state.loc.label : 'the postcode entered')}. If that isn’t the site, enter its postcode at the top of the page.</p>` : ''}
     ${P.unknown.length ? `<p class="pw"><b>Not shown:</b> ${plural(P.unknown.length)} this tool doesn’t recognise: ${P.unknown.map(u => `<i>${esc(u.sci)}</i>`).join(', ')}.</p>` : ''}`;
 }
 
@@ -1396,7 +1399,7 @@ async function mapQuery(ll){
   const pop = L.popup({ maxWidth: 300 }).setLatLng(ll).setContent('<span class="small">Checking the soil here…</span>').openOn(map);
   const [ss, bgs] = await soilAt(ll.lat, ll.lng);
   pop.setContent(`<div class="soiltip">${soilHTML(ss, bgs)}<button class="btn sm" type="button" style="margin-top:10px" id="mapUse">Build calendar for this spot</button></div>`);
-  setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '' }); }; }, 0);
+  setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); clearPalette(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '' }); }; }, 0);
 }
 
 /* ------------------------------ Tooltip ------------------------------ */
@@ -1445,7 +1448,6 @@ async function run(input){
     let sg = null;
     if (!ss && !bgs){ setStatus('No GB soil map covers this point; asking ISRIC SoilGrids (global, can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); }
     if (my !== runId) return;
-    if (typeof input === 'string') loc.input = input;
     state.loc = loc; state.climate = climate;
     state.soilRaw = { ss, bgs, sg, errors };
     state.soil = classifySoil(ss, bgs, sg);
@@ -1461,16 +1463,15 @@ async function run(input){
   } finally { if (my === runId) app.classList.remove('loading'); }
 }
 
-let lastInput = '';   // the postcode text behind the calendar on screen
-const runPostcode = async () => { lastInput = $('pc').value; await run(lastInput); };
-$('pcForm').addEventListener('submit', async e => {
-  e.preventDefault(); const P = state.palette; await runPostcode();
-  if (P && P === state.palette && state.loc && state.loc.input === lastInput){ P.needLoc = false; renderPalBar(); palDone(P); }
-});
+$('pcForm').addEventListener('submit', e => { e.preventDefault(); clearPalette(); run($('pc').value); });   // a postcode always gives the full calendar
 
 /* ------------------------- Site palette upload ------------------------- */
 function palMsg(html, kind = ''){ const m = $('upMsg'); m.className = 'upmsg ' + kind; m.innerHTML = html; }
-const palDone = P => palMsg(`<b>${plural(P.items.length)}</b> timed for ${esc(state.loc.label)}. <a href="#cal">See your calendar</a>`);
+// Back to the full calendar; also abandons a palette that is still loading or waiting for a postcode
+function clearPalette(){
+  palSeq++; $('palFile').disabled = false; palMsg(''); if (!state.palette) return;
+  state.palette = null; if (state.climate) renderGrid(); else renderPalBar();
+}
 // Name a site's coordinates by the nearest postcode; null if they are not in the UK
 async function siteLocation(P){
   const { lat, lon } = P.coords; if (lat < 49.8 || lat > 61 || lon < -8.7 || lon > 1.9) return null;
@@ -1478,31 +1479,38 @@ async function siteLocation(P){
   return r ? { label: P.site || r.postcode, lat, lon, place: `Near ${[r.postcode, r.admin_ward, r.admin_district].filter(Boolean).join(', ')}`, country: r.country, postcode: r.postcode } : null;
 }
 let palSeq = 0;
+async function showPalette(P, where, my){   // where: a location, or a postcode to look up
+  const was = state.loc, prev = state.palette;
+  palMsg(`<b>${plural(P.items.length)}</b> found. Building the calendar for the site…`);
+  state.palette = P; await run(where); if (my !== palSeq) return;
+  if (state.loc === was){ state.palette = prev; askPostcode(P, 'The calendar couldn’t be built for that location. <a href="#status">See why</a>, or try another postcode.', 'bad', typeof where === 'string' ? where : where.postcode); return; }
+  $('pc').value = typeof where === 'string' ? where : where.postcode;
+  palMsg(`<b>${plural(P.items.length)}</b> timed for ${esc(state.loc.label)}. <a href="#cal">See your calendar</a>`);
+}
+// For files with no usable location: ask for the site's postcode beside the upload, apart from the main postcode box
+function askPostcode(P, why, kind, value = ''){
+  palMsg(`<b>${plural(P.items.length)}</b> found. ${why}
+    <form class="sitepc" id="sitePc"><label class="vh" for="sitePcIn">Site postcode</label><input id="sitePcIn" placeholder="Site postcode" value="${esc(value)}" autocomplete="off" spellcheck="false" required><button class="btn sm" type="submit">Time my palette</button></form>`, kind);
+  $('sitePc').addEventListener('submit', e => { e.preventDefault(); const v = $('sitePcIn').value.trim().toUpperCase(); if (v) showPalette(P, v, ++palSeq); });
+  $('sitePcIn').focus({ preventScroll: true });
+}
 async function loadPalette(file){
   if (!file) return;
   const my = ++palSeq, inp = $('palFile'); inp.disabled = true; palMsg(`Reading ${esc(file.name)}…`);
   try {
     const { readPalette } = await import('./assets/palette.js');
     const P = await readPalette(file); if (my !== palSeq) return;
-    Object.assign(P, { stock: 'ball', general: false, open: new Set(), needLoc: false });
+    Object.assign(P, { stock: 'ball', general: false, open: new Set() });
     if (!P.items.length) throw new Error(`None of the ${P.unknown.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
-    let loc = null, note = '';
+    let loc = P.postcode, why = 'This file doesn’t include the site’s location, so enter its postcode:';
     if (P.coords){
-      palMsg(`${plural(P.items.length)} found. Building the calendar for the site…`);
-      try { loc = await siteLocation(P); if (!loc) note = 'The site’s coordinates don’t appear to be in the UK, which is all this tool covers.'; }
-      catch (e){ console.error(e); note = 'The site’s coordinates couldn’t be looked up just now.'; }
+      try { const l = await siteLocation(P); if (l) loc = l; else why = 'Its coordinates don’t appear to be in the UK, which is all this tool covers. To use a UK site, enter its postcode:'; }
+      catch (e){ console.error(e); why = 'The site’s coordinates couldn’t be looked up just now, so enter its postcode:'; }
+      if (my !== palSeq) return;
     }
-    if (my !== palSeq) return;
-    state.palette = P; let ok = true;
-    if (loc){ $('pc').value = lastInput = loc.postcode; await run(loc); ok = state.loc === loc; }
-    else if (P.postcode){ $('pc').value = P.postcode; await runPostcode(); ok = !!state.loc && state.loc.input === lastInput; }
-    else { P.needLoc = true; if ($('pc').value.trim() !== lastInput.trim()){ await runPostcode(); ok = !!state.loc && state.loc.input === lastInput; } else if (state.climate) renderGrid(); }
-    if (my !== palSeq) return;
-    if (!ok || !state.loc){ P.needLoc = true; renderPalBar(); palMsg(`<b>${plural(P.items.length)}</b> found, but the calendar for the site couldn’t be built. <a href="#status">See why</a>`, 'bad'); }
-    else if (P.needLoc){ palMsg(`<b>${plural(P.items.length)}</b> found. ${note || 'This file doesn’t include the site’s location.'} Dates are for ${esc(state.loc.label)}: enter the site’s postcode above if that isn’t right. <a href="#cal">See your calendar</a>`, 'warn'); $('pc').focus({ preventScroll: true }); $('pc').select(); }
-    else palDone(P);
+    if (loc) await showPalette(P, loc, my); else askPostcode(P, why, 'warn');
   } catch (e){ console.error(e); if (my === palSeq) palMsg(esc(e.message), 'bad'); }
-  finally { if (my === palSeq){ inp.disabled = false; inp.value = ''; } }
+  finally { if (my === palSeq) inp.disabled = false; inp.value = ''; }
 }
 $('palFile').addEventListener('change', e => loadPalette(e.target.files[0]));
 ['dragenter','dragover'].forEach(t => $('upBtn').addEventListener(t, e => { e.preventDefault(); $('upBtn').classList.add('drag'); }));
@@ -1513,7 +1521,7 @@ $('palBar').addEventListener('change', e => {
   if (e.target.id === 'palGeneral') state.palette.general = e.target.checked;
   const id = e.target.id; if (state.climate) renderGrid(); if ($(id)) $(id).focus();
 });
-$('palBar').addEventListener('click', e => { if (e.target.id === 'palRemove'){ palSeq++; state.palette = null; palMsg(''); if (state.climate) renderGrid(); else renderPalBar(); } });
+$('palBar').addEventListener('click', e => { if (e.target.id === 'palRemove') clearPalette(); });
 $('grid').addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.palopen; if (id){ const o = state.palette.open; o.has(id) ? o.delete(id) : o.add(id); renderGrid(); } });
 // Season setting: 'match' (default: sliders set from this year so far), 'normal' (long-term average) or 'custom' (moved by hand)
 state.seasonMode = 'match';
@@ -1551,7 +1559,7 @@ $('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false))
 
 renderFilters();
 const last = store.get('pc-last'); if (last) $('pc').value = last;
-runPostcode();
+run($('pc').value);
 window.__pc = { state, CATS, computeRow, dateLabel, run, WX }; // for debugging in the console
 }
 </script>
