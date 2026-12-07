@@ -38,7 +38,7 @@
   b,strong{font-weight:600}
   a{color:var(--green-ink);text-decoration-thickness:1px;text-underline-offset:2px}
   a:hover{color:var(--green-dk)}
-  :root{--pad:clamp(20px,4vw,72px);--hh:clamp(560px,72vh,720px)}
+  :root{--pad:clamp(20px,4vw,72px);--hh:clamp(680px,76vh,780px)}
   .wrap{max-width:1760px;margin:0 auto;padding:0 var(--pad)}
   .kicker{display:flex;align-items:center;gap:12px;font:500 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
   .kicker::before{content:"";width:28px;height:3px;background:var(--green);flex:none}
@@ -51,15 +51,38 @@
   .hero{background:var(--navy);color:#fff}
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:stretch}
   .hero-text{padding:clamp(28px,4vw,48px) 0 clamp(24px,3vw,36px);min-height:var(--hh);display:flex;flex-direction:column}
-  .hero-foot{margin-top:auto;padding-top:28px;display:flex;justify-content:flex-end}
+  .hero-foot{flex:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 32px}
+  .upwrap{align-self:flex-start;max-width:100%}
+  .hero-foot .rbgk{margin-left:auto}
+  .entry{width:400px;max-width:100%}
+  .or{display:flex;align-items:center;gap:14px;margin:18px 0;font:500 13px/1 var(--mono);letter-spacing:.12em;color:#fff}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.25)}
+  .upbtn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;min-height:50px;padding:10px 16px;border:1px solid rgba(255,255,255,.55);border-radius:10px;color:#fff;font:500 15px/1.3 var(--sans);cursor:pointer;transition:background .16s ease-out,border-color .16s ease-out}
+  .upbtn small{font:400 11.5px/1.3 var(--mono);letter-spacing:.04em;color:rgba(255,255,255,.7);white-space:nowrap}
+  .upbtn:hover,.upbtn.drag{background:rgba(0,189,158,.16);border-color:var(--green)}
+  #palFile:focus-visible+.upbtn{box-shadow:var(--focus);border-color:var(--green)}
+  #palFile:disabled+.upbtn{opacity:.6;cursor:progress}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .upnote{margin:10px 0 0;font:400 13px/1.45 var(--sans);color:var(--green)}
+  .upnote a{color:inherit} .upnote a:hover{color:var(--green-40)}
+  .upmsg{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--green);background:rgba(255,255,255,.08);border-radius:6px;font-size:14px;line-height:1.45;color:#fff;overflow-wrap:anywhere}
+  .upmsg.warn{border-left-color:var(--yellow)} .upmsg.bad{border-left-color:var(--red-40)}
+  .upmsg:empty{display:none} .upmsg a{color:var(--green-40)}
+  .palbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:0 0 16px;padding:14px 18px;background:var(--green-20);border-radius:12px;font-size:14px}
+  .palbar[hidden]{display:none}
+  .palbar .pt{flex:1 1 300px} .palbar .pt b{font-size:16px}
+  .palbar label{display:flex;align-items:center;gap:8px;font-weight:500}
+  .palbar .pw{flex-basis:100%;margin:0;padding:8px 12px;background:var(--yellow-20);border-radius:8px}
+  .rowlabel i.sci{font:italic 300 12.5px var(--sans);letter-spacing:0;text-transform:none}
+  .gh .btn{margin-left:8px;min-height:30px;padding:3px 12px;font-size:13px}
   .rbgk{display:block;height:56px;width:auto}
-  .logo{display:block;height:68px;width:auto;align-self:flex-start;margin-bottom:clamp(28px,4vw,52px)}
+  .logo{display:block;height:68px;width:auto;align-self:flex-start;margin-bottom:clamp(24px,3vw,40px)}
   .hero h1{font-family:var(--display);font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.01em;margin:18px 0 0;text-wrap:balance}
-  .hero p.stand{font-size:clamp(17px,1.7vw,20px);line-height:1.4;color:rgba(255,255,255,.85);max-width:56ch;margin:18px 0 28px}
+  .hero p.stand{font-size:clamp(17px,1.7vw,20px);line-height:1.4;color:rgba(255,255,255,.85);max-width:56ch;margin:16px 0 24px}
   form.pc{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
   form.pc label{flex-basis:100%}
   form.pc .label{color:rgba(255,255,255,.7)}
-  form.pc input{font:400 18px var(--mono);letter-spacing:.04em;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:#fff;color:var(--navy);width:190px;text-transform:uppercase;min-height:48px}
+  form.pc input{font:400 18px var(--mono);letter-spacing:.04em;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:#fff;color:var(--navy);flex:1 1 150px;width:150px;text-transform:uppercase;min-height:50px}
   form.pc input:focus{outline:none;box-shadow:var(--focus)}
   .btn{font:500 15px var(--sans);cursor:pointer;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--navy);padding:10px 20px;min-height:44px;transition:background .16s ease-out}
   .btn:hover{background:var(--green-dk);border-color:var(--green-dk)}
@@ -67,7 +90,7 @@
   .btn.ghost{background:#fff;color:var(--navy);border-color:var(--navy)}
   .btn.ghost:hover{background:var(--green-20)}
   .btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
-  .hero-photo{position:relative;overflow:hidden;min-height:var(--hh);width:calc(var(--hh) * 0.9004);align-self:stretch;margin-right:calc(-1 * (var(--pad) + max(0px, (100vw - 1760px) / 2)))}
+  .hero-photo{position:relative;overflow:hidden;min-height:var(--hh);width:min(var(--hh) * 0.9004, 46vw);align-self:stretch;margin-right:calc(-1 * (var(--pad) + max(0px, (100vw - 1760px) / 2)))}
   .hero-photo>img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
   .hero-photo>img.kl{position:absolute;left:-8.537%;top:-2.709%;width:117.074%;height:105.418%;object-fit:fill;pointer-events:none}
 
@@ -230,12 +253,23 @@
       <div class="kicker">Planting calendar</div>
       <h1>When to plant, worked out for your patch of ground.</h1>
       <p class="stand">Enter a UK postcode to obtain your planting windows from 30 years of local weather, right up to this week and 2 weeks ahead, adjusted for the soil mapped there.</p>
-      <form class="pc" id="pcForm">
+      <form class="pc entry" id="pcForm">
         <label class="label" for="pc">UK postcode or district</label>
         <input id="pc" value="TW9 3AB" autocomplete="postal-code" spellcheck="false">
         <button class="btn" type="submit">Build calendar</button>
       </form>
-      <div class="hero-foot"><img class="rbgk" src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew"></div>
+      <div class="or entry">OR</div>
+      <div class="hero-foot">
+        <div class="upwrap">
+          <div class="entry">
+            <input class="vh" type="file" id="palFile" accept=".pdf,.xlsx,.csv" aria-describedby="upNote">
+            <label class="upbtn" id="upBtn" for="palFile"><span>Upload Site Planting Palette*</span><small>PDF, Excel, CSV</small></label>
+            <div class="upmsg" id="upMsg" role="status"></div>
+          </div>
+          <p class="upnote" id="upNote">*Build your planting Palette from here: <a href="https://app.kewreach.com/" target="_blank" rel="noopener">https://app.kewreach.com/</a></p>
+        </div>
+        <img class="rbgk" src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew">
+      </div>
     </div>
     <div class="hero-photo">
       <img class="ph" src="assets/img/kr-street-tree-plaza.jpg" alt="A young street tree in a city plaza between office buildings">
@@ -285,6 +319,7 @@
   <div class="cal-head" id="cal">
     <div><div class="kicker">The year, week by week</div><h2 style="margin-top:10px">Your planting calendar</h2></div>
   </div>
+  <div class="palbar" id="palBar" hidden></div>
   <div class="calbar">
     <details class="dd" id="ddGroups">
       <summary><span class="label">Plant groups</span> <span id="ddCount">all</span></summary>
@@ -358,6 +393,7 @@
     <h3><span class="n">04</span>Plant groups</h3>
     <p>The groups are named after the Raunkiær life forms, the scheme Kew’s World Checklist of Vascular Plants uses for its life-form field (shown in <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a>), each with a plain-English name. They are a guide to how plants are grouped, not a strict classification: some tender bedding plants are perennials grown as annuals, for instance. Within each group, rows are split by how the plant is supplied (bare-root, root-balled, container, plug, seed, bulb), because that matters more for timing than the species does. Every row is a vascular plant; among land plants only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
     <p>Base windows follow Royal Horticultural Society and UK nursery guidance (bare-root from leaf-fall to bud-break, evergreens in early autumn or mid-spring, Mediterranean shrubs in spring, lawn seed in early autumn or mid-spring, tulips in November, tender plants once frosts are over and nights are mild), each tied to your local dates rather than fixed months.</p>
+    <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards.</p>
     </div>
@@ -964,10 +1000,35 @@ function renderFilters(){
   }
   updateGroupCount();
 }
-function updateGroupCount(){ const c = $('ddCount'); if (c){ const n = state.shownCats.size; c.textContent = n === CATS.length ? `all ${n}` : n === 0 ? 'none' : `${n} of ${CATS.length}`; } }
-function setShown(ids, on){ ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); store.set('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
+function updateGroupCount(){ const c = $('ddCount'); if (c){ const n = state.shownCats.size; c.textContent = state.palette && !state.palette.general ? "palette only" : n === CATS.length ? `all ${n}` : n === 0 ? 'none' : `${n} of ${CATS.length}`; } }
+function setShown(ids, on){ if (state.palette) state.palette.general = true; ids.forEach(id => on ? state.shownCats.add(id) : state.shownCats.delete(id)); store.set('pc-shown', JSON.stringify([...state.shownCats])); renderFilters(); renderGrid(); }
+
+/* Uploaded site palette: species sorted into the calendar's planting types, one row each */
+const PAL_TYPES = [
+  ['brtree', 'Deciduous, bare-root'], ['rbtree', 'Deciduous, root-balled'], ['ctree', 'Deciduous, container-grown'],
+  ['conifer', 'Evergreens and conifers'], ['medit', 'Borderline-hardy: plant in spring'],
+];
+const PAL_STOCK = { bare:'brtree', ball:'rbtree', pot:'ctree' };
+const plural = (n, w = 'species', ws = 'species') => `${n} ${n === 1 ? w : ws}`;
+function paletteGroups(){
+  const P = state.palette; if (!P) return [];
+  const idOf = it => it.habit === 'spring' ? 'medit' : it.habit === 'evergreen' ? 'conifer' : PAL_STOCK[it.stock || P.stock];
+  return PAL_TYPES.map(([id, name]) => ({ id, name, cat: CATS.find(c => c.id === id), items: P.items.filter(it => idOf(it) === id) })).filter(g => g.items.length);
+}
+const shownGroups = () => state.palette && !state.palette.general ? [] : CATS.filter(c => state.shownCats.has(c.id));
+function renderPalBar(){
+  const P = state.palette, el = $('palBar'); el.hidden = !P; if (!P){ el.innerHTML = ''; return; }
+  const ask = P.items.some(it => it.habit === 'deciduous' && !it.stock);
+  el.innerHTML = `<div class="pt"><span class="label">Your site palette</span><br><b>${esc(P.site || P.fileName)}</b>${P.area && !/^default/i.test(P.area) ? ` · ${esc(P.area)}` : ''}<br>${plural(P.items.length)}, timed for <b style="font-size:inherit">${esc(state.loc ? state.loc.label : '–')}</b></div>
+    ${ask ? `<label for="palStock">Deciduous trees supplied as <select id="palStock">${[['ball','Root-balled'],['pot','Container-grown'],['bare','Bare-root']].map(([v, t]) => `<option value="${v}"${P.stock === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+    <label><input type="checkbox" id="palGeneral" ${P.general ? 'checked' : ''}> Show general plant groups too</label>
+    <button class="btn ghost sm" type="button" id="palRemove">Remove palette</button>
+    ${P.needLoc ? `<p class="pw"><b>Check the location.</b> This file doesn’t include the site’s location, so the dates are for ${esc(state.loc ? state.loc.label : 'the postcode entered')}. If that isn’t the site, enter its postcode at the top of the page.</p>` : ''}
+    ${P.unknown.length ? `<p class="pw"><b>Not shown:</b> ${plural(P.unknown.length)} this tool doesn’t recognise: ${P.unknown.map(u => `<i>${esc(u.sci)}</i>`).join(', ')}.</p>` : ''}`;
+}
 
 function renderGrid(){
+  renderPalBar(); updateGroupCount();
   const grid = $('grid'); grid.innerHTML = '';
   if (!state.climate) return;
   const E = computeModel(); state.E = E;
@@ -995,21 +1056,32 @@ function renderGrid(){
     <span><span class="sw f-wet" style="height:4px"></span>waterlogging</span>
     <span><span class="sw f-dry" style="height:4px"></span>dry soil</span>
     <span><span class="sw" style="height:4px;background:var(--purple)"></span>Line along the top: advice changed by recent weather or the forecast <span class="muted" id="adjNone"></span></span>`);
-  const shown = CATS.filter(c => state.shownCats.has(c.id));
-  if (!shown.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
+  const shown = shownGroups(), HINT = '<em class="ghint">Hover any week or plant name for detail.</em>';
+  const cells = (wks, name, key) => wks.forEach((wk, w) => {
+    const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
+    const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
+    const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}${wk.adj ? ' adj' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
+    el.dataset.tip = `cell:${key}:${w}`; el._wk = wk; el._name = name;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
+  });
+  const pal = paletteGroups(), MAX = 12;
+  pal.forEach((g, gi) => {
+    const all = g.items.length <= MAX + 3 || state.palette.open.has(g.id), wks = computeRow(g.cat, E);
+    add('gh', `<strong>${esc(g.name)}</strong><span>${plural(g.items.length)}${g.items.length > 1 ? ' · same planting windows' : ''}</span>${g.items.length > MAX + 3 ? `<button class="btn ghost sm" type="button" data-palopen="${g.id}">${all ? `Show first ${MAX}` : `Show all ${g.items.length}`}</button>` : ''}${gi === 0 ? HINT : ''}`);
+    for (const it of all ? g.items : g.items.slice(0, MAX)){
+      const nm = it.name || it.sci, lab = add('rowlabel', `${esc(nm)}${it.name ? `<i class="sci">${esc(it.sci)}</i>` : ''}`);
+      lab.dataset.tip = 'cat:' + g.id; lab._pal = it; lab.tabIndex = 0;
+      cells(wks, nm, g.id);
+    }
+  });
+  if (!shown.length && !pal.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
   for (const g of GROUPS){
     const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
-    add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>${g === GROUPS.find(x => shown.some(c => c.g === x.id)) ? '<em class="ghint">Hover any week or plant name for detail.</em>' : ''}`);
+    add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>${!pal.length && g === GROUPS.find(x => shown.some(c => c.g === x.id)) ? HINT : ''}`);
     for (const c of cats){
       const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
       lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
-      computeRow(c, E).forEach((wk, w) => {
-        const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
-        const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
-        const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}${wk.adj ? ' adj' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
-        el.dataset.tip = `cell:${c.id}:${w}`; el._wk = wk;
-        el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${c.name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
-      });
+      cells(computeRow(c, E), c.name, c.id);
     }
   }
   // keep the key inside the visible part of the sideways-scrolling calendar
@@ -1226,8 +1298,8 @@ function renderNow(E){
       : `Taking the last 4 weeks as a whole, the soil has been ${Math.abs(an.anomaly).toFixed(1)} °C ${an.anomaly > 0 ? 'warmer' : 'colder'} than normal: <b>${an.autumn ? 'winter is arriving' : 'summer is arriving'} ${shiftWords(an.shift).replace('on time', 'about on time')}</b>.`;
   }
   const nowW = weekOf(todayDoy());
-  const shown = CATS.filter(c => state.shownCats.has(c.id));
-  const rows = shown.map(c => ({ c, wk: computeRow(c, E)[nowW] }));
+  const shown = shownGroups(), pal = paletteGroups();
+  const rows = [...pal.map(g => ({ c: { name: `${g.name.split(':')[0]} (${plural(g.items.length)} in your palette)` }, wk: computeRow(g.cat, E)[nowW] })), ...shown.map(c => ({ c, wk: computeRow(c, E)[nowW] }))];
   const good = rows.filter(o => o.wk.level === 2), ok = rows.filter(o => o.wk.level === 1);
   $('cardNow').innerHTML = `<div class="kicker">03 This week</div><div class="big" style="margin-top:12px">Seven days to ${dateLabel(end)}</div>
     <dl>
@@ -1237,7 +1309,7 @@ function renderNow(E){
       <dt>Soil moisture (estimated)</dt><dd>${C.smOK && smNow != null ? (smNow > smNorm * 1.05 ? 'wetter than normal' : smNow < smNorm * 0.95 ? 'drier than normal' : 'about normal') : '–'}</dd>
     </dl>
     <p class="small" style="margin:8px 0 0">${anTxt}</p>
-    <h3>Best to plant or sow now${shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
+    <h3>Best to plant or sow now${pal.length && !shown.length ? ' <span class="small muted" style="font-weight:300">(your palette)</span>' : shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
     <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : '<li class="muted">Nothing is at its best this week.</li>'}</ul>
     ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
   const yr = an && an.shift != null ? `${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}` : null;
@@ -1332,11 +1404,12 @@ const tip = $('tip');
 function showTip(e){
   const t = e.target.closest && e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; }
   const k = t.dataset.tip; let html = '';
-  if (k.startsWith('cat:')){ const c = CATS.find(x => x.id === k.slice(4)); const g = GROUPS.find(x => x.id === c.g); html = `<b>${esc(c.name)}</b><br>${esc(c.ex)}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
+  if (k.startsWith('cat:')){ const c = CATS.find(x => x.id === k.slice(4)); const g = GROUPS.find(x => x.id === c.g); const p = t._pal;
+    html = p ? `<b>${esc(p.name || p.sci)}</b><br><i>${esc(p.sci)}</i>${p.qty ? ` · quantity ${p.qty}` : ''}<br>Timed as: ${esc(c.name.toLowerCase())}.` : `<b>${esc(c.name)}</b><br>${esc(c.ex)}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
   else if (k.startsWith('cell:')){
     const [, id, w] = k.split(':'); const c = CATS.find(x => x.id === id); const wk = t._wk;
     const from = +w * 7, to = +w === 51 ? 364 : from + 6;
-    html = `<b>${esc(c.act)}: ${esc(c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${LEVEL[wk.level]}</b>${wk.adj ? `<br><span style="opacity:.8">Normally: ${LEVEL[wk.base]}. Adjusted for recent weather and the forecast:</span><br>` + wk.adj.map(r => esc(REASON[r])).join('<br>') : ''}${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
+    html = `<b>${esc(c.act)}: ${esc(t._name || c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${LEVEL[wk.level]}</b>${wk.adj ? `<br><span style="opacity:.8">Normally: ${LEVEL[wk.base]}. Adjusted for recent weather and the forecast:</span><br>` + wk.adj.map(r => esc(REASON[r])).join('<br>') : ''}${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
   }
   else if (k === 'chart' && state.E){
     const r = t.getBoundingClientRect(); const d = clamp(Math.floor((e.clientX - r.left) / r.width * 365), 0, 364); const E = state.E, C = state.climate;
@@ -1372,6 +1445,7 @@ async function run(input){
     let sg = null;
     if (!ss && !bgs){ setStatus('No GB soil map covers this point; asking ISRIC SoilGrids (global, can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); }
     if (my !== runId) return;
+    if (typeof input === 'string') loc.input = input;
     state.loc = loc; state.climate = climate;
     state.soilRaw = { ss, bgs, sg, errors };
     state.soil = classifySoil(ss, bgs, sg);
@@ -1387,7 +1461,60 @@ async function run(input){
   } finally { if (my === runId) app.classList.remove('loading'); }
 }
 
-$('pcForm').addEventListener('submit', e => { e.preventDefault(); run($('pc').value); });
+let lastInput = '';   // the postcode text behind the calendar on screen
+const runPostcode = async () => { lastInput = $('pc').value; await run(lastInput); };
+$('pcForm').addEventListener('submit', async e => {
+  e.preventDefault(); const P = state.palette; await runPostcode();
+  if (P && P === state.palette && state.loc && state.loc.input === lastInput){ P.needLoc = false; renderPalBar(); palDone(P); }
+});
+
+/* ------------------------- Site palette upload ------------------------- */
+function palMsg(html, kind = ''){ const m = $('upMsg'); m.className = 'upmsg ' + kind; m.innerHTML = html; }
+const palDone = P => palMsg(`<b>${plural(P.items.length)}</b> timed for ${esc(state.loc.label)}. <a href="#cal">See your calendar</a>`);
+// Name a site's coordinates by the nearest postcode; null if they are not in the UK
+async function siteLocation(P){
+  const { lat, lon } = P.coords; if (lat < 49.8 || lat > 61 || lon < -8.7 || lon > 1.9) return null;
+  const r = ((await fetchJSON(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=1&radius=2000`, 'Nearest postcode lookup')).result || [])[0];
+  return r ? { label: P.site || r.postcode, lat, lon, place: `Near ${[r.postcode, r.admin_ward, r.admin_district].filter(Boolean).join(', ')}`, country: r.country, postcode: r.postcode } : null;
+}
+let palSeq = 0;
+async function loadPalette(file){
+  if (!file) return;
+  const my = ++palSeq, inp = $('palFile'); inp.disabled = true; palMsg(`Reading ${esc(file.name)}…`);
+  try {
+    const { readPalette } = await import('./assets/palette.js');
+    const P = await readPalette(file); if (my !== palSeq) return;
+    Object.assign(P, { stock: 'ball', general: false, open: new Set(), needLoc: false });
+    if (!P.items.length) throw new Error(`None of the ${P.unknown.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
+    let loc = null, note = '';
+    if (P.coords){
+      palMsg(`${plural(P.items.length)} found. Building the calendar for the site…`);
+      try { loc = await siteLocation(P); if (!loc) note = 'The site’s coordinates don’t appear to be in the UK, which is all this tool covers.'; }
+      catch (e){ console.error(e); note = 'The site’s coordinates couldn’t be looked up just now.'; }
+    }
+    if (my !== palSeq) return;
+    state.palette = P; let ok = true;
+    if (loc){ $('pc').value = lastInput = loc.postcode; await run(loc); ok = state.loc === loc; }
+    else if (P.postcode){ $('pc').value = P.postcode; await runPostcode(); ok = !!state.loc && state.loc.input === lastInput; }
+    else { P.needLoc = true; if ($('pc').value.trim() !== lastInput.trim()){ await runPostcode(); ok = !!state.loc && state.loc.input === lastInput; } else if (state.climate) renderGrid(); }
+    if (my !== palSeq) return;
+    if (!ok || !state.loc){ P.needLoc = true; renderPalBar(); palMsg(`<b>${plural(P.items.length)}</b> found, but the calendar for the site couldn’t be built. <a href="#status">See why</a>`, 'bad'); }
+    else if (P.needLoc){ palMsg(`<b>${plural(P.items.length)}</b> found. ${note || 'This file doesn’t include the site’s location.'} Dates are for ${esc(state.loc.label)}: enter the site’s postcode above if that isn’t right. <a href="#cal">See your calendar</a>`, 'warn'); $('pc').focus({ preventScroll: true }); $('pc').select(); }
+    else palDone(P);
+  } catch (e){ console.error(e); if (my === palSeq) palMsg(esc(e.message), 'bad'); }
+  finally { if (my === palSeq){ inp.disabled = false; inp.value = ''; } }
+}
+$('palFile').addEventListener('change', e => loadPalette(e.target.files[0]));
+['dragenter','dragover'].forEach(t => $('upBtn').addEventListener(t, e => { e.preventDefault(); $('upBtn').classList.add('drag'); }));
+['dragleave','drop'].forEach(t => $('upBtn').addEventListener(t, e => { e.preventDefault(); $('upBtn').classList.remove('drag'); }));
+$('upBtn').addEventListener('drop', e => { if (!$('palFile').disabled) loadPalette(e.dataTransfer.files[0]); });
+$('palBar').addEventListener('change', e => {
+  if (e.target.id === 'palStock') state.palette.stock = e.target.value;
+  if (e.target.id === 'palGeneral') state.palette.general = e.target.checked;
+  const id = e.target.id; if (state.climate) renderGrid(); if ($(id)) $(id).focus();
+});
+$('palBar').addEventListener('click', e => { if (e.target.id === 'palRemove'){ palSeq++; state.palette = null; palMsg(''); if (state.climate) renderGrid(); else renderPalBar(); } });
+$('grid').addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.palopen; if (id){ const o = state.palette.open; o.has(id) ? o.delete(id) : o.add(id); renderGrid(); } });
 // Season setting: 'match' (default: sliders set from this year so far), 'normal' (long-term average) or 'custom' (moved by hand)
 state.seasonMode = 'match';
 const showMode = () => { for (const [id, m] of [['btnMatch', 'match'], ['btnReset', 'normal']]) $(id).setAttribute('aria-pressed', String(state.seasonMode === m)); };
@@ -1424,7 +1551,7 @@ $('fNone').addEventListener('click', () => setShown(CATS.map(c => c.id), false))
 
 renderFilters();
 const last = store.get('pc-last'); if (last) $('pc').value = last;
-run($('pc').value);
+runPostcode();
 window.__pc = { state, CATS, computeRow, dateLabel, run, WX }; // for debugging in the console
 }
 </script>

@@ -1,3 +1,5 @@
+[2026-12-07] decision: palette exports without a location (older PDFs, CSV) need a postcode; site names are not geocoded, as a guess could be wrong and would send client project names to an outside service
+[2026-12-07] feat: "Upload Site Planting Palette" (PDF, Excel, CSV from app.kewreach.com) as an alternative to a postcode; read in the browser so client files are never uploaded. Species timed by type (deciduous by stock, evergreen, borderline-hardy); root-balled is the default as its windows are the more cautious. pdf.js is self-hosted for the same privacy reason
 [2026-12-04] docs: Word master explains that Open-Meteo fills the last ~5 days (before final ERA5 arrives) from ECMWF IFS, so recent weather runs to yesterday but those days are model output, not final reanalysis
 [2026-12-04] fix: footer now carries the Open-Meteo attribution link, CC BY 4.0 licence link, a note of how the data were changed and the Copernicus credit, as the Open-Meteo licence requires (colleague licence check); free-API commercial-use question still open
 [2026-12-04] docs: hero blurb reworded to mention the 2-week forecast, at user request
