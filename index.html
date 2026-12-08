@@ -298,7 +298,7 @@
   <div class="controls">
     <div class="card">
       <div class="kicker">Season adjusters</div>
-      <p class="small muted" style="margin:10px 0 0">The calendar starts matched to how this year has run so far. Slide to try an earlier or later season; both sliders move the frost, soil-temperature and dormancy dates.</p>
+      <p class="small muted" style="margin:10px 0 0">The calendar starts on the long-term average. Match it to how this year has run so far, or slide to try an earlier or later season. Take care with a mild spell: it can move the frost dates weeks earlier, and frost can still follow.</p>
       <div class="slider">
         <label for="sumS">Summer arrives (spring warm-up) <span id="sumV">on time</span></label>
         <input type="range" id="sumS" min="-42" max="42" step="1" value="0">
@@ -310,8 +310,8 @@
         <div class="ends"><span>6 weeks early</span><span>6 weeks late</span></div>
       </div>
       <div class="row" role="group" aria-label="Season setting">
-        <button class="btn ghost sm mode" id="btnMatch" type="button" aria-pressed="true">Match this year so far</button>
-        <button class="btn ghost sm mode" id="btnReset" type="button" aria-pressed="false">Long-term average</button>
+        <button class="btn ghost sm mode" id="btnReset" type="button" aria-pressed="true">Long-term average</button>
+        <button class="btn ghost sm mode" id="btnMatch" type="button" aria-pressed="false">Match this year so far</button>
       </div>
       <p class="small muted" id="matchNote" style="margin:8px 0 0"></p>
     </div>
@@ -377,14 +377,14 @@
     <h3><span class="n">01</span>Location</h3>
     <p>The postcode is turned into latitude and longitude with <a href="https://postcodes.io/" target="_blank" rel="noopener">postcodes.io</a>, built on the ONS Postcode Directory. Partial or retired postcodes such as “TW9” use the centre of that district.</p>
     <h3><span class="n">02</span>Weather history, up to this week</h3>
-    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and estimated soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. It serves the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) and runs to within a day or two of today. The previous 30 complete years make the “normal” year; the last 12 months are compared with it to tell you whether this season is running early or late. Your browser keeps the 30-year record for a month and the recent weather for a few hours, so returning to a location is quick.</p>
+    <p>Daily air temperature, overnight minimum, rainfall, soil temperature (0–7&nbsp;cm) and estimated soil moisture come from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a>. We use the Copernicus ERA5 reanalysis (a 9–25&nbsp;km grid) throughout, so that this year is compared with the past on the same basis. ERA5 arrives about five days late, so the last few days come from ECMWF’s latest weather model runs, adjusted to match it. The previous 30 complete years make the “normal” year; the last 12 months are compared with it to show whether this season is running early or late. Your browser keeps the 30-year record for a month and the recent weather for a few hours, so returning to a location is quick.</p>
     <p>From the normal year we work out these key dates for your location:</p>
     <ul>
       <li><b>Last spring frost:</b> the median date of the last frost, plus a “frost-safe” date after which 9 years in 10 had none. Weather grids smooth out clear-night frosts in hollows and on open ground, so we count any night with a grid minimum of 2&nbsp;°C or below as a likely ground frost.</li>
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
       <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We set these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William: each fires in roughly 2–15% of weeks, so it flags genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the normal-year advice.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry spells. These adjust this week and the next two only, and only downwards: 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual, heavy rain or hard frost push planting back a step; 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual turns “best” into “possible, with watering”; forecast frost holds back tender plants. We checked these thresholds by replaying every week from 1996 to 2025 at Kew and at Fort William. The wet and dry rules each apply in about 9% of weeks at Kew and 4–5% at Fort William, so they flag genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the advice without it.</li>
       <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture, and wet and dry spells are left out.</li>
     </ul>
     </div>
@@ -485,13 +485,15 @@ async function lookupPostcode(raw){
 }
 
 /* ---------------------------- 2. Weather -----------------------------
-   Two requests: the 30-year normals (heavy, cached for 30 days) and the
+   ERA5 only (models=era5_seamless). Open-Meteo's default mix switches to ECMWF's IFS model in 2017, whose soil
+   moisture sits at a different level (Fort William 0.48 -> 0.70), so this year could not be compared with the normal.
+   Two main requests: the 30-year normals (heavy, cached for 30 days) and the
    last ~13 months (light, cached for the day). Open-Meteo's free tier
    weights requests by length, so this keeps repeat visits cheap. */
 const VARS = 'temperature_2m_mean,temperature_2m_min,precipitation_sum,soil_temperature_0_to_7cm_mean,soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean';
 const K = { tmean:'temperature_2m_mean', tmin:'temperature_2m_min', rain:'precipitation_sum', st:'soil_temperature_0_to_7cm_mean', sm:'soil_moisture_0_to_7cm_mean', rz:'soil_moisture_7_to_28cm_mean' };
-async function fetchArchive(lat, lon, start, end, what){
-  const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${start}&end_date=${end}&daily=${VARS}&timezone=Europe%2FLondon&cell_selection=land`;
+async function fetchArchive(lat, lon, start, end, what, model = 'era5_seamless'){
+  const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${start}&end_date=${end}&daily=${VARS}&timezone=Europe%2FLondon&cell_selection=land&models=${model}`;
   for (let attempt = 0; ; attempt++){
     try { return await fetchJSON(url, `Open-Meteo weather archive (${what})`, 60000); }
     catch (e){
@@ -557,11 +559,33 @@ function buildNormals(w){
   const fc = smP90, wp = smP90 * 0.45;
   const avail = clim.sm.map(v => smOK ? clamp((v - wp) / Math.max(1e-6, fc - wp), 0, 1) : 1);
   return {
-    v: 8, rzOK: (() => { const r = clim.rz.filter(Number.isFinite); return r.length > 300 && Math.max(...r) - Math.min(...r) > 0.01; })(), fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
+    v: 9, rzOK: (() => { const r = clim.rz.filter(Number.isFinite); return r.length > 300 && Math.max(...r) - Math.min(...r) > 0.01; })(), fc, wp, clim, frozen, frost, sat, avail, smOK, years: LFs.length,
     firstYear: +t[0].slice(0,4), lastYear: +t[t.length-1].slice(0,4),
     LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), frostRare: frostFreeYears > LFs.length / 2,
     elevation: w.elevation, gridLat: w.latitude, gridLon: w.longitude, fetched: Date.now(),
   };
+}
+
+// ERA5 arrives about 5 days late. Fill the missing days from ECMWF's IFS model, shifted to ERA5's level using the days
+// both cover: soil moisture over the last 7 days, temperatures over 30, rain scaled by its total over up to 90.
+// Tested over 13 months at four sites: no overall bias; root zone usually within 0.02-0.04 m3/m3 of the later ERA5 value.
+const MATCH_DAYS = { tmean: 30, tmin: 30, st: 30, sm: 7, rz: 7, rain: 90 };
+function fillLatest(w, x){
+  const t = w.daily.time, at = new Map(x.daily.time.map((d, i) => [d, i]));
+  const eT = w.daily[K.tmean]; let e = eT.length - 1; while (e >= 0 && eT[e] == null) e--;
+  w.era5To = e >= 0 ? t[e] : null;
+  for (const k in K){
+    const a = w.daily[K[k]], b = x.daily[K[k]]; let L = a.length - 1; while (L >= 0 && a[L] == null) L--;
+    if (L < 0 || !b) continue;
+    let sa = 0, sb = 0, n = 0;
+    for (let i = L; i >= 0 && i > L - MATCH_DAYS[k]; i--){ const v = b[at.get(t[i])]; if (a[i] != null && v != null){ sa += a[i]; sb += v; n++; } }
+    if (n < 5) continue;
+    for (let i = L + 1; i < a.length; i++){
+      const v = b[at.get(t[i])]; if (v == null) continue;
+      a[i] = k === 'rain' ? v * (sb > 10 ? clamp(sa / sb, 0.5, 2) : 1) : k === 'sm' || k === 'rz' ? Math.max(0, v + (sa - sb) / n) : v + (sa - sb) / n;
+    }
+  }
+  return w;
 }
 
 // Last 12 months, indexed by day of year, for "this week" and the chart overlay
@@ -574,17 +598,17 @@ function buildRecent(w){
     const d = doyOf(t[i]); if (d == null) continue;
     cur.st[d] = D[K.st][i]; cur.tmean[d] = D[K.tmean][i]; cur.tmin[d] = D[K.tmin][i]; cur.sm[d] = D[K.sm][i]; cur.rz[d] = D[K.rz][i]; cur.rain[d] = D[K.rain][i];
   }
-  cur.lastDoy = doyOf(t[lastI]) ?? doyOf(t[lastI - 1]); cur.lastDate = t[lastI];
+  cur.lastDoy = doyOf(t[lastI]) ?? doyOf(t[lastI - 1]); cur.lastDate = t[lastI]; cur.era5To = w.era5To || null;
   return cur;
 }
 
-const cacheKey = (kind, lat, lon) => `pc-${kind}6:${lat.toFixed(2)},${lon.toFixed(2)}`;
+const cacheKey = (kind, lat, lon) => `pc-${kind}7:${lat.toFixed(2)},${lon.toFixed(2)}`;
 function cacheGet(key, maxAgeMs){ try { const o = JSON.parse(store.get(key) || 'null'); return o && Date.now() - o.at < maxAgeMs ? o.data : null; } catch { return null; } }
 // Any saved copy, however old: used only when the weather service refuses (e.g. its free daily limit)
 function cacheGetStale(key){ try { const o = JSON.parse(store.get(key) || 'null'); return o ? { data: o.data, at: o.at } : null; } catch { return null; } }
 function cachePut(key, data){
   const keys = store.keys().filter(k => k.startsWith('pc-norm') || k.startsWith('pc-rec') || k.startsWith('pc-fc') || k.startsWith('pc-clim'));
-  for (const k of keys) if (!/^pc-(norm|rec|fc)6:/.test(k)) store.del(k);            // old formats
+  for (const k of keys) if (!/^pc-(norm|rec|fc)7:/.test(k)) store.del(k);            // old formats
   const same = keys.filter(k => k.slice(0, 8) === key.slice(0, 8));
   if (same.length > 15) same.slice(0, same.length - 15).forEach(k => store.del(k)); // keep the cache small
   store.set(key, JSON.stringify({ at: Date.now(), data }));
@@ -594,7 +618,7 @@ async function getClimate(loc){
   const yest = localISO(new Date(now.getTime() - 86400000));
   const nk = cacheKey('norm', loc.lat, loc.lon), rk = cacheKey('rec', loc.lat, loc.lon);
   let normals = cacheGet(nk, 30 * 864e5);
-  if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz || (normals.v || 0) < 8)) normals = null;  // new year, older method (pre root-zone, pre 21-day waterlogging window): refresh
+  if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz || (normals.v || 0) < 9)) normals = null;  // new year, or older method: refresh
   let recent = cacheGet(rk, 3 * 3600e3);
   if (recent && !recent.rz) recent = null;
   let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null;
@@ -602,13 +626,15 @@ async function getClimate(loc){
   let staleFrom = null;
   // if the weather service refuses, fall back to whatever this browser saved earlier
   const orStale = (p, key) => p.catch(e => { const old = cacheGetStale(key); if (old){ staleFrom = Math.min(staleFrom ?? Infinity, old.at); return { stale: old.data }; } throw e; });
-  const [nw, rw, fw] = await Promise.all([
+  const ago = n => localISO(new Date(now.getTime() - n * 864e5));
+  const [nw, rw, fw, xw] = await Promise.all([
     normals ? null : orStale(fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'), nk),
-    recent ? null : orStale(fetchArchive(loc.lat, loc.lon, localISO(new Date(now.getTime() - 400 * 864e5)), yest, 'last 12 months'), rk),
+    recent ? null : orStale(fetchArchive(loc.lat, loc.lon, ago(400), yest, 'last 12 months'), rk),
     fc ? null : fetchForecast(loc.lat, loc.lon).catch(e => { fcError = e.message; return null; }),  // optional: the calendar works without it
+    recent ? null : fetchArchive(loc.lat, loc.lon, ago(97), yest, 'last few days', 'ecmwf_ifs').catch(e => { console.warn('Last few days not filled:', e); return null; }),  // optional: without it the record stops about 5 days ago
   ]);
   if (nw){ if (nw.stale) normals = nw.stale; else { normals = buildNormals(nw); cachePut(nk, normals); } }
-  if (rw){ if (rw.stale) recent = rw.stale; else { recent = buildRecent(rw); cachePut(rk, recent); } }
+  if (rw){ if (rw.stale) recent = rw.stale; else { recent = buildRecent(xw ? fillLatest(rw, xw) : rw); cachePut(rk, recent); } }
   if (fw){ fc = fw; cachePut(cacheKey('fc', loc.lat, loc.lon), fc); }
   return { ...normals, cur: recent, fcast: fc || [], fcError, staleFrom };
 }
@@ -886,8 +912,7 @@ function computeRecent(C, soil){
   const avail = moist ? (smNow - C.wp) / Math.max(1e-6, C.fc - C.wp) : null;
   // Wet: topsoil at field capacity and wetter than usual for the date, or a month of 150%+ rain. Soil moisture is the
   // better signal: it already nets rain against evaporation and drainage, while short rain totals are noisy.
-  // Thresholds tested by replaying 1996–2025 week by week at Kew and Fort William: each fires in roughly
-  // 2–15% of weeks, i.e. genuinely unusual weather. A saturated topsoil alone is normal in a UK winter and a
+  // Thresholds checked by replaying 1996–2025 week by week at Kew and Fort William (docs/replay.js). A saturated topsoil alone is normal in a UK winter and a
   // dry one is normal in summer (the normal-year calendar already allows for both), so each rule needs the
   // 8-week rain AND the topsoil now to agree.
   const pct = p6 && p6.pct;
@@ -1132,7 +1157,7 @@ function renderLocation(){
     <dl><dt>Coordinates</dt><dd>${L.lat.toFixed(4)}, ${L.lon.toFixed(4)}</dd>
     <dt>Weather grid</dt><dd>${C.gridLat.toFixed(2)}, ${C.gridLon.toFixed(2)} · ${Math.round(C.elevation)} m above sea level</dd>
     <dt>Normal year from</dt><dd>${C.years} full years, ${C.firstYear}–${C.lastYear}</dd>
-    <dt>Latest data</dt><dd>${C.cur.lastDate ? new Date(C.cur.lastDate + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '–'}</dd></dl>
+    <dt>Latest data</dt><dd>${C.cur.lastDate ? new Date(C.cur.lastDate + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '–'}${C.cur.era5To && C.cur.era5To < C.cur.lastDate ? `<br><span class="muted">ERA5 to ${dateLabel(doyOf(C.cur.era5To) ?? 58)}, then ECMWF’s latest model runs</span>` : ''}</dd></dl>
     ${C.smOK ? '' : '<p class="small up" style="margin:10px 0 0">The nearest weather grid cell is mostly sea, so soil moisture isn’t available here. Wet and dry spells are left out of the calendar.</p>'}
     <div id="keyDates"></div>`;
 }
@@ -1538,8 +1563,8 @@ $('palBar').addEventListener('change', e => {
 $('palBar').addEventListener('click', e => { if (e.target.id === 'palRemove') clearPalette(); });
 $('grid').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.palstock; if (v){ state.palette.stock = v; palDone(); renderGrid(); if ($('palStock')) $('palStock').focus({ preventScroll: true }); return; }
   const id = e.target.dataset && e.target.dataset.palopen; if (id){ const o = state.palette.open; o.has(id) ? o.delete(id) : o.add(id); renderGrid(); } });
-// Season setting: 'match' (default: sliders set from this year so far), 'normal' (long-term average) or 'custom' (moved by hand)
-state.seasonMode = 'match';
+// Season setting: 'normal' (default: long-term average), 'match' (sliders set from this year so far) or 'custom' (moved by hand)
+state.seasonMode = 'normal';
 const showMode = () => { for (const [id, m] of [['btnMatch', 'match'], ['btnReset', 'normal']]) $(id).setAttribute('aria-pressed', String(state.seasonMode === m)); };
 const syncSliders = () => { $('sumV').textContent = shiftWords(+$('sumS').value); $('winV').textContent = shiftWords(+$('winS').value); showMode(); if (state.climate) renderGrid(); };
 function applySeasonMode(){
