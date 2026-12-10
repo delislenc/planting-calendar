@@ -33,7 +33,7 @@ export function habitOf(sci, leaf = ''){
   return DECIDUOUS.has(g) ? 'deciduous' : null;
 }
 // grade tells a bare-root whip from a larger bare-root tree
-const stockOf = (s, grade = '') => /bare/i.test(s) ? (/whip|transplant|sapling|seedling/i.test(s + grade) ? 'whip' : 'bare') : /ball/i.test(s) ? 'ball' : /contain|pot\b|potted|air/i.test(s) ? 'pot' : /whip|transplant|sapling|seedling/i.test(s) ? 'whip' : '';
+const stockOf = (s, grade = '') => /cell|plug/i.test(s) ? 'cell' : /bare/i.test(s) ? (/whip|transplant|sapling|seedling/i.test(s + grade) ? 'whip' : 'bare') : /ball/i.test(s) ? 'ball' : /contain|pot\b|potted|air/i.test(s) ? 'pot' : /whip|transplant|sapling|seedling/i.test(s) ? 'whip' : '';
 
 /* ------------------------------ Shared helpers ------------------------------ */
 const SCI = /^(?:[x×X]\s?)?[A-Z][a-zë-]{2,}\s(?:[x×]\s?)?(?:[a-zë-]{2,}|['‘’].+)/;
