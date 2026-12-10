@@ -384,8 +384,9 @@
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
       <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry, warm spells. These adjust this week and the next two only, and only downwards. 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual pushes planting back a step (on free-draining soil, “best” becomes “possible”); on slow-draining ground, heavy rain in the forecast pushes it back a further step. 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual, or a dry, warm week forecast, turns “best” into “possible, with watering”. A night of 2&nbsp;°C or below in the forecast holds back tender plants and caps Mediterranean shrubs and summer bulbs at “possible”; two hard frosts (−3&nbsp;°C) in a week push planting back a step; and soil 1.5&nbsp;°C colder than normal for 6 weeks holds back sowing for this week. We checked these thresholds by replaying every week from 1996 to 2025 at six sites, from Kew and Cambridge to Fort William, Braemar, Keswick and Aberystwyth. The wet and dry rules each apply in about 7–9% of weeks in the drier south-east and 3–5% at wet or upland sites, so they flag genuinely unusual weather rather than an ordinary wet winter or dry summer. You can switch this off to see the advice without it.</li>
-      <li><b>Frozen ground, wet and dry spells:</b> how often the ground is frozen in each week; how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture: waterlogging and dry soil are left out, and where there is no root-zone estimate either, recent wet or dry spells are judged on rain alone.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry, warm spells. These adjust this week and the next two only, and only downwards. 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual pushes planting back a step (on free-draining soil, “best” becomes “possible”); on slow-draining ground, heavy rain in the forecast pushes it back a further step. 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual, or a dry, warm week forecast, turns “best” into “possible, with watering”. A night of 2&nbsp;°C or below in the forecast holds back tender plants and caps Mediterranean shrubs and summer bulbs at “possible”; two hard frosts (−3&nbsp;°C) in a week push planting back a step; and soil 1.5&nbsp;°C colder than normal for 6 weeks holds back sowing for this week. We checked these thresholds by replaying every week from 1996 to 2025 at six sites, from Kew and Cambridge to Fort William, Braemar, Keswick and Aberystwyth. The wet and dry rules each apply in about 7–9% of weeks in the drier south-east and 3–5% at wet or upland sites, so they flag genuinely unusual weather rather than an ordinary wet winter or dry summer. Frozen ground (below) is part of the same check. You can switch this off to see the advice without it.</li>
+      <li><b>Frozen ground:</b> checked week by week. If the topsoil has averaged 1&nbsp;°C or below over the last 3 days, or the forecast has an ice day (staying at or below 0&nbsp;°C) or 3 or more nights in a row at −3&nbsp;°C or below, planting and sowing are not recommended for that week (pond plants excepted). Frozen spells come and go too irregularly to fall on the same dates in most years, so the normal year doesn’t include them.</li>
+      <li><b>Wet and dry spells in the normal year:</b> how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture: waterlogging and dry soil are left out, and where there is no root-zone estimate either, recent wet or dry spells are judged on rain alone.</li>
       <li><b>The graph</b> shades the days with an air frost on more than 30% of nights, for information. The normal-year calendar only holds planting back for frost where it comes on more nights than not, which in practice means cold upland sites; a frost-risk night in the forecast still holds back tender plants everywhere.</li>
     </ul>
     </div>
@@ -930,19 +931,25 @@ function computeRecent(C, soil){
   const wet = pct != null && (rzKnown ? pct >= 1.5 && rzWetter : pct >= 1.6);
   const dry = pct != null && (rzKnown ? pct <= 0.5 && rzDrier : pct <= 0.45);
   const cold = !!(p6 && p6.stA != null && p6.stA <= -1.5);
+  // Frozen now: topsoil (0–7 cm) averaging 1 °C or below over the last 3 days
+  let st3 = null; { let a = 0, c = 0; for (let k = 0; k < 3; k++){ const v = cur.st[mod(end - k)]; if (v != null){ a += v; c++; } } if (c) st3 = a / c; }
+  const soilFrozen = st3 != null && st3 <= 1;
   const nowW = weekOf(todayDoy()), fcW = {};
   for (const f of (C.fcast || []).slice(0, 14)){   // the 14 days shown on the page
-    const w = weekOf(f.doy), o = fcW[w] ||= { days: 0, rain: 0, norm: 0, frost: 0, hard: 0, minT: 99, maxT: -99 };
+    const w = weekOf(f.doy), o = fcW[w] ||= { days: 0, rain: 0, norm: 0, frost: 0, hard: 0, minT: 99, maxT: -99, ice: 0, run: 0, runMax: 0 };
     o.days++; o.rain += f.rain || 0; o.norm += C.clim.rain[f.doy] || 0;
     if (f.tmin <= 2) o.frost++; if (f.tmin <= -3) o.hard++;   // 2 °C: the same ground-frost proxy as the frost dates
+    if (f.tmax <= 0) o.ice++;                                 // ice day: stays at or below freezing all day
+    o.run = f.tmin <= -3 ? o.run + 1 : 0; o.runMax = Math.max(o.runMax, o.run);   // nights in a row at -3 °C or below
     o.minT = Math.min(o.minT, f.tmin); o.maxT = Math.max(o.maxT, f.tmax);
   }
   const adj = {};
   for (let i = 0; i < 3; i++){
     const w = (nowW + i) % 52, f = fcW[w];
-    const a = { i, wet: i <= 1 && wet, dry: i <= 1 && dry, cold: i === 0 && cold, frost: 0, hard: 0, heavy: false, dryFc: false, f };
+    const a = { i, wet: i <= 1 && wet, dry: i <= 1 && dry, cold: i === 0 && cold, frost: 0, hard: 0, heavy: false, dryFc: false, f, soilFrozen: i === 0 && soilFrozen, frozenFc: false };
     if (f){
       a.frost = f.frost; a.hard = f.hard;
+      a.frozenFc = f.ice > 0 || f.runMax >= 3;
       a.heavy = f.rain >= Math.max(25, 2.5 * f.norm);
       a.dryFc = f.days >= 4 && f.rain < 2 && f.maxT >= 22;
       if (i === 1 && a.dry && f.rain >= Math.max(15, 1.5 * f.norm)) a.dry = false;                  // rain forecast ends the dry spell
@@ -950,11 +957,13 @@ function computeRecent(C, soil){
     }
     adj[w] = a;
   }
-  return { P, smNow, smNorm, avail, moist, wet, dry, cold, satNow, wetter, drier, rzKnown, rzWetter, rzDrier, rzA, fcW, adj, nowW };
+  return { P, st3, smNow, smNorm, avail, moist, wet, dry, cold, satNow, wetter, drier, rzKnown, rzWetter, rzDrier, rzA, fcW, adj, nowW };
 }
 
 const REASON = {
   frozen: 'Ground often frozen this week',
+  rFrozen:'Topsoil has been at or near freezing for the last few days: the ground is likely frozen, so don’t plant or sow',
+  fFrozen:'An ice day or a run of hard frosts is forecast: the ground is likely to freeze, so don’t plant or sow',
   frost:  'Air frosts on most nights this week; only plant on mild days',
   wet:    'Soil usually saturated on your soil type; wait for a drier spell',
   dry:    'Soil usually dry; water in well and keep watering',
@@ -988,8 +997,8 @@ function computeRow(cat, E){
       if (L > 0){
         if (cat.pref && E.pref === 'spring' && tag[d] === 'aut' && L === 2){ L = 1; why.add('prefS'); }
         if (cat.pref && E.pref === 'autumn' && tag[d] === 'aut' && L === 2) why.add('prefA');
-        if (E.frozen[d] > 0.3){ L = 0; why.add('frozen'); }
-        else if (E.frost[d] > 0.5){ L = Math.min(L, 1); why.add('frost'); }
+        // Frozen ground is checked week by week instead (computeRecent): frozen spells are too irregular to fall on the same dates in most years
+        if (E.frost[d] > 0.5){ L = Math.min(L, 1); why.add('frost'); }
         if (cat.wetS && E.wet[d] > 0.6){ L = Math.max(0, L - 1); why.add('wet'); }
         if (!cat.dryOK && E.dry[d] > 0.7){ L = Math.min(L, 1); why.add(cat.seed ? 'drySeed' : 'dry'); }
       }
@@ -1001,6 +1010,7 @@ function computeRow(cat, E){
   if (E.R && E.applyR){
     for (const w in E.R.adj){
       const a = E.R.adj[w], wk = weeks[w]; let L = wk.level; const adj = [];
+      if (L > 0 && (a.soilFrozen || a.frozenFc) && !cat.dryOK){ L = 0; adj.push(a.soilFrozen ? 'rFrozen' : 'fFrozen'); }
       if (L > 0){
         // free-draining ground sheds rain quickly: wet spells only take the shine off 'best'; slow-draining ground drops a step
         const drop = lv => E.soil.drainage === 'free' ? (lv === 2 ? 1 : lv) : Math.max(0, lv - 1);
@@ -1302,8 +1312,10 @@ function renderRecent(E){
     else if (a.heavy) t.push(`heavy rain forecast (${a.f.rain.toFixed(0)} mm), but your free-draining soil should shed it, so the advice is unchanged`);
     if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) ${R.rzKnown ? 'with the root zone estimated to be drier than usual' : '(no soil-moisture estimate here, so judged on rain alone)'}, “best” becomes “possible, with watering”`);
     else if (a.dryFc) t.push('a dry, warm spell is forecast, so “best” becomes “possible, with watering”');
+    if (a.soilFrozen) t.push(`the topsoil has averaged ${R.st3.toFixed(1)} °C over the last 3 days, so the ground is likely frozen: planting and sowing are not recommended`);
+    if (a.frozenFc) t.push(`${a.f.ice ? `${a.f.ice} ice day${a.f.ice > 1 ? 's' : ''} (staying at or below 0 °C)` : `${a.f.runMax} nights in a row at −3 °C or below`} forecast, so the ground is likely to freeze: planting and sowing are not recommended`);
     if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w6.stA).toFixed(1)} °C below normal over 6 weeks, so sowing drops one step`);
-    if (a.frost) t.push(`${a.frost} night${a.frost > 1 ? 's' : ''} of 2 °C or below forecast (lowest ${a.f.minT.toFixed(0)} °C), so tender plants wait and Mediterranean shrubs and summer bulbs are no better than “possible”${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
+    if (a.frost) t.push(`${a.frost} night${a.frost > 1 ? 's' : ''} of 2 °C or below forecast (lowest ${(Math.round(a.f.minT) || 0)} °C), so tender plants wait and Mediterranean shrubs and summer bulbs are no better than “possible”${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
     if (t.length) notes.push(`<li><span><b>${lbl}:</b> ${t.join('; ')}.</span></li>`);
   });
   const on = state.useRecent;
