@@ -298,7 +298,7 @@
   <div class="controls">
     <div class="card">
       <div class="kicker">Season adjusters</div>
-      <p class="small muted" style="margin:10px 0 0">The calendar starts on the long-term average. Match it to how this year has run so far, or slide to try an earlier or later season. Take care with a mild spell: it can move the frost dates weeks earlier, and frost can still follow.</p>
+      <p class="small muted" style="margin:10px 0 0">The calendar starts on the long-term average. Match it to how this year has run so far, or slide to try an earlier or later season. The sliders never bring the frost dates forward or lower the frost risk, as a mild spell is often followed by frost.</p>
       <div class="slider">
         <label for="sumS">Summer arrives (spring warm-up) <span id="sumV">on time</span></label>
         <input type="range" id="sumS" min="-42" max="42" step="1" value="0">
@@ -400,7 +400,7 @@
     </ul>
     <h3><span class="n">04</span>Plant groups</h3>
     <p>The groups are named after the Raunkiær life forms, the scheme Kew’s World Checklist of Vascular Plants uses for its life-form field (shown in <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a>), each with a plain-English name. They are a guide to how plants are grouped, not a strict classification: some tender bedding plants are perennials grown as annuals, for instance. Within each group, rows are split by how the plant is supplied (bare-root, cell-grown, root-balled, container, plug, seed, bulb), because that matters more for timing than the species does. Every row is a vascular plant; among land plants only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
-    <p>Base windows follow Royal Horticultural Society and UK nursery guidance, each tied to your local dates rather than fixed months: bare-root from leaf-fall to bud-break and evergreen hedging in early autumn (RHS <a href="https://www.rhs.org.uk/plants/types/trees/planting-trees-shrubs" target="_blank" rel="noopener">trees and shrubs</a>, <a href="https://www.rhs.org.uk/plants/types/hedges/planting" target="_blank" rel="noopener">hedges</a>); lawn seed in early autumn or mid-spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-seed" target="_blank" rel="noopener">lawns from seed</a>); tulips at the end of the autumn bulb season (<a href="https://www.rhs.org.uk/plants/tulip/growing-guide" target="_blank" rel="noopener">tulips</a>); tender plants once frosts are over and nights are mild (<a href="https://www.rhs.org.uk/garden-jobs/when-to-plant-out-tender-plants-avoiding-late-frosts" target="_blank" rel="noopener">tender plants</a>); meadow seed from early autumn (<a href="https://www.rhs.org.uk/lawns/creating-wildflower-meadows" target="_blank" rel="noopener">wildflower meadows</a>), extended into winter for seed that needs cold; cornfield annuals in autumn, so they overwinter as rosettes; Mediterranean shrubs in spring. The day offsets that fit these onto your local dates are our own.</p>
+    <p>Base windows follow Royal Horticultural Society and UK nursery guidance, each tied to your local dates rather than fixed months: bare-root from leaf-fall to bud-break, within the nursery season (November to mid-April), and evergreen hedging in early autumn (RHS <a href="https://www.rhs.org.uk/plants/types/trees/planting-trees-shrubs" target="_blank" rel="noopener">trees and shrubs</a>, <a href="https://www.rhs.org.uk/plants/types/hedges/planting" target="_blank" rel="noopener">hedges</a>); lawn seed in early autumn or mid-spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-seed" target="_blank" rel="noopener">lawns from seed</a>); tulips at the end of the autumn bulb season (<a href="https://www.rhs.org.uk/plants/tulip/growing-guide" target="_blank" rel="noopener">tulips</a>); tender plants once frosts are over and nights are mild (<a href="https://www.rhs.org.uk/garden-jobs/when-to-plant-out-tender-plants-avoiding-late-frosts" target="_blank" rel="noopener">tender plants</a>); meadow seed from early autumn (<a href="https://www.rhs.org.uk/lawns/creating-wildflower-meadows" target="_blank" rel="noopener">wildflower meadows</a>), and through the winter, as many native wildflowers need winter cold to germinate; cornfield annuals best in autumn so they overwinter as rosettes, with winter sowing possible; Mediterranean shrubs in spring. The day offsets that fit these onto your local dates are our own.</p>
     <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied: saplings and whips, cell-grown, larger bare-root, root-balled or container-grown, which you choose unless the file says), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards. On development and commercial sites the ground is often made ground, compacted subsoil or imported topsoil, so set the texture and drainage yourself rather than relying on the soil map.</p>
@@ -813,16 +813,16 @@ const CATS = [
     rule:M => [W(M.s12d-49, M.s12d, 2, 'aut'), W(M.s10u, M.s12u+21, 2, 'spr'), W(M.s12d-63, M.s10d, 1, 'aut'), W(M.s8u, M.s12u+40, 1, 'spr')] },
   { id:'turf', g:'seed', name:'Turf (laying rolls)', act:'Lay', ex:'Ready-grown grass. Lay any time the ground isn’t frozen, waterlogged or baking dry.', wetS:1,
     rule:M => [W(M.s12d-21, M.DS+30, 2, 'aut'), W(M.s6u, M.s10u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many, such as yellow rattle, primroses and devil’s-bit scabious, need a spell of winter cold before they will germinate, so sow from early autumn into early winter. Sowing through the winter also works where the ground isn’t frozen or waterlogged; spring sowing is possible, but those species may not come up until the following year.', seed:1, wetS:1,
-    rule:M => [W(M.s12d-35, M.s6d, 2, 'win'), W(M.s6d, M.DE, 1, 'win'), W(M.s8u, M.s12u+14, 1, 'spr')] },
-  { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Autumn sowing is best: the seedlings overwinter as small rosettes and flower earlier and more strongly. Needs bare, disturbed soil.', seed:1, wetS:1,
-    rule:M => [W(M.s12d-28, M.s8d, 2, 'aut'), W(M.s8u, M.s12u, 1, 'spr')] },
+  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many, such as yellow rattle, primroses and devil’s-bit scabious, need a spell of winter cold before they will germinate, so sow from early autumn and through the winter, avoiding frozen or waterlogged ground. Spring sowing is possible, but those species may not come up until the following year.', seed:1, wetS:1,
+    rule:M => [W(M.s12d-35, M.DE, 2, 'win'), W(M.s8u, M.s12u+14, 1, 'spr')] },
+  { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Autumn sowing is best: the seedlings overwinter as small rosettes and flower earlier and more strongly. Winter sowing is possible where the ground isn’t frozen or waterlogged. Needs bare, disturbed soil.', seed:1, wetS:1,
+    rule:M => [W(M.s12d-28, M.s8d, 2, 'aut'), W(M.s8d, M.DE, 1, 'win'), W(M.s8u, M.s12u, 1, 'spr')] },
   // Bulbs
   { id:'bulbsp', g:'bulbs', name:'Spring-flowering bulbs', act:'Plant', ex:'Daffodils, crocus, alliums, hyacinths, fritillaries, camassia. Plant at a depth of two to three times the bulb’s own height.', wetS:1,
     rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s12d-50, M.s6d, 1, 'aut')] },
   { id:'tulips', g:'bulbs', name:'Tulips', act:'Plant', ex:'Plant later than other bulbs, once the soil has cooled. That cuts the fungal disease tulip fire.', wetS:1,
     rule:M => [W(M.s10d, M.DS+30, 2, 'aut'), W(M.s12d-14, M.s6d+21, 1, 'aut')] },
-  { id:'green', g:'bulbs', name:'Snowdrops & English bluebells “in the green”', act:'Plant', ex:'Snowdrops are planted “in the green” (with leaves on) just after flowering, and English bluebells (Hyacinthoides non-scripta) as their leaves come up in early spring; both establish far better than dry bulbs. Native bluebells are protected from wild collection, so buy nursery-grown stock, and never plant Spanish or hybrid bluebells, which spread into and swamp native populations. Neither likes waterlogged winter ground.', wetS:1,
+  { id:'green', g:'bulbs', name:'Snowdrops & English bluebells “in the green”', act:'Plant', ex:'Snowdrops are planted “in the green” (with leaves on) just after flowering, and English bluebells (Hyacinthoides non-scripta) as their leaves come up in early spring; both establish far better than dry bulbs. Native bluebells are protected from wild collection, so buy nursery-grown stock, and never plant Spanish or hybrid bluebells, which may spread into native populations. Neither likes waterlogged winter ground.', wetS:1,
     rule:M => [W(M.s6u-14, M.s8u, 2, 'spr'), W(M.s6u-28, M.s8u+14, 1, 'spr')] },
   { id:'bulbsu', g:'bulbs', name:'Summer-flowering bulbs & tubers', act:'Plant', ex:'Lilies (bulbs), gladioli and crocosmia (corms), dahlias (tuberous roots), cannas (rhizomes). Tender kinds only once frost risk has passed; lilies can also go in during autumn.', wetS:1, frostCap:1,
     rule:M => [W(Math.max(M.s10u, M.TS-14), M.TS+28, 2, 'spr'), W(M.s8u, M.TS+50, 1, 'spr'), W(M.s12d-21, M.s10d, 1, 'aut')] },
@@ -885,12 +885,13 @@ function computeModel(){
   const aMin = Math.min(...at);
   m.DS = mv(clamp(crossDown(at, Math.max(9, aMin + 1)) ?? 330, 298, 345));
   m.DE = mv(clamp(springish(crossUp(at, Math.max(8.5, aMin + 0.7)) ?? 60), 45, 120));
-  m.LF = mv(C.LF); m.LF90 = mv(Math.max(C.LF90, C.LF)); m.FF = mv(C.FF);
+  // The sliders can delay frost dates but never bring them forward: a mild spell is often followed by frost
+  m.LF = Math.max(mv(C.LF), C.LF); m.LF90 = Math.max(mv(Math.max(C.LF90, C.LF)), Math.max(C.LF90, C.LF)); m.FF = Math.min(mv(C.FF), C.FF);
   // Tender plants: after the frost-safe date AND once nights average above 7 °C (RHS) AND the soil is at 10 °C
   m.N7 = mv(springish(crossUp(tn, 7) ?? argmin(tn)));
   m.TS = Math.max(m.LF90, m.N7, m.s10u);
   // Environmental constraints per day, on the shifted season
-  const frozen = warp(C.frozen, sh), frost = warp(C.frost, sh);
+  const frozen = warp(C.frozen, sh), frost = warp(C.frost, sh).map((v, d) => Math.max(v, C.frost[d]));   // frost risk never lowered by the sliders
   const wet = warp(C.sat, sh).map(v => v * Dr.wet);
   const dry = warp(C.avail, sh).map(v => clamp((1 - v) * T.dry, 0, 1.5));
   const pref = (soil.texture === 'clay' || soil.texture === 'peat' || soil.drainage !== 'free') ? 'spring'
@@ -968,6 +969,7 @@ function computeRecent(C, soil){
 
 const REASON = {
   frozen: 'Ground often frozen this week',
+  nursery:'Outside the main nursery season for bare-root stock: nurseries lift it from about November and most stop in March, a few in mid-April',
   rFrozen:'Frozen topsoil or a run of hard frosts in the last few days: the ground is likely frozen, so don’t plant or sow',
   fFrostN:'Five or more frost-risk nights (2 °C or below) forecast this week: frost-sensitive plants are at most “possible”',
   rFrosty:'A frosty fortnight (10 or more of the last 14 nights at 2 °C or below): frost-sensitive plants are at most “possible”',
@@ -1002,6 +1004,9 @@ function computeRow(cat, E){
     let tot = 0; const why = new Set();
     for (const d of days){
       let L = lv[d];
+      // bare-root stock: nurseries lift it from about 1 November; best by 31 March, and none after 15 April
+      if (cat.bare && L > 0 && (d >= 105 && d < 304)){ L = 0; why.add('nursery'); }
+      else if (cat.bare && L === 2 && d >= 90 && d < 105){ L = 1; why.add('nursery'); }
       if (L > 0){
         if (cat.pref && E.pref === 'spring' && tag[d] === 'aut' && L === 2){ L = 1; why.add('prefS'); }
         if (cat.pref && E.pref === 'autumn' && tag[d] === 'aut' && L === 2) why.add('prefA');
@@ -1113,7 +1118,7 @@ function renderGrid(){
   const shown = shownGroups(), HINT = '<em class="ghint">Hover any week or plant name for detail.</em>';
   const cells = (wks, name, key) => wks.forEach((wk, w) => {
     const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
-    const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
+    const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS' && k !== 'nursery').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
     const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}${wk.adj ? ' adj' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
     el.dataset.tip = `cell:${key}:${w}`; el._wk = wk; el._name = name;
     el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
