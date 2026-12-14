@@ -260,9 +260,9 @@
       <img class="logo" src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach">
       <div class="kicker">Planting calendar</div>
       <h1>When to plant, worked out for your patch of ground.</h1>
-      <p class="stand">Enter a UK postcode to obtain your planting windows from 30 years of local weather, right up to this week and 2 weeks ahead, adjusted for the soil mapped there.</p>
+      <p class="stand">Enter a postcode in England or Wales to obtain your planting windows from 30 years of local weather, right up to this week and 2 weeks ahead, adjusted for the soil mapped there.</p>
       <form class="pc entry" id="pcForm">
-        <label class="label" for="pc">UK postcode or district</label>
+        <label class="label" for="pc">Postcode or district in England or Wales</label>
         <input id="pc" value="TW9 3AB" autocomplete="postal-code" spellcheck="false">
         <button class="btn" type="submit">Build calendar</button>
       </form>
@@ -319,7 +319,7 @@
     </div>
     <div class="card">
       <div class="kicker">Soil map</div>
-      <p class="small muted" style="margin:8px 0 0">Two soil maps are shown together: Cranfield’s Soilscapes soil types (England and Wales) and the British Geological Survey’s soil texture (Great Britain); turn either off with the control at top right. Rest the pointer anywhere to see the soil composition there, or click or tap to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
+      <p class="small muted" style="margin:8px 0 0">Two soil maps are shown together: Cranfield’s Soilscapes soil types (England and Wales) and the British Geological Survey’s soil texture; turn either off with the control at top right. Rest the pointer anywhere to see the soil composition there, or click or tap to build the calendar for that exact spot. The map always shows the mapped soil. If your own ground differs, set it just above the calendar.</p>
       <div id="map" role="region" aria-label="Map of the location with soil layers"></div>
     </div>
   </div>
@@ -394,7 +394,7 @@
     </div>
     <div>
     <h3><span class="n">03</span>Soil</h3>
-    <p>For England and Wales we query <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Across Great Britain we also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content. Where neither covers the point, as in Northern Ireland, we fall back to <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a>. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    <p>The calendar covers England and Wales only for now, because we do not yet have a good enough soil map for Scotland and Northern Ireland. The soil comes from <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. We also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content, and use its texture where Soilscapes has no data, as in some towns. Where neither has data we assume a medium loam and say so. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
     <ul>
       <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded, and evergreens, cool-season grasses, perennials and climbers are steered towards spring.</li>
       <li><b>Sand and chalk</b> warm about a week early and drain freely, so winter planting stays open; they dry fast in summer, so spring planting closes sooner and autumn is usually better.</li>
@@ -414,7 +414,7 @@
 <footer>
   <div class="wrap">
     <div class="flogos"><img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach"><img class="frbgk" src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew"></div>
-    <p>Planting calendar. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; processed by Kew Reach into local averages, key dates and recent-weather comparisons. Contains modified Copernicus Climate Change Service information (ERA5). Other data: postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL), ISRIC SoilGrids. Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
+    <p>Planting calendar. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; processed by Kew Reach into local averages, key dates and recent-weather comparisons. Contains modified Copernicus Climate Change Service information (ERA5). Other data: postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL). Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
   </div>
 </footer>
 <div id="tip"></div>
@@ -424,7 +424,7 @@
 /* =========================================================================
    Local Planting Calendar. Author: Nick de Lisle
    Data: postcodes.io, Open-Meteo (ERA5), Cranfield Soilscapes, BGS Soil
-   Parent Material, ISRIC SoilGrids (fallback), OpenStreetMap (base map).
+   Parent Material, OpenStreetMap (base map).
    ========================================================================= */
 {
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -469,6 +469,14 @@ async function fetchJSON(url, label, timeoutMs = 30000){
 }
 
 /* ---------------------------- 1. Location ---------------------------- */
+// England and Wales only for now: elsewhere the soil maps we can use are not good enough to time planting by
+const COVERED = ['England', 'Wales', 'England or Wales'];
+function checkCovered(loc){
+  if (COVERED.includes(loc.country)) return;
+  const e = new Error(loc.country === 'border' ? `${loc.label.replace(/ \(.*/, '')} crosses the border with Scotland, so please enter the full postcode. The calendar covers England and Wales only for now.`
+    : `The calendar covers England and Wales only for now${loc.country ? `, and ${loc.label} is in ${loc.country}` : `, and ${loc.label} doesn’t appear to be in either`}. We don’t yet have a good enough soil map for the rest of the UK.`);
+  e.notCovered = true; throw e;
+}
 async function lookupPostcode(raw){
   const pc = raw.trim().toUpperCase().replace(/\s+/g, '');
   if (!pc) throw new Error('Please enter a postcode.');
@@ -483,8 +491,8 @@ async function lookupPostcode(raw){
     try {
       const j = await fetchJSON(`https://api.postcodes.io/outcodes/${encodeURIComponent(outcode)}`, 'Outcode lookup');
       const r = j.result;
-      return { label: r.outcode + ' (district centre)', lat: r.latitude, lon: r.longitude, place: (r.admin_district || []).slice(0,2).join(', '), country: (r.country || [])[0] || '' };
-    } catch { throw new Error(`Couldn’t find “${raw}”. Check it’s a valid UK postcode or district (e.g. TW9 3AB or TW9). The Channel Islands and Isle of Man are not covered.\nDetail: ${e.message}`); }
+      return { label: r.outcode + ' (district centre)', lat: r.latitude, lon: r.longitude, place: (r.admin_district || []).slice(0,2).join(', '), country: (r.country || []).some(c => !COVERED.includes(c)) && (r.country || []).some(c => COVERED.includes(c)) ? 'border' : (r.country || [])[0] || '' };
+    } catch { throw new Error(`Couldn’t find “${raw}”. Check it’s a valid postcode or district in England or Wales (e.g. TW9 3AB or TW9).\nDetail: ${e.message}`); }
   }
 }
 
@@ -715,14 +723,6 @@ async function fetchBGS(lat, lon){
   const f = (j.features || [])[0];
   return f ? f.properties : null;
 }
-async function fetchSoilGrids(lat, lon){
-  const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon.toFixed(4)}&lat=${lat.toFixed(4)}&property=clay&property=sand&property=silt&property=phh2o&property=soc&depth=0-5cm&depth=5-15cm&value=mean`;
-  const j = await fetchJSON(url, 'ISRIC SoilGrids', 20000);
-  const out = {};
-  for (const l of j.properties.layers){ const vals = l.depths.map(d => d.values.mean).filter(v => v != null); if (vals.length) out[l.name] = vals.reduce((a,b) => a+b, 0) / vals.length / l.unit_measure.d_factor; }
-  return Object.keys(out).length ? out : null;
-}
-
 const TEX = {
   sand:  { label:'Sandy (light)',               spring:-7, autumn:-4, dry:1.25 },
   loam:  { label:'Loamy (medium)',              spring: 0, autumn: 0, dry:1.0  },
@@ -768,7 +768,7 @@ const SOILSCAPES = {
   'slowly permeable wet very acid upland soils with a peaty surface': ['loam','wet',PH.vacid],
   'very acid loamy upland soils with a wet peaty surface': ['loam','wet',PH.vacid],
 };
-function classifySoil(ss, bgs, sg){
+function classifySoil(ss, bgs){
   let texture = null, drainage = null, phText = null; const basis = [];
   if (ss){
     const n = ss.name.toLowerCase().trim(), hit = SOILSCAPES[n];
@@ -789,13 +789,6 @@ function classifySoil(ss, bgs, sg){
     if (!phText && bgs.CACO3_RANK) phText = /NONE/.test(bgs.CACO3_RANK) ? 'No free lime (neutral to acid)' : `Lime present (${bgs.CACO3_RANK.toLowerCase()}), likely alkaline`;
     basis.push('BGS parent material');
   }
-  if (sg && !texture){
-    const clay = sg.clay ?? 20, sand = sg.sand ?? 40, soc = sg.soc ?? 0;
-    texture = soc > 120 ? 'peat' : clay >= 35 ? 'clay' : sand >= 60 ? 'sand' : (sg.silt ?? 0) >= 55 ? 'silt' : 'loam';
-    drainage = texture === 'clay' ? 'impeded' : texture === 'peat' ? 'wet' : 'free';
-    basis.push('SoilGrids');
-  }
-  if (sg && sg.phh2o != null && !phText) phText = `About pH ${sg.phh2o.toFixed(1)}`;
   return { texture: texture || 'loam', drainage: drainage || 'free', phText, basis, mapped: !!texture };
 }
 
@@ -1276,11 +1269,10 @@ function renderSoil(){
   const raw = state.soilRaw, s = state.soil, eff = effectiveSoil();
   const parts = [];
   if (raw.ss) parts.push(`<div class="big">${esc(raw.ss.name)}</div><div class="small muted">Cranfield Soilscapes · <a href="${esc(raw.ss.url)}" target="_blank" rel="noopener">read the full description of this soil type</a></div>`);
-  else parts.push(`<div class="small muted">Soilscapes covers England and Wales only${raw.errors.ss ? ' (the request failed; see the message above)' : ''}.</div>`);
+  else parts.push(`<div class="small muted">${raw.errors.ss ? 'Soilscapes isn’t responding; see the message above' : 'Soilscapes has no soil type here, as in many towns'}.</div>`);
   const b = raw.bgs;
   if (b) parts.push(`<dl><dt>Parent material</dt><dd>${esc(cap(b.ESB_DESC))}</dd><dt>Texture</dt><dd>${esc(cap(b.SIMPLE_TEX))}</dd><dt>Depth</dt><dd>${esc(b.SOIL_DEPTH_DESC || cap(b.SOIL_DEPTH))}</dd><dt>Lime (CaCO₃)</dt><dd>${esc(cap(b.CACO3_RANK))}</dd></dl><div class="small muted">BGS Soil Parent Material model · <a href="https://www.ukso.org/" target="_blank" rel="noopener">UK Soil Observatory</a></div>`);
-  if (raw.sg) parts.push(`<div class="small">SoilGrids estimate (top 15 cm): clay ${raw.sg.clay?.toFixed(0) ?? '–'}%, sand ${raw.sg.sand?.toFixed(0) ?? '–'}%, silt ${raw.sg.silt?.toFixed(0) ?? '–'}%${raw.sg.phh2o ? `, pH ${raw.sg.phh2o.toFixed(1)}` : ''} · <a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a></div>`);
-  if (!raw.ss && !raw.bgs && !raw.sg) parts.push(`<div class="up small">${raw.errors.bgs || raw.errors.ss || raw.errors.sg ? 'No soil map could be read for this point' : 'No soil map has data for this point (towns often have none)'}, so a medium loam is assumed. Set your own under “Your soil” above the calendar.</div>`);
+  if (!raw.ss && !raw.bgs) parts.push(`<div class="up small">${raw.errors.bgs || raw.errors.ss ? 'No soil map could be read for this point' : 'No soil map has data for this point (towns often have none)'}, so a medium loam is assumed. Set your own under “Your soil” above the calendar.</div>`);
   $('cardSoil').innerHTML = `<div class="kicker">02 Soil</div><div style="height:12px"></div>${parts.join('<div style="height:10px"></div>')}
     <div style="margin-top:10px"><span class="tag">${esc(TEX[eff.texture].label)}</span><span class="tag">${esc(DRAIN[eff.drainage].label)}</span>${s.phText ? `<span class="tag">${esc(s.phText)}</span>` : ''}${eff.overridden ? '<span class="tag ov">Your own setting</span>' : ''}</div>
     <p class="small" style="margin:10px 0 0"><b>Effect on timing:</b> ${SOIL_NOTES[eff.texture]}${eff.drainage !== 'free' ? ' <b>Drainage:</b> the wettest winter weeks are downgraded for planting here.' : ''}</p>`;
@@ -1454,7 +1446,7 @@ function renderMap(){
     // BGS draws its detailed layer only when zoomed in (larger than 1:47,000) and a 1 km version when zoomed out, so request both
     const bgs = L.tileLayer.wms(BGS_WMS, { layers: 'Parent.Material.Soil.texture.simple,Parent.Material.Soil.texture.1km', styles: ',', format: 'image/png', transparent: true, opacity: 0.35, maxZoom: 18, attribution: 'Soil parent material © BGS / UKRI' }).addTo(map);
     const ss = L.tileLayer(`${SOILSCAPES_URL}/tile/{z}/{y}/{x}`, { maxZoom: 18, opacity: 0.45, attribution: 'Soilscapes © Cranfield University' }).addTo(map);
-    L.control.layers(null, { 'Soil types (Soilscapes, England & Wales)': ss, 'Soil texture (BGS, Great Britain)': bgs }, { collapsed: true, position: 'topright' }).addTo(map);
+    L.control.layers(null, { 'Soil types (Soilscapes, England & Wales)': ss, 'Soil texture (BGS)': bgs }, { collapsed: true, position: 'topright' }).addTo(map);
     map.on('click', e => mapQuery(e.latlng));
     // Hover: after the pointer rests for a moment, show what soil is underneath
     map.on('mousemove', e => {
@@ -1496,7 +1488,7 @@ function soilHTML(ss, bgs){
       <dt>Formed from</dt><dd>${esc(cap(bgs.ESB_DESC))}</dd>
       ${depth || lime ? `<dt>Depth, lime</dt><dd>${esc([depth, lime].filter(Boolean).join(', '))}</dd>` : ''}</dl>`);
   }
-  if (!rows.length) rows.push('<div>No soil data here. Built-up areas, water and places outside Great Britain are usually unmapped.</div>');
+  if (!rows.length) rows.push('<div>No soil data here. Built-up areas and water are often unmapped.</div>');
   return `<div class="label">Soil here</div>${rows.join('')}${ss || bgs ? `<div class="st-src">${[ss && 'Soilscapes, Cranfield', bgs && 'BGS parent material'].filter(Boolean).join(' · ')}</div>` : ''}`;
 }
 let hoverTip = null, hoverTimer = 0, hoverSeq = 0;
@@ -1519,7 +1511,7 @@ async function mapQuery(ll){
   const pop = L.popup({ maxWidth: 300 }).setLatLng(ll).setContent('<span class="small">Checking the soil here…</span>').openOn(map);
   const [ss, bgs] = await soilAt(ll.lat, ll.lng);
   pop.setContent(`<div class="soiltip">${soilHTML(ss, bgs)}<button class="btn sm" type="button" style="margin-top:10px" id="mapUse">Build calendar for this spot</button></div>`);
-  setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); clearPalette(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '' }); }; }, 0);
+  setTimeout(() => { const b = $('mapUse'); if (b) b.onclick = () => { map.closePopup(); clearPalette(); run({ label: `Map point ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}`, lat: ll.lat, lon: ll.lng, place: 'Chosen on the map', country: '', point: true }); }; }, 0);
 }
 
 /* ------------------------------ Tooltip ------------------------------ */
@@ -1553,15 +1545,13 @@ window.addEventListener('resize', () => { const g = $('grid'); if (g && g.parent
 
 /* ------------------------------ Wiring ------------------------------ */
 // A soil map that did not answer: say whether it changes the dates, and keep the technical reason one click away.
-// Soilscapes covers England and Wales, BGS Great Britain, so a failure outside a map's area means nothing to the user.
-function soilNotice(raw, soil, country){
-  const inEW = country !== 'Scotland' && country !== 'Northern Ireland', inGB = country !== 'Northern Ireland';
-  const down = [raw.errors.ss && inEW && 'Soilscapes', raw.errors.bgs && inGB && 'The British Geological Survey', raw.errors.sg && 'SoilGrids'].filter(Boolean);
+function soilNotice(raw, soil){
+  const down = [raw.errors.ss && 'Soilscapes', raw.errors.bgs && 'The British Geological Survey'].filter(Boolean);
   for (const e of Object.values(raw.errors)) console.warn('Soil source not available:', e);
   if (!down.length) return '';
   const who = down.length > 1 ? `${down.slice(0, -1).join(', ')} and ${down[down.length - 1].replace(/^The/, 'the')} soil maps aren’t` : `${down[0]} soil map isn’t`;
   const own = 'If you know your soil, choose it under “Your soil” for better dates.', same = raw.ss;
-  const what = same ? 'Your planting dates are not affected: they use Soilscapes.' : soil.mapped ? `The soil here comes from ${esc(soil.basis.join(' and '))} instead${raw.sg ? ', a coarser estimate' : ''}. ${own}` : `A medium loam is assumed here. ${own}`;
+  const what = same ? 'Your planting dates are not affected: they use Soilscapes.' : soil.mapped ? `The soil here comes from ${esc(soil.basis.join(' and '))} instead. ${own}` : `A medium loam is assumed here. ${own}`;
   return `<span class="snote${same ? '' : ' warn'}">${who} responding at the moment. ${what}<details><summary>Technical details</summary><pre>${esc(Object.values(raw.errors).join('\n\n'))}</pre></details></span>`;
 }
 function setStatus(html){ $('status').innerHTML = html; }
@@ -1572,26 +1562,28 @@ async function run(input){
   try {
     const loc = typeof input === 'string' ? await lookupPostcode(input) : input;
     if (my !== runId) return;
+    if (loc.point) loc.country = await countryAt(loc.lat, loc.lon);
+    if (my !== runId) return;
+    checkCovered(loc);
     setStatus(`Found ${esc(loc.label)}. Fetching the weather record and the soil maps…`);
     const errors = {};
     const soft = (p, key) => p.catch(e => { errors[key] = e.message; return null; });
     const [climate, ss, bgs] = await Promise.all([getClimate(loc), soft(fetchSoilscapes(loc.lat, loc.lon), 'ss'), soft(fetchBGS(loc.lat, loc.lon), 'bgs')]);
     if (my !== runId) return;
-    let sg = null;
-    if (!ss && !bgs){ setStatus('Asking the SoilGrids world soil map (can be slow)…'); sg = await soft(fetchSoilGrids(loc.lat, loc.lon), 'sg'); }
-    if (my !== runId) return;
     state.loc = loc; state.climate = climate;
-    state.soilRaw = { ss, bgs, sg, errors };
-    state.soil = classifySoil(ss, bgs, sg);
+    state.soilRaw = { ss, bgs, errors };
+    state.soil = classifySoil(ss, bgs);
     if (typeof input === 'string') store.set('pc-last', input);
     applySeasonMode();
     renderLocation(); renderSoil(); renderGrid(); renderMap();
-    const errList = soilNotice(state.soilRaw, state.soil, loc.country);
+    const errList = soilNotice(state.soilRaw, state.soil);
     const staleNote = climate.staleFrom ? ` <span class="err" style="color:var(--navy);background:var(--yellow-20);border-left-color:var(--yellow)">The free weather service has reached its limit for your network, so this uses weather saved in your browser on ${esc(new Date(climate.staleFrom).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}. It will refresh automatically once the service allows.</span>` : '';
     setStatus(`Calendar for <b>${esc(loc.label)}</b>, built from ${climate.years} years of weather (${climate.firstYear}–${climate.lastYear}) plus the last 12 months to ${dateLabel(climate.cur.lastDoy)}. Soil from: ${state.soil.basis.join(', ') || 'none (loam assumed)'}.${staleNote}${errList}`);
   } catch (e){
-    console.error(e);
-    if (my === runId) setStatus(`<b class="up">Couldn’t build the calendar.</b><span class="err">${esc(e.message)}</span>`);
+    if (!e.notCovered) console.error(e);
+    if (my === runId) setStatus(e.notCovered ? `<span class="snote warn">${esc(e.message)}${state.loc ? ` The calendar below is still for <b>${esc(state.loc.label)}</b>.` : ''}</span>` : `<b class="up">Couldn’t build the calendar.</b><span class="err">${esc(e.message)}</span>`);
+    if (my === runId && e.notCovered && state.loc) $('status').scrollIntoView({ block: 'center', behavior: 'smooth' });   // the message sits below the banner
+    if (e.notCovered && !state.loc && store.get('pc-last')){ store.del('pc-last'); $('pc').value = $('pc').defaultValue; return run($('pc').defaultValue); }   // last visit's postcode is no longer covered
   } finally { if (my === runId) app.classList.remove('loading'); }
 }
 
@@ -1603,6 +1595,12 @@ function palMsg(html, kind = ''){ const m = $('upMsg'); m.className = 'upmsg ' +
 function clearPalette(){
   palSeq++; $('palFile').disabled = false; palMsg(''); if (!state.palette) return;
   state.palette = null; if (state.climate) renderGrid(); else renderPalBar();
+}
+// The country of a point on the map, from the nearest postcode. Open country can be further than that from one: Soilscapes
+// covers only England and Wales, so a soil there settles it.
+async function countryAt(lat, lon){
+  const r = ((await fetchJSON(`https://api.postcodes.io/postcodes?lon=${lon.toFixed(5)}&lat=${lat.toFixed(5)}&limit=1&radius=2000`, 'Nearest postcode lookup')).result || [])[0];
+  return r ? r.country : await fetchSoilscapes(lat, lon).catch(() => null) ? 'England or Wales' : '';
 }
 // Name a site's coordinates by the nearest postcode; null if they are not in the UK
 async function siteLocation(P){
@@ -1640,7 +1638,7 @@ async function loadPalette(file){
     if (!P.items.length) throw new Error(`None of the ${P.unknown.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
     let loc = P.postcode, why = 'This file doesn’t include the site’s location, so enter its postcode:';
     if (P.coords){
-      try { const l = await siteLocation(P); if (l) loc = l; else why = 'Its coordinates don’t appear to be in the UK, which is all this tool covers. To use a UK site, enter its postcode:'; }
+      try { const l = await siteLocation(P); if (l) loc = l; else why = 'Its coordinates aren’t near a UK postcode, so enter the site’s postcode (England or Wales only for now):'; }
       catch (e){ console.error(e); why = 'The site’s coordinates couldn’t be looked up just now, so enter its postcode:'; }
       if (my !== palSeq) return;
     }

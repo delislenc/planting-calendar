@@ -1,6 +1,6 @@
 # Local Planting Calendar
 
-A one-page, year-round planting calendar for any UK postcode. The timings come from that location's own weather history and mapped soil type.
+A one-page, year-round planting calendar for any postcode in England or Wales. The timings come from that location's own weather history and mapped soil type.
 
 **Live:** https://delislenc.github.io/planting-calendar/ (public, from the repo [delislenc/planting-calendar](https://github.com/delislenc/planting-calendar)).
 
@@ -18,7 +18,7 @@ Then open http://localhost:8765. No install or API keys are needed. Use the loca
 
 - **Postcode → location** via postcodes.io. Partial or retired postcodes fall back to the district centre.
 - **30 years of daily weather up to yesterday** (ERA5-Land and ERA5, with the last ~5 days filled from ECMWF IFS and matched to it). The 30-year normals are stored with the site (`normals/`), so a lookup only asks Open-Meteo for the last 12 months and the 14-day forecast (about 30 calls instead of about 830): air and soil temperature, frost, rain and soil moisture. From these it works out local key dates: last frost, frost-safe date, when the soil passes 6/8/10/12 °C, and the dormant season for bare-root planting.
-- **Soil**: Cranfield Soilscapes (England & Wales) and BGS Soil Parent Material (Great Britain), with ISRIC SoilGrids as a fallback (e.g. Northern Ireland). Texture and drainage move the dates: clay and peat warm late and waterlog, while sand and chalk warm early and dry out. There is a manual override.
+- **Soil**: Cranfield Soilscapes (England & Wales), with the BGS Soil Parent Material model for texture where Soilscapes has none (some towns). Scotland and Northern Ireland are not covered for now: no soil map we could use there was good enough (see CHANGELOG, 2026-12-14). `COVERED` in `index.html` sets the area. Texture and drainage move the dates: clay and peat warm late and waterlog, while sand and chalk warm early and dry out. There is a manual override.
 - **28 plant groups** in 8 botanical life-form families (Raunkiær life forms, as recorded in Kew's Plants of the World Online), each with a plain-English name and examples. Each group can be toggled on or off.
 - **Site palette upload**: a PDF, Excel or CSV export from [Palette](https://app.kewreach.com/) gives one calendar row per species. The file is read in the browser (`assets/palette.js`, with a self-hosted pdf.js in `assets/vendor/`) and never uploaded.
 - **Season sliders** shift spring warm-up and autumn cool-down by up to ±6 weeks. The calendar opens on the long-term average; "Match this year so far" sets them from the last 4 weeks of modelled soil temperatures.
