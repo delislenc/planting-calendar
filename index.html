@@ -394,7 +394,7 @@
     </div>
     <div>
     <h3><span class="n">03</span>Soil</h3>
-    <p>The calendar covers England and Wales only for now, because we do not yet have a good enough soil map for Scotland and Northern Ireland. The soil comes from <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. We also query the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, Open Government Licence) for texture, depth and lime content, and use its texture where Soilscapes has no data, as in some towns. Where neither has data we assume a medium loam and say so. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    <p>The calendar covers England and Wales only for now, because we do not yet have a good enough soil map for Scotland and Northern Ireland. The soil comes from <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Soilscapes leaves most built-up areas blank, and more than half of postcodes are in one. There we estimate the soil from the geology: the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, 1 km squares, stored with this page) shows what the soil formed from, and we use the commonest Soilscapes soil on the same material nearby. Tested at about 7,000 places where Soilscapes does have an answer, this got texture and drainage both right 62% of the time, against 30% for assuming loam. If neither map has data we assume a medium loam and say so. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
     <ul>
       <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded, and evergreens, cool-season grasses, perennials and climbers are steered towards spring.</li>
       <li><b>Sand and chalk</b> warm about a week early and drain freely, so winter planting stays open; they dry fast in summer, so spring planting closes sooner and autumn is usually better.</li>
@@ -414,7 +414,7 @@
 <footer>
   <div class="wrap">
     <div class="flogos"><img src="assets/logos/KewReach_Primary_Light.png" alt="Kew Reach"><img class="frbgk" src="assets/logos/RBGKew-white.png" alt="Royal Botanic Gardens, Kew"></div>
-    <p>Planting calendar. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; processed by Kew Reach into local averages, key dates and recent-weather comparisons. Contains modified Copernicus Climate Change Service information (ERA5). Other data: postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material (OGL). Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
+    <p>Planting calendar. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; processed by Kew Reach into local averages, key dates and recent-weather comparisons. Contains modified Copernicus Climate Change Service information (ERA5). Other data: postcodes.io (ONS), Cranfield University Soilscapes, BGS Soil Parent Material Model (Open Government Licence; contains British Geological Survey materials © UKRI 2026). Map: OpenStreetMap contributors. Photo — Kew Reach.</p>
   </div>
 </footer>
 <div id="tip"></div>
@@ -615,6 +615,12 @@ function buildRecent(w){
   return cur;
 }
 
+// Files stored with the site are gzipped JSON (normals/ and soil/)
+async function storedFile(p){
+  const r = await fetch(p, { cache: 'force-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status} for ${p}`);
+  const b = new Uint8Array(await r.arrayBuffer());
+  return JSON.parse(b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b));
+}
 /* Stored normals. tools/build-normals.mjs works out the 30-year normals once a year for every UK grid cell, from the same
    ERA5-Land and ERA5 data (Open-Meteo's public archive on AWS) and with this page's own buildNormals(), so a lookup
    only has to download recent weather and the forecast. The cell is the one the weather service picked for the recent
@@ -622,12 +628,7 @@ function buildRecent(w){
    statistics interpolated between stored height corrections. Anything missing or out of date: use the API as before. */
 async function storedNormals(lat, lon, grid){
   const Y = new Date().getFullYear(), yx = (d, a, b) => `${Math.round((a + 90) / d)}_${Math.round((b + 180) / d)}`;
-  const get = async p => {
-    const r = await fetch(p, { cache: 'force-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status} for ${p}`);
-    const b = new Uint8Array(await r.arrayBuffer());
-    const txt = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b);
-    return JSON.parse(txt);
-  };
+  const get = storedFile;
   if (!grid || !Number.isFinite(grid.lat) || !Number.isFinite(grid.elevation) || typeof DecompressionStream === 'undefined') throw new Error('no grid cell or site height to match');
   const [L, R] = await Promise.all([get(`normals/land/${yx(0.1, grid.lat, grid.lon)}.bin`), get(`normals/rain/${yx(0.25, lat, lon)}.bin`)]);
   if (L.v !== 3 || R.v !== 3) throw new Error('stored normals are in an older format');
@@ -715,14 +716,26 @@ async function fetchSoilscapes(lat, lon){
   if (!f || !f.attributes.SOILSCAPE || /^\s*(unclassified|water|sea|lake)/i.test(f.attributes.SOILSCAPE)) return null;   // built-up areas and open water; not the soils "with naturally high groundwater"
   return { name: f.attributes.SOILSCAPE, url: (f.attributes.URL || 'https://www.landis.org.uk/soilscapes/').replace(/^http:/, 'https:') };
 }
+// WGS84 latitude/longitude to British National Grid metres (within about 5 m); same as tools/osgb.mjs
+function osgb(lat,lon){const R=Math.PI/180;let a=6378137,f=1/298.257223563,b=a*(1-f),e2=1-b*b/a/a,p=lat*R,l=lon*R,nu=a/Math.sqrt(1-e2*Math.sin(p)**2);let x=nu*Math.cos(p)*Math.cos(l),y=nu*Math.cos(p)*Math.sin(l),z=(1-e2)*nu*Math.sin(p);
+  const s=20.4894e-6,k=R/3600,rx=-0.1502*k,ry=-0.2470*k,rz=-0.8421*k,X=-446.448+(1+s)*x-rz*y+ry*z,Y=125.157+rz*x+(1+s)*y-rx*z,Z=-542.060-ry*x+rx*y+(1+s)*z;
+  a=6377563.396;b=6356256.909;e2=1-b*b/a/a;const q=Math.hypot(X,Y);p=Math.atan2(Z,q*(1-e2));for(let i=0;i<6;i++){nu=a/Math.sqrt(1-e2*Math.sin(p)**2);p=Math.atan2(Z+e2*nu*Math.sin(p),q)}l=Math.atan2(Y,X);
+  const F0=0.9996012717,p0=49*R,l0=-2*R,n=(a-b)/(a+b),S=Math.sin(p),C=Math.cos(p),T=Math.tan(p);nu=a*F0/Math.sqrt(1-e2*S*S);const rho=a*F0*(1-e2)/(1-e2*S*S)**1.5,h2=nu/rho-1,d=p-p0,t=p+p0;
+  const M=b*F0*((1+n+5/4*n*n+5/4*n**3)*d-(3*n+3*n*n+21/8*n**3)*Math.sin(d)*Math.cos(t)+(15/8*n*n+15/8*n**3)*Math.sin(2*d)*Math.cos(2*t)-35/24*n**3*Math.sin(3*d)*Math.cos(3*t));const L=l-l0;
+  const N=M-100000+nu/2*S*C*L**2+nu/24*S*C**3*(5-T*T+9*h2)*L**4+nu/720*S*C**5*(61-58*T*T+T**4)*L**6,E=400000+nu*C*L+nu/6*C**3*(nu/rho-T*T)*L**3+nu/120*C**5*(5-18*T*T+T**4+14*h2-58*T*T*h2)*L**5;return [E,N]}
+/* Stored geology and likely soil (soil/, built by tools/build-soil.mjs), by 1 km square: the BGS soil parent material, and
+   the commonest Soilscapes texture and drainage among the 15 nearest mapped points on the same parent material. Used where
+   Soilscapes has no soil type, as in most built-up areas. Tested where Soilscapes has one: both right 62% of the time,
+   against 30% for assuming loam. */
+const soilFiles = new Map();
 async function fetchBGS(lat, lon){
-  const L = 'Parent.Material.Soil.texture.simple';
-  const bbox = [lat - .001, lon - .001, lat + .001, lon + .001].join(',');
-  const url = `${BGS_WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=${L}&query_layers=${L}&styles=&crs=EPSG:4326&bbox=${bbox}&width=3&height=3&i=1&j=1&info_format=application/geo%2Bjson`;
-  const j = await fetchJSON(url, 'BGS Soil Parent Material', 20000);
-  const f = (j.features || [])[0];
-  return f ? f.properties : null;
+  const [e, n] = osgb(lat, lon), k = `${Math.floor(e / 1e5)}_${Math.floor(n / 1e5)}`;
+  if (!soilFiles.has(k)) soilFiles.set(k, storedFile(`soil/${k}.bin`).catch(err => { soilFiles.delete(k); if (/HTTP 404/.test(err.message)) return null; throw new Error(`Stored soil map: ${err.message}`); }));   // no file: outside England and Wales
+  const T = await soilFiles.get(k), i = Math.floor(n / 1000) % 100 * 100 + Math.floor(e / 1000) % 100; if (!T || !(T.soil[i] >= 0)) return null;
+  const [pm, tex, depth, lime] = T.combos[T.combo[i]].map(v => /^(NA|UNKN)?$/.test(v) ? '' : v), [texture, drainage] = T.classes[T.soil[i]].split('/');
+  return { pm, tex, depth, lime, texture, drainage };
 }
+
 const TEX = {
   sand:  { label:'Sandy (light)',               spring:-7, autumn:-4, dry:1.25 },
   loam:  { label:'Loamy (medium)',              spring: 0, autumn: 0, dry:1.0  },
@@ -768,6 +781,7 @@ const SOILSCAPES = {
   'slowly permeable wet very acid upland soils with a peaty surface': ['loam','wet',PH.vacid],
   'very acid loamy upland soils with a wet peaty surface': ['loam','wet',PH.vacid],
 };
+const soilWords = s => `${TEX[s.texture].label.toLowerCase().replace(/ \(.*\)/, '')}, ${DRAIN[s.drainage].label.toLowerCase()}`;
 function classifySoil(ss, bgs){
   let texture = null, drainage = null, phText = null; const basis = [];
   if (ss){
@@ -780,14 +794,10 @@ function classifySoil(ss, bgs){
     }
     basis.push('Soilscapes');
   }
-  if (bgs){
-    const g = (bgs.SOIL_GROUP || '').toUpperCase(), tx = (bgs.SIMPLE_TEX || '').toUpperCase(), desc = (bgs.ESB_DESC || '').toUpperCase();
-    let bt = /PEAT/.test(desc) || /ORGANIC/.test(tx) ? 'peat' : /^HEAVY/.test(g) || /^CLAY\b/.test(tx) ? 'clay' : /^LIGHT/.test(g) && /SAND/.test(tx) && !/CLAY/.test(tx) ? 'sand' : /SILT/.test(tx) && !/CLAY/.test(tx) ? 'silt' : 'loam';
-    if (bgs.CACO3_RANK && !/NONE|^NA$/.test(bgs.CACO3_RANK) && /CHALK|LIMESTONE/.test(desc + ' ' + (bgs.GEN_PMLITH || '')) && /SHALLOW/.test(bgs.SOIL_DEPTH || '')) bt = 'chalk';
-    if (!texture) texture = bt;
-    if (!drainage) drainage = bt === 'clay' ? 'impeded' : bt === 'peat' ? 'wet' : 'free';
-    if (!phText && bgs.CACO3_RANK) phText = /NONE/.test(bgs.CACO3_RANK) ? 'No free lime (neutral to acid)' : `Lime present (${bgs.CACO3_RANK.toLowerCase()}), likely alkaline`;
-    basis.push('BGS parent material');
+  if (bgs && !texture){   // an estimate, not a mapped soil: see fetchBGS
+    ({ texture, drainage } = bgs);
+    phText = !bgs.lime ? null : /NONE/.test(bgs.lime) ? 'No free lime (neutral to acid)' : /^(HIGH|MOD|VARIABLE\(HIGH\))$/.test(bgs.lime) ? 'Lime present, likely alkaline' : 'Some lime in places';
+    basis.push('an estimate from BGS geology');
   }
   return { texture: texture || 'loam', drainage: drainage || 'free', phText, basis, mapped: !!texture };
 }
@@ -1269,9 +1279,9 @@ function renderSoil(){
   const raw = state.soilRaw, s = state.soil, eff = effectiveSoil();
   const parts = [];
   if (raw.ss) parts.push(`<div class="big">${esc(raw.ss.name)}</div><div class="small muted">Cranfield Soilscapes · <a href="${esc(raw.ss.url)}" target="_blank" rel="noopener">read the full description of this soil type</a></div>`);
-  else parts.push(`<div class="small muted">${raw.errors.ss ? 'Soilscapes isn’t responding; see the message above' : 'Soilscapes has no soil type here, as in many towns'}.</div>`);
+  else if (raw.bgs) parts.push(`<div class="big">Probably ${esc(soilWords(raw.bgs))}</div><div class="small muted">${raw.errors.ss ? 'Soilscapes isn’t responding' : 'Soilscapes doesn’t map most built-up areas'}, so this is an estimate: the commonest soil on the same geology nearby. In tests it was fully right about 6 times in 10. If you know your soil, choose it under “Your soil” above the calendar.</div>`);
   const b = raw.bgs;
-  if (b) parts.push(`<dl><dt>Parent material</dt><dd>${esc(cap(b.ESB_DESC))}</dd><dt>Texture</dt><dd>${esc(cap(b.SIMPLE_TEX))}</dd><dt>Depth</dt><dd>${esc(b.SOIL_DEPTH_DESC || cap(b.SOIL_DEPTH))}</dd><dt>Lime (CaCO₃)</dt><dd>${esc(cap(b.CACO3_RANK))}</dd></dl><div class="small muted">BGS Soil Parent Material model · <a href="https://www.ukso.org/" target="_blank" rel="noopener">UK Soil Observatory</a></div>`);
+  if (b) parts.push(`<dl><dt>Formed from</dt><dd>${b.pm ? esc(cap(b.pm)) : 'Not known'}</dd>${b.tex ? `<dt>BGS texture</dt><dd>${esc(cap(b.tex))}</dd>` : ''}${b.depth ? `<dt>Depth</dt><dd>${esc(cap(b.depth))}</dd>` : ''}${b.lime ? `<dt>Lime (CaCO₃)</dt><dd>${esc(cap(b.lime.replace('(', ' (')))}</dd>` : ''}</dl><div class="small muted">Geology of this 1 km square: BGS Soil Parent Material model</div>`);
   if (!raw.ss && !raw.bgs) parts.push(`<div class="up small">${raw.errors.bgs || raw.errors.ss ? 'No soil map could be read for this point' : 'No soil map has data for this point (towns often have none)'}, so a medium loam is assumed. Set your own under “Your soil” above the calendar.</div>`);
   $('cardSoil').innerHTML = `<div class="kicker">02 Soil</div><div style="height:12px"></div>${parts.join('<div style="height:10px"></div>')}
     <div style="margin-top:10px"><span class="tag">${esc(TEX[eff.texture].label)}</span><span class="tag">${esc(DRAIN[eff.drainage].label)}</span>${s.phText ? `<span class="tag">${esc(s.phText)}</span>` : ''}${eff.overridden ? '<span class="tag ov">Your own setting</span>' : ''}</div>
@@ -1481,12 +1491,8 @@ function soilHTML(ss, bgs){
     if (hit) rows.push(`<div>${esc(TEX[hit[0]].label)} · ${esc(DRAIN[hit[1]].label.toLowerCase())} · ${esc(hit[2].charAt(0).toLowerCase() + hit[2].slice(1))}</div>`);
   }
   if (bgs){
-    const depth = bgs.SOIL_DEPTH ? cap(bgs.SOIL_DEPTH) + ' soil' : '';
-    const lime = !bgs.CACO3_RANK ? '' : /NONE/i.test(bgs.CACO3_RANK) ? 'no free lime' : `lime ${String(bgs.CACO3_RANK).toLowerCase()}`;
-    rows.push(`<dl>
-      <dt>Texture</dt><dd>${esc(cap(bgs.SIMPLE_TEX))}</dd>
-      <dt>Formed from</dt><dd>${esc(cap(bgs.ESB_DESC))}</dd>
-      ${depth || lime ? `<dt>Depth, lime</dt><dd>${esc([depth, lime].filter(Boolean).join(', '))}</dd>` : ''}</dl>`);
+    if (!ss) rows.push(`<div class="st-name">Probably ${esc(soilWords(bgs))}</div><div>Estimated from the geology: not mapped by Soilscapes</div>`);
+    rows.push(`<dl><dt>Formed from</dt><dd>${bgs.pm ? esc(cap(bgs.pm)) : 'Not known'}</dd>${bgs.tex ? `<dt>BGS texture</dt><dd>${esc(cap(bgs.tex))}</dd>` : ''}${bgs.depth ? `<dt>Depth</dt><dd>${esc(cap(bgs.depth))}</dd>` : ''}${bgs.lime ? `<dt>Lime (CaCO₃)</dt><dd>${esc(cap(bgs.lime.replace('(', ' (')))}</dd>` : ''}</dl>`);
   }
   if (!rows.length) rows.push('<div>No soil data here. Built-up areas and water are often unmapped.</div>');
   return `<div class="label">Soil here</div>${rows.join('')}${ss || bgs ? `<div class="st-src">${[ss && 'Soilscapes, Cranfield', bgs && 'BGS parent material'].filter(Boolean).join(' · ')}</div>` : ''}`;
@@ -1544,15 +1550,13 @@ window.addEventListener('scroll', () => { tip.style.display = 'none'; }, { passi
 window.addEventListener('resize', () => { const g = $('grid'); if (g && g.parentElement) g.style.setProperty('--keyw', Math.max(280, g.parentElement.clientWidth - 32) + 'px'); });
 
 /* ------------------------------ Wiring ------------------------------ */
-// A soil map that did not answer: say whether it changes the dates, and keep the technical reason one click away.
+// Say where the soil came from when it is not simply the mapped Soilscapes type; technical reasons stay one click away
 function soilNotice(raw, soil){
-  const down = [raw.errors.ss && 'Soilscapes', raw.errors.bgs && 'The British Geological Survey'].filter(Boolean);
-  for (const e of Object.values(raw.errors)) console.warn('Soil source not available:', e);
-  if (!down.length) return '';
-  const who = down.length > 1 ? `${down.slice(0, -1).join(', ')} and ${down[down.length - 1].replace(/^The/, 'the')} soil maps aren’t` : `${down[0]} soil map isn’t`;
-  const own = 'If you know your soil, choose it under “Your soil” for better dates.', same = raw.ss;
-  const what = same ? 'Your planting dates are not affected: they use Soilscapes.' : soil.mapped ? `The soil here comes from ${esc(soil.basis.join(' and '))} instead. ${own}` : `A medium loam is assumed here. ${own}`;
-  return `<span class="snote${same ? '' : ' warn'}">${who} responding at the moment. ${what}<details><summary>Technical details</summary><pre>${esc(Object.values(raw.errors).join('\n\n'))}</pre></details></span>`;
+  const errs = Object.values(raw.errors); for (const e of errs) console.warn('Soil source not available:', e);
+  if (raw.ss) return '';   // the dates use Soilscapes; the stored geology is only background
+  const own = 'If you know your soil, choose it under “Your soil” for better dates.', why = raw.errors.ss ? 'The Soilscapes soil map isn’t responding at the moment' : 'Soilscapes has no soil type here, as in most built-up areas';
+  const what = raw.bgs ? `so the soil (${esc(soilWords(soil))}) is estimated from the geology` : 'and there is no geology for it either, so a medium loam is assumed';
+  return `<span class="snote${errs.length || !raw.bgs ? ' warn' : ''}">${why}, ${what}. ${own}${errs.length ? `<details><summary>Technical details</summary><pre>${esc(errs.join('\n\n'))}</pre></details>` : ''}</span>`;
 }
 function setStatus(html){ $('status').innerHTML = html; }
 let runId = 0;

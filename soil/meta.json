@@ -1,0 +1,6 @@
+{
+ "v": 1,
+ "built": "2026-12-14",
+ "points": 7040,
+ "source": "Contains British Geological Survey materials © UKRI 2026 (Soil Parent Material Model 1 km, Open Government Licence); likely soil estimated from Cranfield Soilscapes; built by tools/build-soil.mjs"
+}
