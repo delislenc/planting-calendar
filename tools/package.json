@@ -1,0 +1,8 @@
+{
+  "name": "planting-calendar-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the stored 30-year normals for every UK grid cell from Open-Meteo's public archive on AWS (CC BY 4.0)",
+  "scripts": { "build-normals": "node build-normals.mjs" },
+  "dependencies": { "@openmeteo/file-reader": "0.0.21" }
+}

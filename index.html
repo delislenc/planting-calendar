@@ -601,7 +601,47 @@ function buildRecent(w){
     cur.st[d] = D[K.st][i]; cur.tmean[d] = D[K.tmean][i]; cur.tmin[d] = D[K.tmin][i]; cur.sm[d] = D[K.sm][i]; cur.rz[d] = D[K.rz][i]; cur.rain[d] = D[K.rain][i];
   }
   cur.lastDoy = doyOf(t[lastI]) ?? doyOf(t[lastI - 1]); cur.lastDate = t[lastI]; cur.era5To = w.era5To || null;
+  cur.grid = { lat: w.latitude, lon: w.longitude, elevation: w.elevation };   // the weather service's grid cell and the site's height: used to pick the stored normals
   return cur;
+}
+
+/* Stored normals. tools/build-normals.mjs works out the 30-year normals once a year for every UK grid cell, from the same
+   ERA5-Land and ERA5 data (Open-Meteo's public archive on AWS) and with this page's own buildNormals(), so a lookup
+   only has to download recent weather and the forecast. The cell is the one the weather service picked for the recent
+   weather; temperatures are moved to the site's height as the service does (0.65 °C per 100 m), with the frost
+   statistics interpolated between stored height corrections. Anything missing or out of date: use the API as before. */
+async function storedNormals(lat, lon, grid){
+  const Y = new Date().getFullYear(), yx = (d, a, b) => `${Math.round((a + 90) / d)}_${Math.round((b + 180) / d)}`;
+  const get = async p => {
+    const r = await fetch(p, { cache: 'force-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status} for ${p}`);
+    const b = new Uint8Array(await r.arrayBuffer());
+    const txt = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b);
+    return JSON.parse(txt);
+  };
+  if (!grid || !Number.isFinite(grid.lat) || !Number.isFinite(grid.elevation) || typeof DecompressionStream === 'undefined') throw new Error('no grid cell or site height to match');
+  const [L, R] = await Promise.all([get(`normals/land/${yx(0.1, grid.lat, grid.lon)}.bin`), get(`normals/rain/${yx(0.25, lat, lon)}.bin`)]);
+  if (L.v !== 3 || R.v !== 3) throw new Error('stored normals are in an older format');
+  // the 30 years before this one; early in a year, until they are rebuilt (about 5 January), the 30 before last year
+  if (!(L.lastYear === Y - 1 || L.lastYear === Y - 2) || R.lastYear !== L.lastYear || L.firstYear !== L.lastYear - 29) throw new Error(`stored normals are for ${L.firstYear}-${L.lastYear}`);
+  // arrays are stored as day-to-day differences
+  const und = a => { const o = new Array(a.length); for (let k = 0; k < a.length; k++) o[k] = a[k] == null ? null : k && o[k - 1] != null ? o[k - 1] + a[k] : a[k]; return o; };
+  const sc = (a, k, add = 0) => und(a).map(v => v == null ? NaN : v / k + add);
+  const D = (L.el - grid.elevation) * 0.0065, [lo, hi] = L.risk.range;
+  if (!(D >= lo && D <= hi)) throw new Error(`site is ${Math.round(grid.elevation - L.el)} m from its grid cell's height, beyond the stored range`);
+  // frost and frozen-ground risk exactly as buildNormals at the site's height: per day of the year, the years that count at
+  // any height plus those whose threshold height correction is above this site's, then the same smoothing
+  const nd = d => Array.isArray(L.risk.n) ? L.risk.n[d] : L.risk.n;
+  const risk = Z => smooth(Z.all.map((a, d) => { let c = a, v = 0; for (const x of Z.thr[d]){ v += x; if (v / 1000 > D) c++; } return nd(d) ? c / nd(d) : 0; }), 5);
+  // frost dates exactly as buildNormals: each year's last spring / first autumn night at or below 2 °C at the site's height
+  const r1 = v => Math.round(v * 10) / 10, hit = (rec, none) => { for (let k = 0; k < rec.length; k += 2) if (r1(rec[k + 1] / 1000 + D) <= 2) return rec[k]; return none; };
+  const lf = L.fr.lf.map(r => hit(r, -1)), LFs = lf.map(d => Math.max(d, 0)), FFs = L.fr.ff.map(r => Math.min(hit(r, 365), 364));
+  return {
+    v: L.nv, rzOK: L.rzOK, fc: L.fc, wp: L.wp, smOK: L.smOK,
+    clim: { tmean: sc(L.clim.tmean, 100, D), tmin: sc(L.clim.tmin, 100, D), st: sc(L.clim.st, 100, D), sm: sc(L.clim.sm, 1e4), rz: sc(L.clim.rz, 1e4), rain: sc(R.rain, 100) },
+    frozen: risk(L.risk.frozen), frost: risk(L.risk.frost), sat: sc(L.sat, 1e4), avail: sc(L.avail, 1e4),
+    years: LFs.length, firstYear: L.firstYear, lastYear: L.lastYear, LF: pct(LFs, .5), LF90: pct(LFs, .9), FF: pct(FFs, .5), frostRare: lf.filter(d => d < 0).length > LFs.length / 2,
+    elevation: grid.elevation, gridLat: grid.lat, gridLon: grid.lon, fetched: Date.now(), stored: true,
+  };
 }
 
 const cacheKey = (kind, lat, lon) => `pc-${kind}7:${lat.toFixed(2)},${lon.toFixed(2)}`;
@@ -622,21 +662,28 @@ async function getClimate(loc){
   let normals = cacheGet(nk, 30 * 864e5);
   if (normals && (normals.lastYear !== Y - 1 || !normals.clim.rz || (normals.v || 0) < 9)) normals = null;  // new year, or older method: refresh
   let recent = cacheGet(rk, 3 * 3600e3);
-  if (recent && !recent.rz) recent = null;
+  if (recent && (!recent.rz || !recent.grid)) recent = null;
   let fc = cacheGet(cacheKey('fc', loc.lat, loc.lon), 3 * 3600e3), fcError = null;
   if (fc && fc.length && !('code' in fc[0])) fc = null;   // saved before weather symbols
   let staleFrom = null;
   // if the weather service refuses, fall back to whatever this browser saved earlier
   const orStale = (p, key) => p.catch(e => { const old = cacheGetStale(key); if (old){ staleFrom = Math.min(staleFrom ?? Infinity, old.at); return { stale: old.data }; } throw e; });
   const ago = n => localISO(new Date(now.getTime() - n * 864e5));
-  const [nw, rw, fw, xw] = await Promise.all([
-    normals ? null : orStale(fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'), nk),
+  const [rw, fw, xw] = await Promise.all([
     recent ? null : orStale(fetchArchive(loc.lat, loc.lon, ago(400), yest, 'last 12 months'), rk),
     fc ? null : fetchForecast(loc.lat, loc.lon).catch(e => { fcError = e.message; return null; }),  // optional: the calendar works without it
     recent ? null : fetchArchive(loc.lat, loc.lon, ago(97), yest, 'last few days', 'ecmwf_ifs').catch(e => { console.warn('Last few days not filled:', e); return null; }),  // optional: without it the record stops about 5 days ago
   ]);
-  if (nw){ if (nw.stale) normals = nw.stale; else { normals = buildNormals(nw); cachePut(nk, normals); } }
   if (rw){ if (rw.stale) recent = rw.stale; else { recent = buildRecent(xw ? fillLatest(rw, xw) : rw); cachePut(rk, recent); } }
+  // 30-year normals: the stored ones for this grid cell if possible (no weather-service calls), else the 30-year download
+  if (!normals){
+    normals = await storedNormals(loc.lat, loc.lon, recent && recent.grid).catch(e => { console.warn('Stored normals not used, downloading 30 years instead:', e.message); return null; });
+    if (normals) cachePut(nk, normals);
+    else {
+      const nw = await orStale(fetchArchive(loc.lat, loc.lon, `${Y-30}-01-01`, `${Y-1}-12-31`, '30-year normals'), nk);
+      if (nw.stale) normals = nw.stale; else { normals = buildNormals(nw); cachePut(nk, normals); }
+    }
+  }
   if (fw){ fc = fw; cachePut(cacheKey('fc', loc.lat, loc.lon), fc); }
   return { ...normals, cur: recent, fcast: fc || [], fcError, staleFrom };
 }

@@ -1,0 +1,11 @@
+{
+ "v": 3,
+ "firstYear": 1996,
+ "lastYear": 2025,
+ "built": "2026-12-14",
+ "heightRange": [
+  -4,
+  4
+ ],
+ "source": "ERA5-Land and ERA5 (Copernicus Climate Change Service), via Open-Meteo’s public archive on AWS (CC BY 4.0); built by tools/build-normals.mjs"
+}

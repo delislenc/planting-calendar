@@ -17,7 +17,7 @@ Then open http://localhost:8765. No install or API keys are needed. Use the loca
 ## What it does
 
 - **Postcode → location** via postcodes.io. Partial or retired postcodes fall back to the district centre.
-- **30 years of daily weather up to yesterday** (Open-Meteo, ERA5 only, with the last ~5 days filled from ECMWF IFS and matched to it): air and soil temperature, frost, rain and soil moisture. From these it works out local key dates: last frost, frost-safe date, when the soil passes 6/8/10/12 °C, and the dormant season for bare-root planting.
+- **30 years of daily weather up to yesterday** (ERA5-Land and ERA5, with the last ~5 days filled from ECMWF IFS and matched to it). The 30-year normals are stored with the site (`normals/`), so a lookup only asks Open-Meteo for the last 12 months and the 14-day forecast (about 30 calls instead of about 830): air and soil temperature, frost, rain and soil moisture. From these it works out local key dates: last frost, frost-safe date, when the soil passes 6/8/10/12 °C, and the dormant season for bare-root planting.
 - **Soil**: Cranfield Soilscapes (England & Wales) and BGS Soil Parent Material (Great Britain), with ISRIC SoilGrids as a fallback (e.g. Northern Ireland). Texture and drainage move the dates: clay and peat warm late and waterlog, while sand and chalk warm early and dry out. There is a manual override.
 - **28 plant groups** in 8 botanical life-form families (Raunkiær life forms, as recorded in Kew's Plants of the World Online), each with a plain-English name and examples. Each group can be toggled on or off.
 - **Site palette upload**: a PDF, Excel or CSV export from [Palette](https://app.kewreach.com/) gives one calendar row per species. The file is read in the browser (`assets/palette.js`, with a self-hosted pdf.js in `assets/vendor/`) and never uploaded.
@@ -25,11 +25,24 @@ Then open http://localhost:8765. No install or API keys are needed. Use the loca
 
 The method, sources and limits are explained at the bottom of the page.
 
+## Stored normals (rebuild every January)
+
+`normals/land/<y>_<x>.bin` holds the normals for each ERA5-Land grid cell (0.1°) over the UK, and `normals/rain/<y>_<x>.bin` the rain for each ERA5 cell (0.25°). They are built by `tools/build-normals.mjs` from Open-Meteo's public archive on AWS (CC BY 4.0): the same data and daily processing as the Open-Meteo API, run through the page's own `buildNormals()`. The page picks the cell the API used for the recent weather and moves temperatures to the site's height, as the API does. If a file is missing or out of date it downloads the 30 years as before.
+
+The normals cover the 30 full years before the current one, so they go out of date on 1 January. Rebuild once ERA5 has the whole of the previous year (about 5 January), check, then publish:
+
+```powershell
+cd tools; npm install; node build-normals.mjs
+node check-normals.mjs <folder of saved API responses>
+```
+
+Until it is rebuilt, the page keeps using the previous year's normals (its status line names the years used); files older than that are ignored and the page downloads the 30 years instead.
+
 ## Brand
 
 Styled to the Kew Reach Design System. The fonts, logo, yellow keyline and first-party photo in `assets/` are copied from the design system artifact.
 
 ## Notes
 
-- Open-Meteo's free tier is rate-limited per minute. Each location's processed climate is cached in `localStorage` for the day, and a rate-limited request retries automatically.
+- Open-Meteo's free tier is rate-limited per minute, hour and day, per network. Each location's processed climate is cached in `localStorage`, and a rate-limited request retries automatically. With the stored normals, a new location costs about 30 calls.
 - The soil maps show the typical soil of the area, not your plot.
