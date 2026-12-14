@@ -712,7 +712,7 @@ async function fetchSoilscapes(lat, lon){
   const url = `${SOILSCAPES_URL}/0/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SOILSCAPE,URL&returnGeometry=false&f=json`;
   const j = await fetchJSON(url, 'Cranfield Soilscapes', 20000);
   const f = (j.features || [])[0];
-  if (!f || !f.attributes.SOILSCAPE || /unclassified|water/i.test(f.attributes.SOILSCAPE)) return null;
+  if (!f || !f.attributes.SOILSCAPE || /^\s*(unclassified|water|sea|lake)/i.test(f.attributes.SOILSCAPE)) return null;   // built-up areas and open water; not the soils "with naturally high groundwater"
   return { name: f.attributes.SOILSCAPE, url: (f.attributes.URL || 'https://www.landis.org.uk/soilscapes/').replace(/^http:/, 'https:') };
 }
 async function fetchBGS(lat, lon){
