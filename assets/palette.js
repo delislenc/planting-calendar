@@ -6,7 +6,7 @@ const words = s => new Set(s.trim().split(/\s+/));
 const EVERGREEN = words(`Abies Araucaria Aucuba Azara Buxus Calocedrus Camellia Cedrus Chamaecyparis Choisya Cryptomeria Cunninghamia Cupressus Cuprocyparis Cupressocyparis
   Drimys Embothrium Escallonia Eucryphia Fatsia Garrya Griselinia Ilex Juniperus Laurus Arbutus Leptospermum Ligustrum Luma Mahonia Osmanthus Phillyrea Picea Pieris Pinus
   Podocarpus Pseudotsuga Rhododendron Sarcococca Sciadopitys Sequoia Sequoiadendron Skimmia Taxus Thuja Thujopsis Torreya Trochodendron Tsuga`);
-const DECIDUOUS = words(`Acer Aesculus Ailanthus Alnus Amelanchier Aralia Asimina Berberis Betula Broussonetia Buddleja Carpinus Carya Castanea Catalpa Celtis Cercidiphyllum Cercis
+const DECIDUOUS = words(`Acer Aesculus Alnus Amelanchier Aralia Asimina Berberis Betula Broussonetia Buddleja Carpinus Carya Castanea Catalpa Celtis Cercidiphyllum Cercis
   Chionanthus Cladrastis Cornus Corylus Cotinus Crataegus Cydonia Davidia Diospyros Elaeagnus Eucommia Euonymus Euptelea Fagus Frangula Franklinia Fraxinus Ginkgo Gleditsia Gymnocladus
   Halesia Hamamelis Heptacodium Hibiscus Hippophae Hovenia Hydrangea Idesia Juglans Kalopanax Koelreuteria Laburnum Larix Liquidambar Liriodendron Maackia Maclura Magnolia Malus Mespilus
   Metasequoia Morus Nothofagus Nyssa Ostrya Oxydendrum Parrotia Paulownia Phellodendron Philadelphus Photinia Pistacia Platanus Populus Prunus Pseudolarix Ptelea Pterocarya Pterostyrax Pyrus Quercus
@@ -20,9 +20,13 @@ const EVERGREEN_SP = new Set(['Quercus ilex','Quercus suber','Quercus coccifera'
 // Borderline-hardy or tender in much of the UK: they need a full season to root before their first winter
 const SPRING = words(`Acacia Albizia Brahea Callistemon Chamaerops Chitalpa Citrus Cordyline Eriobotrya Eucalyptus Ficus Jacaranda Lagerstroemia Melia Olea Phoenix Pittosporum Punica Schinus Trachycarpus`);
 
+// Never timed: tree of heaven is a listed invasive species, illegal to plant, grow or sell in England and Wales
+// (Regulation (EU) 1143/2014 as retained, art. 7; Invasive Alien Species (Enforcement and Permitting) Order 2019). The whole genus is held back, as Tony Kirkham advised
+const BANNED = words('Ailanthus');
+
 const genusOf = sci => sci.replace(/^[x×X]\s*/, '').split(/\s+/)[0];
 const keyOf = sci => sci.replace(/^[x×X]\s*/, '').replace(/\s[x×]\s*/g, ' ').split(/\s+/).slice(0, 2).join(' ');
-const known = g => EVERGREEN.has(g) || DECIDUOUS.has(g) || SPRING.has(g);
+const known = g => BANNED.has(g) || EVERGREEN.has(g) || DECIDUOUS.has(g) || SPRING.has(g);
 // 'spring' | 'evergreen' | 'deciduous' | null (not recognised). leaf: the leaf type given in the file, if any
 export function habitOf(sci, leaf = ''){
   const g = genusOf(sci);
@@ -184,6 +188,7 @@ export async function readPalette(file){
 }
 function finish(p, fileName){
   if (!p.items.length) throw new Error(`No plants were found in “${fileName}”. Please use a report, data file or schedule exported from Palette, with a scientific name for each plant.`);
+  const banned = p.items.filter(i => BANNED.has(genusOf(i.sci))); p.items = p.items.filter(i => !banned.includes(i));
   for (const it of p.items) it.habit = habitOf(it.sci, it.leaf);
-  return { site: p.site, area: p.area, fileName, coords: parseLatLon(p.where), postcode: parsePostcode(p.where + ' ' + p.site), items: p.items.filter(i => i.habit), unknown: p.items.filter(i => !i.habit) };
+  return { site: p.site, area: p.area, fileName, coords: parseLatLon(p.where), postcode: parsePostcode(p.where + ' ' + p.site), items: p.items.filter(i => i.habit), unknown: p.items.filter(i => !i.habit), banned };
 }

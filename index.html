@@ -137,6 +137,7 @@
   .ov label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
   .ov select{min-width:150px}
   .calnote{margin:0 0 14px}
+  .potbar{margin-top:-4px} .potbar p{flex:1 1 320px;margin:0;max-width:80ch} .potbar select{max-width:100%} @media (max-width:600px){.potbar .ov label{flex-wrap:wrap} .potbar .ov select{flex:1 1 100%}}
   .calnote summary{cursor:pointer;color:var(--green-ink);font-weight:500;margin-top:8px}
   .calnote details p{max-width:90ch;margin:6px 0 0}
   #ovNote{background:var(--green-20);border-radius:10px;padding:8px 12px;margin:0}
@@ -363,6 +364,13 @@
         </select></label>
     </div>
   </div>
+  <div class="calbar potbar">
+    <div class="ov">
+      <span class="label">Container type</span>
+      <label for="potSel">Container-grown trees are supplied in <select id="potSel"></select></label>
+    </div>
+    <p class="small" id="potNote" role="status"></p>
+  </div>
   <div class="calnote">
     <p class="small" id="ovNote" role="status"></p>
     <details class="small"><summary>What do texture and drainage mean?</summary>
@@ -409,6 +417,11 @@
     <p>Base windows follow Royal Horticultural Society and UK nursery guidance, each tied to your local dates rather than fixed months: bare-root from leaf-fall to bud-break, within the nursery season (November to mid-April), and evergreen hedging and conifers in early autumn or spring (RHS <a href="https://www.rhs.org.uk/plants/types/trees/planting-trees-shrubs" target="_blank" rel="noopener">trees and shrubs</a>, <a href="https://www.rhs.org.uk/plants/types/hedges/planting" target="_blank" rel="noopener">hedges</a>, <a href="https://www.rhs.org.uk/plants/types/conifers/growing-guide" target="_blank" rel="noopener">conifers</a>); hardy perennials in spring or autumn (<a href="https://www.rhs.org.uk/plants/types/perennials/planting" target="_blank" rel="noopener">perennials</a>); ferns in spring, or autumn with conditions (<a href="https://www.rhs.org.uk/plants/types/ferns/growing-guide" target="_blank" rel="noopener">ferns</a>); turf best from early autumn to early spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-turf" target="_blank" rel="noopener">lawns from turf</a>); lawn seed in early autumn or mid-spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-seed" target="_blank" rel="noopener">lawns from seed</a>); tulips at the end of the autumn bulb season (<a href="https://www.rhs.org.uk/plants/tulip/growing-guide" target="_blank" rel="noopener">tulips</a>); tender plants once frosts are over and nights are mild (<a href="https://www.rhs.org.uk/garden-jobs/when-to-plant-out-tender-plants-avoiding-late-frosts" target="_blank" rel="noopener">tender plants</a>); meadow seed from early autumn (<a href="https://www.rhs.org.uk/lawns/creating-wildflower-meadows" target="_blank" rel="noopener">wildflower meadows</a>), and through the winter, as many native wildflowers need winter cold to germinate; cornfield annuals best in autumn so they overwinter as rosettes, with winter sowing suitable with conditions; snowdrops “in the green” from mid-January, during or just after flowering (<a href="https://www.nationaltrust.org.uk/discover/gardening-tips/top-tips-for-growing-snowdrops-in-your-own-garden" target="_blank" rel="noopener">National Trust</a>), and English bluebells “in the green” from when they are in leaf until they finish flowering (<a href="https://www.nationaltrust.org.uk/discover/gardening-tips/how-to-grow-bluebells-in-your-own-garden" target="_blank" rel="noopener">National Trust</a>); Mediterranean shrubs in spring (<a href="https://www.rhs.org.uk/plants/lavender/growing-guide" target="_blank" rel="noopener">lavender</a>). The day offsets that fit these onto your local dates are our own.</p>
     <p><b>Checked against planting studies:</b> in December 2026 we compared these rules with published studies that measured how many plants survived or established. We changed a rule only where at least three independent studies agreed, or on expert advice. The studies support the bare-root season, planting cell-grown and pot-grown stock from September, and holding off in dry spells and hot, dry weather. Planting pot-grown stock on slow-draining soil through the winter follows expert advice and industry practice, as the studies are few. They are mixed on conifers and evergreen hedging in midwinter, root-balled trees, summer lawn seed and meadow seed. We found no study comparing planting seasons for perennials, ferns, climbers, Mediterranean shrubs or snowdrops in a climate like ours, so those dates rest on guidance and expert judgement. Most studies that compared planting months are more than ten years old, and none tested our exact dates or thresholds.</p>
     <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied: saplings and whips, cell-grown, larger bare-root, root-balled or container-grown, which you choose unless the file says), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
+    <p><b>Container types:</b> trees that are well rooted in their pots have the same dates whatever the container, because we found no source or trial that gives them different months. The choice above the calendar changes the care advice. Two types follow another row: a root control bag uses the root-balled dates, because the tree is lifted from the ground, and a tree potted less than a growing season ago uses the bare-root dates, because it hasn’t rooted into its pot yet. These rest on trade practice and expert advice, and are being reviewed.</p>
+    <ul>
+      <li><b>Container-grown:</b> a plant that has been in a pot long enough, usually at least one full growing season, for its roots to fill and hold the compost. When you lift it out, the rootball stays in one piece.</li>
+      <li><b>Containerised:</b> a plant grown in the ground, lifted bare-root and then put in a pot. Until it has rooted into the pot, which takes about a growing season, the compost falls away when you lift it out and you are left with a bare-root plant. Roses and Christmas trees are often sold this way. Some nurseries use the word for any plant in a pot, so ask when it was potted.</li>
+    </ul>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards. On development and commercial sites the ground is often made ground, compacted subsoil or imported topsoil, so set the texture and drainage yourself rather than relying on the soil map.</p>
     </div>
@@ -901,6 +914,27 @@ for (const id of ['conifer','hedgeev','shrube','climb','perenn','grassc','grassw
 // The industry plants pot-grown stock all winter, so usual winter wetness on slow-draining soil is a condition, not a bar, from leaf-fall to bud-break. Studies of root-balled stock and evergreens are too few to extend it to them
 for (const id of ['ctree','shrubd','shrube','climb']) CATS.find(c => c.id === id).wetOK = 1;
 
+/* Container types for the container-grown trees row. Well-rooted trees keep the same dates whatever the pot, because no source we found gives them different months;
+   only the care differs. Two types follow another row's dates: a root control bag is lifted from the ground like a root ball, and a tree potted
+   too recently to have rooted is still bare-root (Tony Kirkham's description; Tony to confirm). Sources: research_notes/Container types and planting advice */
+const POTS = [
+  { id:'', name:'Not sure, or any pot', tag:'', note:'Pick the container to see how it changes the advice. The dates shown are for trees that are well rooted in their pots.' },
+  { id:'rigid', name:'Rigid plastic pot', tag:'rigid plastic pot', note:'Same dates as other well-rooted trees. Take the pot off and look for roots circling round the outside: loosen or cut them before planting.' },
+  { id:'air', name:'Air pot or spring ring', tag:'air pot', note:'Same dates as other well-rooted trees. While in the pot, the tree dries out faster than in a solid pot, so water it more often until it is planted. Take the pot off. The roots shouldn’t be circling, and growers advise leaving them alone.' },
+  { id:'white', name:'White bag', tag:'white bag', note:'Same dates as other well-rooted trees. Ask how long the tree has been in the bag: growers aim for about 12 months. Take the bag off before planting.' },
+  { id:'bag', name:'Black polythene or planter bag', tag:'polythene bag', note:'Same dates as other well-rooted trees. Take the bag off and look for roots circling round the outside: loosen or cut them before planting.' },
+  { id:'box', name:'Large box (very big trees)', tag:'large box', note:'Same dates as other well-rooted trees. We found no published advice just for boxes, so agree the lifting, planting and watering plan with the nursery.' },
+  { id:'rootbag', name:'Root control bag (grown in the ground)', tag:'root control bag', like:'rbtree', note:'<b>Uses the root-balled dates.</b> The tree is grown in the ground in a fabric bag and lifted in it, so it loses roots like a root-balled tree. Take the bag off once the tree is in the hole.' },
+  { id:'new', name:'Any pot, potted less than a growing season ago (containerised)', tag:'containerised, not yet rooted', like:'brtree', note:'<b>Uses the bare-root dates.</b> Until a tree has rooted into its pot, it is still a bare-root tree: if the compost falls away when you lift it out, it isn’t ready. Plant it while it is dormant, or keep it watered in the pot for a full growing season. If it was root-balled when it was potted, follow the root-balled trees row instead.' },
+];
+const POT_ROW = CATS.find(c => c.id === 'ctree'), POT_BASE = { ...POT_ROW };
+function setPot(id){
+  const t = POTS.find(p => p.id === id) || POTS[0], like = t.like && CATS.find(c => c.id === t.like);
+  for (const k of Object.keys(POT_ROW)) delete POT_ROW[k];
+  Object.assign(POT_ROW, POT_BASE, { pot: t.tag, potNote: t.id ? t.note : '' }, like ? { rule: like.rule, bare: like.bare, lifted: like.lifted, wetOK: 0, ex: '' } : {});
+  $('potSel').value = t.id; $('potNote').innerHTML = t.note;
+}
+
 /* -------------------- 5. Season engine (sliders + soil) -------------------- */
 let shownInit = null; try { shownInit = JSON.parse(store.get('pc-shown') || 'null'); } catch {}
 if (Array.isArray(shownInit)) shownInit = shownInit.flatMap(id => id === 'green' ? ['snowd', 'blueb'] : id);   // one row until Dec 2026
@@ -1170,6 +1204,7 @@ const PAL_STOCK = { whip:'whips', cell:'cell', bare:'brtree', ball:'rbtree', pot
 const STOCK_OPTS = [['whip', 'Saplings and whips (bare-root)'], ['cell', 'Cell-grown (root plugs)'], ['bare', 'Larger trees, bare-root'], ['ball', 'Root-balled'], ['pot', 'Container-grown']];
 // Deciduous species still waiting for the user to say how they are supplied. There is no default on purpose: the answer changes the dates too much to guess
 const paletteWaiting = () => state.palette && !state.palette.stock ? state.palette.items.filter(it => it.habit === 'deciduous' && !it.stock) : [];
+const BANNED_WHY = 'Tree of heaven is a listed invasive species, so it is <a href="https://www.gov.uk/guidance/invasive-non-native-alien-plant-species-rules-in-england-and-wales" target="_blank" rel="noopener">illegal to plant, grow or sell</a> in England and Wales. Please choose another tree.';
 const plural = (n, w = 'species', ws = 'species') => `${n} ${n === 1 ? w : ws}`;
 function paletteGroups(){
   const P = state.palette; if (!P) return [];
@@ -1184,6 +1219,7 @@ function renderPalBar(){
     ${ask ? `<label for="palStock">Deciduous trees supplied as <select id="palStock"${P.stock ? '' : ' class="need"'}>${P.stock ? '' : '<option value="" selected disabled>Please choose</option>'}${STOCK_OPTS.map(([v, t]) => `<option value="${v}"${P.stock === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
     <label><input type="checkbox" id="palGeneral" ${P.general ? 'checked' : ''}> Show general plant groups too</label>
     <button class="btn ghost sm" type="button" id="palRemove">Remove palette</button>
+    ${(P.banned || []).length ? `<p class="pw"><b>Not timed:</b> ${P.banned.map(u => `<i>${esc(u.sci)}</i>`).join(', ')}. ${BANNED_WHY}</p>` : ''}
     ${P.unknown.length ? `<p class="pw"><b>Not shown:</b> ${plural(P.unknown.length)} this tool doesn’t recognise: ${P.unknown.map(u => `<i>${esc(u.sci)}</i>`).join(', ')}.</p>` : ''}`;
 }
 
@@ -1245,7 +1281,7 @@ function renderGrid(){
     const cats = shown.filter(c => c.g === g.id); if (!cats.length) continue;
     add('gh', `<strong>${esc(g.name)}</strong><span>${esc(g.bot)}</span>${!pal.length && g === GROUPS.find(x => shown.some(c => c.g === x.id)) ? HINT : ''}`);
     for (const c of cats){
-      const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
+      const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.pot ? ' · ' + esc(c.pot) : c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
       lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
       cells(computeRow(c, E), c.name, c);
     }
@@ -1580,7 +1616,7 @@ function showTip(e){
   const t = e.target.closest && e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; }
   const k = t.dataset.tip; let html = '';
   if (k.startsWith('cat:')){ const c = CATS.find(x => x.id === k.slice(4)); const g = GROUPS.find(x => x.id === c.g); const p = t._pal;
-    html = p ? `<b>${esc(p.name || p.sci)}</b><br><i>${esc(p.sci)}</i>${p.qty ? ` · quantity ${p.qty}` : ''}<br>Timed as: ${esc(c.name.toLowerCase())}.` : `<b>${esc(c.name)}</b><br>${esc(c.ex)}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
+    html = p ? `<b>${esc(p.name || p.sci)}</b><br><i>${esc(p.sci)}</i>${p.qty ? ` · quantity ${p.qty}` : ''}<br>Timed as: ${esc(c.name.toLowerCase())}${c.pot ? ` (${esc(c.pot)})` : ''}.` : `<b>${esc(c.name)}</b><br>${esc(c.ex)}${c.potNote ? `${c.ex ? '<br>' : ''}${c.potNote}` : ''}<br><span style="opacity:.75">${esc(g.bot)}</span>`; }
   else if (k.startsWith('cell:')){
     const [, id, w] = k.split(':'); const c = CATS.find(x => x.id === id); const wk = t._wk;
     const from = +w * 7, to = +w === 51 ? 364 : from + 6;
@@ -1692,8 +1728,9 @@ async function loadPalette(file){
   try {
     const { readPalette } = await import('./assets/palette.js');
     const P = await readPalette(file); if (my !== palSeq) return;
-    Object.assign(P, { stock: '', general: false, open: new Set() });
-    if (!P.items.length) throw new Error(`None of the ${P.unknown.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
+    Object.assign(P, { banned: P.banned || [], stock: '', general: false, open: new Set() });
+    if (!P.items.length && P.banned.length && !P.unknown.length) throw new Error(`The only plant in “${file.name}” is tree of heaven (Ailanthus), a listed invasive species. It is illegal to plant, grow or sell in England and Wales, so it is not timed.`);
+    if (!P.items.length) throw new Error(`None of the ${P.unknown.length + P.banned.length} plants in “${file.name}” are recognised, so there is nothing to time.`);
     let loc = P.postcode, why = 'This file doesn’t include the site’s location, so enter its postcode:';
     if (P.coords){
       try { const l = await siteLocation(P); if (l) loc = l; else why = 'Its coordinates aren’t near a UK postcode, so enter the site’s postcode (England or Wales only for now):'; }
@@ -1733,10 +1770,13 @@ $('sumS').addEventListener('input', () => { state.seasonMode = 'custom'; syncSli
 $('winS').addEventListener('input', () => { state.seasonMode = 'custom'; syncSliders(); });
 $('btnReset').addEventListener('click', () => { state.seasonMode = 'normal'; applySeasonMode(); if (state.climate) renderGrid(); });
 $('btnMatch').addEventListener('click', () => { state.seasonMode = 'match'; applySeasonMode(); if (state.climate) renderGrid(); });
+function flashGrid(){ const sc = document.querySelector('.scroller'); sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); }   // show that the calendar changed
+$('potSel').innerHTML = POTS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); setPot('');
+$('potSel').addEventListener('change', e => { setPot(e.target.value); if (state.climate){ renderGrid(); flashGrid(); } });
 ['texSel','drnSel'].forEach(id => $(id).addEventListener('change', () => {
   if (!state.climate) return;
   renderSoil(); renderGrid();
-  const sc = document.querySelector('.scroller'); sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); // show that the calendar changed
+  flashGrid();
 }));
 $('filters').addEventListener('change', e => {
   const g = e.target.dataset.g, c = e.target.dataset.c;
