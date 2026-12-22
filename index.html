@@ -217,6 +217,9 @@
   .chartlabel .k{display:inline-block;width:18px;height:3px;vertical-align:3px;margin-right:8px;border-radius:2px}
   .callegend{grid-column:1/-1;justify-self:start;position:sticky;left:0;max-width:var(--keyw,100%);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13.5px;margin:8px 0 2px;padding:12px 0 4px;border-top:1px solid var(--grey)}
   .callegend .label{margin-right:4px}
+  .callegend .condnote{flex-basis:100%}
+  .cond-list{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+  .cond-list li{margin:0 0 8px}
   .chartcell{grid-column:2/-1;height:210px;position:relative;cursor:crosshair}
   .chartcell svg{width:100%;height:100%;display:block}
   .nowcap{grid-column:2/-1;position:relative;height:18px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
@@ -385,24 +388,26 @@
       <li><b>Last spring frost:</b> the median date of the last frost, plus a “frost-safe” date after which 9 years in 10 had none; and the first autumn frost, shown for information. Weather grids smooth out clear-night frosts in hollows and on open ground, so we count any night with a grid minimum of 2&nbsp;°C or below as a likely ground frost.</li>
       <li><b>Tender plants out:</b> the latest of the frost-safe date, the date nights average above 7&nbsp;°C (the RHS rule for bedding) and the date the soil reaches 10&nbsp;°C.</li>
       <li><b>Soil warming and cooling</b> as the topsoil passes 6, 8, 10 and 12&nbsp;°C. Roots grow above about 6&nbsp;°C, and grass seed germinates reliably from about 8–10&nbsp;°C (RHS guidance is at least 7&nbsp;°C).</li>
-      <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window.</li>
-      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry, warm spells. These adjust this week and the next two only, and only downwards. 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual pushes planting back a step (on free-draining soil, “best” becomes “possible”); on slow-draining ground, heavy rain in the forecast pushes it back a further step. 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual, or a dry, warm week forecast, turns “best” into “possible, with watering”. A night of 2&nbsp;°C or below in the forecast holds back tender plants and caps Mediterranean shrubs and summer bulbs at “possible”, and 5 or more do the same for all frost-sensitive plants (see Frost below); two hard frosts (−3&nbsp;°C) in a week push planting back a step; and soil 1.5&nbsp;°C colder than normal for 6 weeks holds back sowing for this week. We checked these thresholds by replaying every week from 1996 to 2025 at six sites, from Kew and Cambridge to Fort William, Braemar, Keswick and Aberystwyth. The wet and dry rules each apply in about 7–9% of weeks in the drier south-east and 3–5% at wet or upland sites, so they flag genuinely unusual weather rather than an ordinary wet winter or dry summer. Frozen ground (below) is part of the same check. You can switch this off to see the advice without it.</li>
-      <li><b>Frozen ground:</b> checked week by week. If the topsoil has averaged 1&nbsp;°C or below over the last 3 days, or there were 3 or more nights in a row at −3&nbsp;°C or below in the last week, or the forecast has an ice day (staying at or below 0&nbsp;°C) or 3 or more nights in a row at −3&nbsp;°C or below, planting and sowing are not recommended for that week (pond plants excepted). Frozen spells come and go too irregularly to fall on the same dates in most years, so the normal year doesn’t include them.</li>
-      <li><b>Wet and dry spells in the normal year:</b> how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Dry weeks cap planting at “possible, with watering” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture: waterlogging and dry soil are left out, and where there is no root-zone estimate either, recent wet or dry spells are judged on rain alone.</li>
-      <li><b>Frost:</b> hardy dormant stock (bare-root trees, hedging, roses, bulbs) is planted through frosty winters, so frost alone doesn’t stop it; only frozen ground does. Frost-sensitive plants (evergreens, perennials, grasses, ferns, wildflower plugs, Mediterranean shrubs and summer bulbs) are at most “possible” on dates when air frost comes on more than 30% of nights in the normal year (the shaded band on the graph), in a week with 5 or more frost-risk nights forecast, and this week after a frosty fortnight (10 or more of the last 14 nights at 2&nbsp;°C or below).</li>
+      <li><b>Dormancy</b> for deciduous woody plants: leaf-fall is taken as the date mean air temperature drops below 9&nbsp;°C, and bud-break as the date it climbs back above 8.5&nbsp;°C (a little above the winter minimum at very mild coastal sites). Bare-root stock is lifted and planted in this window. It goes dormant at the nursery, so where local leaf-fall is later than mid-November the window opens then anyway.</li>
+      <li><b>Recent weather and the forecast:</b> rain and soil temperature over the last 2, 4 and 6 weeks are compared with normal for the same dates, together with how wet the root zone (7–28 cm) is estimated to be now compared with usual (a model estimate worked out from the recent weather; no ground readings are used), and a 14-day forecast (<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API</a>) is checked for frost, heavy rain and dry, warm spells. These adjust this week and the next two only. They mostly lower a rating; the one that raises it is ground clearly drier than usual for the time of year with no heavy rain forecast, which lifts the usual limit for wet winter soil this week. 6 weeks of rain at 150% of normal or more with the root zone clearly wetter than usual pushes planting back a step (on free-draining soil, “best” becomes “suitable, with conditions”); on slow-draining ground, heavy rain in the forecast pushes it back a further step. 6 weeks at 50% of normal rain or less with the root zone clearly drier than usual, or a dry, warm week forecast (under 2 mm of rain and 22&nbsp;°C or more), turns “best” into “suitable, with conditions”. In the growing season, weeks that were already only “suitable, with conditions” become “not suitable” in such a dry spell with no real rain on the way, or when a hot, dry week is forecast (27&nbsp;°C or more); at Kew and Cambridge that is about 1 summer week in 10, and about 1 in 20 at Keswick. Bulbs are excepted, as they are planted dormant or into moist ground. A night of 2&nbsp;°C or below in the forecast holds back tender plants and caps Mediterranean shrubs and summer bulbs at “suitable, with conditions”, and 5 or more do the same for all frost-sensitive plants (see Frost below); two hard frosts (−3&nbsp;°C) in a week push planting back a step; and soil 1.5&nbsp;°C colder than normal for 6 weeks holds back sowing for this week, except wildflower seed sown in winter, which needs the cold. We checked these thresholds by replaying every week from 1996 to 2025 at six sites, from Kew and Cambridge to Fort William, Braemar, Keswick and Aberystwyth. The wet and dry rules each apply in about 7–9% of weeks in the drier south-east and 3–5% at wet or upland sites, so they flag genuinely unusual weather rather than an ordinary wet winter or dry summer. Frozen ground (below) is part of the same check. You can switch this off to see the advice without it.</li>
+      <li><b>Frozen ground:</b> checked week by week. If the topsoil has averaged 1&nbsp;°C or below over the last 3 days, or there were 3 or more nights in a row at −3&nbsp;°C or below in the last week, or the forecast has an ice day (staying at or below 0&nbsp;°C) or 3 or more nights in a row at −3&nbsp;°C or below, that week is rated “not suitable” for planting and sowing (pond plants excepted). Frozen spells come and go too irregularly to fall on the same dates in most years, so the normal year doesn’t include them.</li>
+      <li><b>Wet and dry spells in the normal year:</b> how often the topsoil is in its wettest tenth of days; and how much plant-available water it holds, measured against its own drained winter level. Weeks that are usually dry cap planting at “suitable, with conditions” rather than ruling it out. Where the nearest grid cell is mostly sea there is no soil moisture: waterlogging and dry soil are left out, and where there is no root-zone estimate either, recent wet or dry spells are judged on rain alone.</li>
+      <li><b>Ratings:</b> each week is “best time”, “suitable, with conditions” or “not suitable”. A suitable week always states its conditions: from leaf-fall to bud-break, the ground must not be frozen or waterlogged; from bud-break until the soil cools in autumn, watering must be in place for the whole first growing season, and planting must avoid hot or dry weather (for seed, a seedbed kept moist; for bulbs, soil that is moist or can be watered). Bare-root and root-balled stock planted outside its best weeks must also be fully dormant, frost-sensitive plants must wait for a spell with no hard frost forecast where frost has lowered the rating, and pond plants must be in active growth.</li>
+      <li><b>Frost:</b> hardy dormant stock (bare-root trees, hedging, roses, bulbs) is planted through frosty winters, so frost alone doesn’t stop it; only frozen ground does. Frost-sensitive plants (evergreens, perennials, grasses, ferns, wildflower plugs, Mediterranean shrubs and summer bulbs) are at most “suitable, with conditions” on dates when air frost comes on more than 30% of nights in the normal year (the shaded band on the graph), in a week with 5 or more frost-risk nights forecast, and this week after a frosty fortnight (10 or more of the last 14 nights at 2&nbsp;°C or below).</li>
     </ul>
     </div>
     <div>
     <h3><span class="n">03</span>Soil</h3>
     <p>The calendar covers England and Wales only for now, because we do not yet have a good enough soil map for Scotland and Northern Ireland. The soil comes from <a href="https://www.landis.org.uk/soilscapes/" target="_blank" rel="noopener">Soilscapes</a> from Cranfield University (LandIS), the standard 1:250,000 soil map with 27 soil types. Soilscapes leaves most built-up areas blank, and more than half of postcodes are in one. There we estimate the soil from the geology: the <a href="https://www.bgs.ac.uk/datasets/soil-parent-material-model/" target="_blank" rel="noopener">BGS Soil Parent Material model</a> (British Geological Survey, 1 km squares, stored with this page) shows what the soil formed from, and we use the commonest Soilscapes soil on the same material nearby. Tested at about 7,000 places where Soilscapes does have an answer, this got texture and drainage both right 62% of the time, against 30% for assuming loam. If neither map has data we assume a medium loam and say so. These maps describe the typical soil of the area, not your plot. The soil map panel shows the Soilscapes and BGS layers over <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
     <ul>
-      <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded, and evergreens, cool-season grasses, perennials and climbers are steered towards spring.</li>
+      <li><b>Clay and peat</b> warm slowly, so spring soil dates move about 10 and 14 days later. On slow-draining or high-water-table soils the wettest weeks are downgraded (from leaf-fall to bud-break, container-grown trees, pot-grown shrubs and climbers stay “suitable, with conditions” on slow-draining soil, and are “not suitable” only where the water table is high, or when recent weather or the forecast rules the week out), and evergreens, cool-season grasses, perennials and climbers are steered towards spring.</li>
       <li><b>Sand and chalk</b> warm about a week early and drain freely, so winter planting stays open; they dry fast in summer, so spring planting closes sooner and autumn is usually better.</li>
       <li><b>Loam and silt</b> sit in between. Soil pH has little effect on timing but a large one on what will grow, so it is shown on the soil card.</li>
     </ul>
     <h3><span class="n">04</span>Plant groups</h3>
     <p>The groups are named after the Raunkiær life forms, the scheme Kew’s World Checklist of Vascular Plants uses for its life-form field (shown in <a href="https://powo.science.kew.org/" target="_blank" rel="noopener">Plants of the World Online</a>), each with a plain-English name. They are a guide to how plants are grouped, not a strict classification: some tender bedding plants are perennials grown as annuals, for instance. Within each group, rows are split by how the plant is supplied (bare-root, cell-grown, root-balled, container, plug, seed, bulb), because that matters more for timing than the species does. Every row is a vascular plant; among land plants only mosses, liverworts and hornworts are not, and they are rarely planted.</p>
-    <p>Base windows follow Royal Horticultural Society and UK nursery guidance, each tied to your local dates rather than fixed months: bare-root from leaf-fall to bud-break, within the nursery season (November to mid-April), and evergreen hedging in early autumn (RHS <a href="https://www.rhs.org.uk/plants/types/trees/planting-trees-shrubs" target="_blank" rel="noopener">trees and shrubs</a>, <a href="https://www.rhs.org.uk/plants/types/hedges/planting" target="_blank" rel="noopener">hedges</a>); lawn seed in early autumn or mid-spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-seed" target="_blank" rel="noopener">lawns from seed</a>); tulips at the end of the autumn bulb season (<a href="https://www.rhs.org.uk/plants/tulip/growing-guide" target="_blank" rel="noopener">tulips</a>); tender plants once frosts are over and nights are mild (<a href="https://www.rhs.org.uk/garden-jobs/when-to-plant-out-tender-plants-avoiding-late-frosts" target="_blank" rel="noopener">tender plants</a>); meadow seed from early autumn (<a href="https://www.rhs.org.uk/lawns/creating-wildflower-meadows" target="_blank" rel="noopener">wildflower meadows</a>), and through the winter, as many native wildflowers need winter cold to germinate; cornfield annuals best in autumn so they overwinter as rosettes, with winter sowing possible; Mediterranean shrubs in spring. The day offsets that fit these onto your local dates are our own.</p>
+    <p>Base windows follow Royal Horticultural Society and UK nursery guidance, each tied to your local dates rather than fixed months: bare-root from leaf-fall to bud-break, within the nursery season (November to mid-April), and evergreen hedging and conifers in early autumn or spring (RHS <a href="https://www.rhs.org.uk/plants/types/trees/planting-trees-shrubs" target="_blank" rel="noopener">trees and shrubs</a>, <a href="https://www.rhs.org.uk/plants/types/hedges/planting" target="_blank" rel="noopener">hedges</a>, <a href="https://www.rhs.org.uk/plants/types/conifers/growing-guide" target="_blank" rel="noopener">conifers</a>); hardy perennials in spring or autumn (<a href="https://www.rhs.org.uk/plants/types/perennials/planting" target="_blank" rel="noopener">perennials</a>); ferns in spring, or autumn with conditions (<a href="https://www.rhs.org.uk/plants/types/ferns/growing-guide" target="_blank" rel="noopener">ferns</a>); turf best from early autumn to early spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-turf" target="_blank" rel="noopener">lawns from turf</a>); lawn seed in early autumn or mid-spring (<a href="https://www.rhs.org.uk/lawns/lawns-from-seed" target="_blank" rel="noopener">lawns from seed</a>); tulips at the end of the autumn bulb season (<a href="https://www.rhs.org.uk/plants/tulip/growing-guide" target="_blank" rel="noopener">tulips</a>); tender plants once frosts are over and nights are mild (<a href="https://www.rhs.org.uk/garden-jobs/when-to-plant-out-tender-plants-avoiding-late-frosts" target="_blank" rel="noopener">tender plants</a>); meadow seed from early autumn (<a href="https://www.rhs.org.uk/lawns/creating-wildflower-meadows" target="_blank" rel="noopener">wildflower meadows</a>), and through the winter, as many native wildflowers need winter cold to germinate; cornfield annuals best in autumn so they overwinter as rosettes, with winter sowing suitable with conditions; snowdrops “in the green” from mid-January, during or just after flowering (<a href="https://www.nationaltrust.org.uk/discover/gardening-tips/top-tips-for-growing-snowdrops-in-your-own-garden" target="_blank" rel="noopener">National Trust</a>), and English bluebells “in the green” from when they are in leaf until they finish flowering (<a href="https://www.nationaltrust.org.uk/discover/gardening-tips/how-to-grow-bluebells-in-your-own-garden" target="_blank" rel="noopener">National Trust</a>); Mediterranean shrubs in spring (<a href="https://www.rhs.org.uk/plants/lavender/growing-guide" target="_blank" rel="noopener">lavender</a>). The day offsets that fit these onto your local dates are our own.</p>
+    <p><b>Checked against planting studies:</b> in December 2026 we compared these rules with published studies that measured how many plants survived or established. We changed a rule only where at least three independent studies agreed, or on expert advice. The studies support the bare-root season, planting cell-grown and pot-grown stock from September, and holding off in dry spells and hot, dry weather. Planting pot-grown stock on slow-draining soil through the winter follows expert advice and industry practice, as the studies are few. They are mixed on conifers and evergreen hedging in midwinter, root-balled trees, summer lawn seed and meadow seed. We found no study comparing planting seasons for perennials, ferns, climbers, Mediterranean shrubs or snowdrops in a climate like ours, so those dates rest on guidance and expert judgement. Most studies that compared planting months are more than ten years old, and none tested our exact dates or thresholds.</p>
     <p><b>Uploaded palettes:</b> each species is timed as a deciduous tree or shrub (by how it is supplied: saplings and whips, cell-grown, larger bare-root, root-balled or container-grown, which you choose unless the file says), an evergreen or conifer, or a borderline-hardy plant that should go in during spring. Species of the same type share the same windows; semi-evergreens are treated as evergreen. The file is read in your browser and is not uploaded or stored; only the site’s location is used, to look up its postcode, weather and soil.</p>
     <h3><span class="n">05</span>Limits</h3>
     <p>This is a guide, not a guarantee. Weather data sits on a grid several kilometres across, so frost hollows, hilltops, walled gardens and city centres can differ. Check the plant label and the ground: never plant into frozen or waterlogged soil, and water anything planted from late spring onwards. On development and commercial sites the ground is often made ground, compacted subsoil or imported topsoil, so set the texture and drainage yourself rather than relying on the soil map.</p>
@@ -803,7 +808,7 @@ function classifySoil(ss, bgs){
 }
 
 /* ------------------------- 4. Plant groups --------------------------- */
-// Windows: [fromDoy, toDoy, level (2 best, 1 possible), seasonTag]. Built from local markers M.
+// Windows: [fromDoy, toDoy, level (2 best, 1 suitable with conditions), seasonTag]. Built from local markers M.
 // M.TS = tender-safe: frost-safe date, nights above 7 °C and soil at 10 °C, whichever is latest.
 const W = (a, b, l, tag = '') => [a, b, l, tag];
 const GROUPS = [
@@ -820,33 +825,33 @@ const ALL_YEAR = [0, 364];
 const CATS = [
   // Trees
   { id:'whips', g:'trees', name:'Bare-root whips & transplants', act:'Plant', ex:'Young trees, 40–120 cm, sold with bare roots for woodland, shelter belts and hedgerow trees: oak, birch, rowan, hazel, field maple. Buy UK-sourced and UK-grown stock (for example Plant Healthy certified) to cut the risk of bringing in pests and diseases such as ash dieback and Xylella.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+14, 1, 'win')] },
+    rule:M => [W(M.DSn+7, M.DE-10, 2, 'win'), W(M.DSn-10, M.DE+14, 1, 'win')] },
   { id:'cell', g:'trees', name:'Cell-grown trees & whips', act:'Plant', ex:'Young trees raised in small cells of compost (root plugs), used for woodland, hedgerow and shelter planting. The plug protects the roots, so they can go in earlier in autumn and later in spring than bare-root stock; water them in dry spells. Buy UK-sourced and UK-grown stock (for example Plant Healthy certified) to cut the risk of bringing in pests and diseases such as ash dieback and Xylella.', wetS:1,
-    rule:M => [W(M.DS-21, M.DE+14, 2, 'win'), W(M.s12d-14, M.DE+42, 1, 'win')] },
+    rule:M => [W(M.DS-21, M.DE+14, 2, 'win'), W(Math.max(M.s12d-42, 243), M.DE+42, 1, 'win')] },
   { id:'brtree', g:'trees', name:'Bare-root standard & feathered trees', act:'Plant', ex:'Larger single trees lifted without soil (feathered means side branches are kept). Stake them when planting. Buy UK-sourced and UK-grown stock (for example Plant Healthy certified) to cut the risk of bringing in pests and diseases such as ash dieback and Xylella.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-21, 2, 'win'), W(M.DS-7, M.DE+7, 1, 'win')] },
+    rule:M => [W(M.DSn+7, M.DE-21, 2, 'win'), W(M.DSn-7, M.DE+7, 1, 'win')] },
   { id:'fruit', g:'trees', name:'Bare-root fruit trees & bushes', act:'Plant', ex:'Apples, pears, plums, cherries, plus currants, gooseberries and raspberry canes. Buy UK-sourced and UK-grown stock (for example Plant Healthy certified) to cut the risk of bringing in pests and diseases.', bare:1, wetS:1,
-    rule:M => [W(M.DS+7, M.DE-10, 2, 'win'), W(M.DS-10, M.DE+14, 1, 'win')] },
-  { id:'rbtree', g:'trees', name:'Root-balled trees', act:'Plant', ex:'Field-grown trees lifted with soil in hessian. Bigger instant effect; heavy to handle.', wetS:1,
+    rule:M => [W(M.DSn+7, M.DE-10, 2, 'win'), W(M.DSn-10, M.DE+14, 1, 'win')] },
+  { id:'rbtree', g:'trees', name:'Root-balled trees', act:'Plant', ex:'Field-grown trees lifted with soil in hessian. Bigger instant effect; heavy to handle. Best lifted and planted while dormant.', lifted:1, wetS:1,
     rule:M => [W(M.DS-21, M.DS+42, 2, 'aut'), W(M.DE-35, M.DE, 2, 'spr'), W(M.DS-35, M.DE+14, 1, 'win')] },
-  { id:'ctree', g:'trees', name:'Container-grown trees', act:'Plant', ex:'Trees grown in pots. They can go in at most times of year if you water well, but autumn is easiest.', wetS:1,
-    rule:M => [W(M.s12d-14, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+21, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'conifer', g:'trees', name:'Conifers & evergreen trees', act:'Plant', ex:'Gymnosperms (pines, yew, cedar) and broadleaf evergreens (holly, holm oak). Evergreens lose water through their leaves all winter, so they need warm soil to root before it.', wetS:1, pref:1,
+  { id:'ctree', g:'trees', name:'Container-grown trees', act:'Plant', ex:'Trees grown in pots. They can go in at most times of year where the conditions are met, but autumn is easiest and summer is the riskiest.', wetS:1,
+    rule:M => [W(Math.max(M.s12d-28, 243), M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+21, 2, 'spr'), W(...ALL_YEAR, 1)] },
+  { id:'conifer', g:'trees', name:'Conifers & evergreen trees', act:'Plant', ex:'Gymnosperms (pines, yew, cedar) and broadleaf evergreens (holly, holm oak). Evergreens lose water through their leaves all winter, so they need warm soil to root before it. This row is for root-balled stock; for pot-grown conifers in summer, follow container-grown trees.', wetS:1, pref:1,
     rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(M.s12d-35, M.s8d, 1, 'aut'), W(M.s6u, M.s12u+30, 1, 'spr')] },
   // Hedges
   { id:'hedgebr', g:'hedges', name:'Native mixed hedging, bare-root', act:'Plant', ex:'Hawthorn, blackthorn, hazel, dog rose, field maple, beech and hornbeam whips, about 5–6 per metre in a staggered double row. Earlier is better: losses rise in late winter. Buy UK-sourced and UK-grown stock (for example Plant Healthy certified) to cut the risk of bringing in pests and diseases such as ash dieback and Xylella.', bare:1, wetS:1,
-    rule:M => [W(M.DS, M.DE-21, 2, 'win'), W(M.DS-14, M.DE+7, 1, 'win')] },
+    rule:M => [W(M.DSn, M.DE-21, 2, 'win'), W(M.DSn-14, M.DE+7, 1, 'win')] },
   { id:'hedgeev', g:'hedges', name:'Evergreen hedging', act:'Plant', ex:'Yew, holly, box, privet, laurel, Portuguese laurel: root-balled or pot-grown.', wetS:1, pref:1,
     rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(M.s12d-35, M.DS+40, 1, 'aut'), W(M.s6u, M.LF90+40, 1, 'spr')] },
   // Shrubs
   { id:'shrubd', g:'shrubs', name:'Deciduous shrubs (pot-grown)', act:'Plant', ex:'Dogwood, buddleja, hydrangea, philadelphus, viburnum, spiraea.', wetS:1,
-    rule:M => [W(M.s12d-7, M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+28, 2, 'spr'), W(...ALL_YEAR, 1)] },
+    rule:M => [W(Math.max(M.s12d-28, 243), M.DS+28, 2, 'aut'), W(M.DE-21, M.DE+28, 2, 'spr'), W(...ALL_YEAR, 1)] },
   { id:'shrube', g:'shrubs', name:'Evergreen shrubs (pot-grown)', act:'Plant', ex:'Choisya, sarcococca, skimmia, viburnum tinus, osmanthus, and rhododendron and camellia on acid soil.', wetS:1, pref:1,
     rule:M => [W(M.s12d-21, M.s10d, 2, 'aut'), W(M.s8u, M.s12u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'medit', g:'shrubs', name:'Mediterranean & borderline-hardy shrubs', act:'Plant', ex:'Lavender, rosemary, cistus, sage, hebe, pittosporum. They need to root in warm soil before their first winter, so spring is best; summer planting is possible if you water, but not after early autumn.', wetS:1, frostCap:1,
+  { id:'medit', g:'shrubs', name:'Mediterranean & borderline-hardy shrubs', act:'Plant', ex:'Lavender, rosemary, cistus, sage, hebe, pittosporum. They need to root in warm soil before their first winter, so spring is best; summer planting is suitable if you water, but not after early autumn.', wetS:1, frostCap:1,
     rule:M => [W(M.s10u, M.s12u+30, 2, 'spr'), W(M.s8u, M.s12d, 1, 'spr')] },
   { id:'roses', g:'shrubs', name:'Bare-root roses', act:'Plant', ex:'Shrub, climbing and rambling roses sold dormant without soil.', bare:1, wetS:1,
-    rule:M => [W(M.DS, M.DE-14, 2, 'win'), W(M.DS-14, M.DE+14, 1, 'win')] },
+    rule:M => [W(M.DSn, M.DE-14, 2, 'win'), W(M.DSn-14, M.DE+14, 1, 'win')] },
   { id:'climb', g:'shrubs', name:'Climbers & wall shrubs', act:'Plant', ex:'Clematis, honeysuckle, ivy, climbing hydrangea, wisteria. Plant 30–45 cm out from a wall: the soil right at its base stays dry.', wetS:1, pref:1,
     rule:M => [W(M.s12d-14, M.s10d, 2, 'aut'), W(M.s8u, M.LF90+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
   // Herbaceous
@@ -863,19 +868,22 @@ const CATS = [
   // Seed
   { id:'lawn', g:'seed', name:'Lawn & amenity grass seed', act:'Sow', ex:'Ryegrass, fescue and bent mixes. Germinates reliably in warm, moist soil of about 8–10 °C (at least 7 °C), so early autumn usually beats spring. Water the seedbed in dry spells.', seed:1, wetS:1,
     rule:M => [W(M.s12d-49, M.s12d, 2, 'aut'), W(M.s10u, M.s12u+21, 2, 'spr'), W(M.s12d-63, M.s10d, 1, 'aut'), W(M.s8u, M.s12u+40, 1, 'spr')] },
-  { id:'turf', g:'seed', name:'Turf (laying rolls)', act:'Lay', ex:'Ready-grown grass. Lay any time the ground isn’t frozen, waterlogged or baking dry.', wetS:1,
+  { id:'turf', g:'seed', name:'Turf (laying rolls)', act:'Lay', ex:'Ready-grown grass. Lay any time the ground isn’t frozen, waterlogged or baking dry. Turf laid from mid-spring to the end of summer needs regular watering until it has rooted.', wetS:1,
     rule:M => [W(M.s12d-21, M.DS+30, 2, 'aut'), W(M.s6u, M.s10u+14, 2, 'spr'), W(...ALL_YEAR, 1)] },
-  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many, such as yellow rattle, primroses and devil’s-bit scabious, need a spell of winter cold before they will germinate, so sow from early autumn and through the winter, avoiding frozen or waterlogged ground. Spring sowing is possible, but those species may not come up until the following year.', seed:1, wetS:1,
+  { id:'meadow', g:'seed', name:'Perennial wildflower meadow seed', act:'Sow', ex:'Native flowers and fine grasses. Many, such as yellow rattle, primroses and devil’s-bit scabious, need a spell of winter cold before they will germinate, so sow from early autumn and through the winter, avoiding frozen or waterlogged ground. Spring sowing is suitable too, but those species may not come up until the following year.', seed:1, wetS:1,
     rule:M => [W(M.s12d-35, M.DE, 2, 'win'), W(M.s8u, M.s12u+14, 1, 'spr')] },
-  { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Autumn sowing is best: the seedlings overwinter as small rosettes and flower earlier and more strongly. Winter sowing is possible where the ground isn’t frozen or waterlogged. Needs bare, disturbed soil.', seed:1, wetS:1,
+  { id:'cornf', g:'seed', name:'Cornfield annual seed', act:'Sow', ex:'Poppy, cornflower, corn marigold, corncockle: flowers in the first summer. Autumn sowing is best: the seedlings overwinter as small rosettes and flower earlier and more strongly. Winter sowing is suitable where the ground isn’t frozen or waterlogged. Needs bare, disturbed soil.', seed:1, wetS:1,
     rule:M => [W(M.s12d-28, M.s8d, 2, 'aut'), W(M.s8d, M.DE, 1, 'win'), W(M.s8u, M.s12u, 1, 'spr')] },
   // Bulbs
   { id:'bulbsp', g:'bulbs', name:'Spring-flowering bulbs', act:'Plant', ex:'Daffodils, crocus, alliums, hyacinths, fritillaries, camassia. Plant at a depth of two to three times the bulb’s own height.', wetS:1,
     rule:M => [W(M.s12d-35, M.s10d, 2, 'aut'), W(M.s12d-50, M.s6d, 1, 'aut')] },
   { id:'tulips', g:'bulbs', name:'Tulips', act:'Plant', ex:'Plant later than other bulbs, once the soil has cooled. That cuts the fungal disease tulip fire.', wetS:1,
     rule:M => [W(M.s10d, M.DS+30, 2, 'aut'), W(M.s12d-14, M.s6d+21, 1, 'aut')] },
-  { id:'green', g:'bulbs', name:'Snowdrops & English bluebells “in the green”', act:'Plant', ex:'Snowdrops are planted “in the green” (with leaves on) just after flowering, and English bluebells (Hyacinthoides non-scripta) as their leaves come up in early spring; both establish far better than dry bulbs. Native bluebells are protected from wild collection, so buy nursery-grown stock, and never plant Spanish or hybrid bluebells, which may spread into native populations. Neither likes waterlogged winter ground.', wetS:1,
-    rule:M => [W(M.s6u-14, M.s8u, 2, 'spr'), W(M.s6u-28, M.s8u+14, 1, 'spr')] },
+  // Snowdrops flower from about mid-January, long before the soil warms, so their dates have calendar limits as well as the local soil date
+  { id:'snowd', g:'bulbs', name:'Snowdrops “in the green”', act:'Plant', ex:'Planted “in the green” (with leaves on) during or just after flowering, usually mid-January to March; they usually do better than bulbs that have dried out. Plant as soon as they arrive. They like moist ground, but not waterlogged in winter. Buy nursery-grown stock.', wetS:1,
+    rule:M => { const a = clamp(M.s6u-56, 14, 35), b = clamp(M.s6u, 68, 90); return [W(a, b, 2, 'spr'), W(a-14, b+21, 1, 'spr')]; } },
+  { id:'blueb', g:'bulbs', name:'English bluebells “in the green”', act:'Plant', ex:'Hyacinthoides non-scripta, planted “in the green” from when the leaves are up until the end of flowering, usually March to May; they usually do better than bulbs that have dried out. Native bluebells are protected from wild collection, so buy nursery-grown stock, and never plant Spanish or hybrid bluebells, which may spread into native populations. They don’t like waterlogged winter ground.', wetS:1,
+    rule:M => { const a = Math.max(M.s6u-14, 45), b = M.s10u+14; return [W(a, b, 2, 'spr'), W(a-14, b+14, 1, 'spr')]; } },
   { id:'bulbsu', g:'bulbs', name:'Summer-flowering bulbs & tubers', act:'Plant', ex:'Lilies (bulbs), gladioli and crocosmia (corms), dahlias (tuberous roots), cannas (rhizomes). Tender kinds only once frost risk has passed; lilies can also go in during autumn.', wetS:1, frostCap:1,
     rule:M => [W(Math.max(M.s10u, M.TS-14), M.TS+28, 2, 'spr'), W(M.s8u, M.TS+50, 1, 'spr'), W(M.s12d-21, M.s10d, 1, 'aut')] },
   // Annuals
@@ -890,8 +898,12 @@ const CATS = [
 // Frost-sensitive groups: frost limits them, while hardy dormant stock is planted through frosty winters (only frozen ground stops it)
 for (const id of ['conifer','hedgeev','shrube','climb','perenn','grassc','grassw','ferns','plugs','medit','bulbsu']) CATS.find(c => c.id === id).frostS = 1;
 
+// The industry plants pot-grown stock all winter, so usual winter wetness on slow-draining soil is a condition, not a bar, from leaf-fall to bud-break. Studies of root-balled stock and evergreens are too few to extend it to them
+for (const id of ['ctree','shrubd','shrube','climb']) CATS.find(c => c.id === id).wetOK = 1;
+
 /* -------------------- 5. Season engine (sliders + soil) -------------------- */
 let shownInit = null; try { shownInit = JSON.parse(store.get('pc-shown') || 'null'); } catch {}
+if (Array.isArray(shownInit)) shownInit = shownInit.flatMap(id => id === 'green' ? ['snowd', 'blueb'] : id);   // one row until Dec 2026
 const state = { useRecent: store.get('pc-recent') !== '0', loc:null, climate:null, soilRaw:null, soil:null, shownCats: new Set(Array.isArray(shownInit) ? shownInit.filter(id => CATS.some(c => c.id === id)).concat(CATS.filter(c => !shownInit.includes(c.id) && c.id === 'medit').map(c => c.id)) : CATS.map(c => c.id)) };
 
 // Blend weight: 1 near late Nov (autumn/winter transition), 0 near late May (spring/summer transition)
@@ -937,6 +949,8 @@ function computeModel(){
   const aMin = Math.min(...at);
   m.DS = mv(clamp(crossDown(at, Math.max(9, aMin + 1)) ?? 330, 298, 345));
   m.DE = mv(clamp(springish(crossUp(at, Math.max(8.5, aMin + 0.7)) ?? 60), 45, 120));
+  // Bare-root and root-balled stock goes dormant at the nursery, which lifts from about November, so a very mild site doesn't have to wait for its own late leaf-fall
+  m.DSn = Math.min(m.DS, 320);
   // The sliders can delay frost dates but never bring them forward: a mild spell is often followed by frost
   m.LF = Math.max(mv(C.LF), C.LF); m.LF90 = Math.max(mv(Math.max(C.LF90, C.LF)), Math.max(C.LF90, C.LF)); m.FF = Math.min(mv(C.FF), C.FF);
   // Tender plants: after the frost-safe date AND once nights average above 7 °C (RHS) AND the soil is at 10 °C
@@ -954,7 +968,8 @@ function computeModel(){
 }
 
 /* Recent weather (last 2, 4 and 6 weeks) and the 14-day forecast. They adjust only this week and the
-   next two: recent conditions tell you about the ground now, not about months ahead. Only downgrades. */
+   next two: recent conditions tell you about the ground now, not about months ahead. They mostly lower a rating;
+   the one that raises it is ground clearly drier than usual this week, which lifts the usual winter wetness limit. */
 function computeRecent(C, soil){
   const cur = C.cur, end = cur.lastDoy; if (end < 0) return null;
   const win = n => {
@@ -1002,31 +1017,34 @@ function computeRecent(C, soil){
     o.run = f.tmin <= -3 ? o.run + 1 : 0; o.runMax = Math.max(o.runMax, o.run);   // nights in a row at -3 °C or below
     o.minT = Math.min(o.minT, f.tmin); o.maxT = Math.max(o.maxT, f.tmax);
   }
+  const f0 = fcW[nowW], easeWet = rzKnown && rzDrier && !satNow && !(f0 && f0.rain >= Math.max(25, 2.5 * f0.norm));
   const adj = {};
   for (let i = 0; i < 3; i++){
     const w = (nowW + i) % 52, f = fcW[w];
-    const a = { i, wet: i <= 1 && wet, dry: i <= 1 && dry, cold: i === 0 && cold, frost: 0, hard: 0, heavy: false, dryFc: false, f, soilFrozen: i === 0 && (soilFrozen || hardRecent), frostyRecent: i === 0 && frostyRecent, frozenFc: false };
+    const a = { i, wet: i <= 1 && wet, dry: i <= 1 && dry, noDrink: false, hotDry: false, cold: i === 0 && cold, frost: 0, hard: 0, heavy: false, dryFc: false, f, soilFrozen: i === 0 && (soilFrozen || hardRecent), frostyRecent: i === 0 && frostyRecent, frozenFc: false };
     if (f){
       a.frost = f.frost; a.hard = f.hard;
       a.frozenFc = f.ice > 0 || f.runMax >= 3;
       a.heavy = f.rain >= Math.max(25, 2.5 * f.norm);
       a.dryFc = f.days >= 4 && f.rain < 2 && f.maxT >= 22;
+      a.hotDry = a.dryFc && f.maxT >= 27;   // about 1 summer week in 16 at Kew and Cambridge, 1996-2025
       if (i === 1 && a.dry && f.rain >= Math.max(15, 1.5 * f.norm)) a.dry = false;                  // rain forecast ends the dry spell
       if (i === 1 && a.wet && f.rain < 0.4 * f.norm && soil.drainage === 'free') a.wet = false;  // free-draining soil dries out
     }
+    a.noDrink = a.dry && !(f && f.rain >= Math.max(15, 1.5 * f.norm));   // in a dry spell with no real rain on the way
     adj[w] = a;
   }
-  return { P, st3, frosty14, hardRun7, soilFrozen, smNow, smNorm, avail, moist, wet, dry, cold, satNow, wetter, drier, rzKnown, rzWetter, rzDrier, rzA, fcW, adj, nowW };
+  return { P, st3, frosty14, hardRun7, soilFrozen, smNow, smNorm, avail, moist, wet, dry, cold, easeWet, satNow, wetter, drier, rzKnown, rzWetter, rzDrier, rzA, fcW, adj, nowW };
 }
 
 const REASON = {
   frozen: 'Ground often frozen this week',
   nursery:'Outside the main nursery season for bare-root stock: nurseries lift it from about November and most stop in March, a few in mid-April',
   rFrozen:'Frozen topsoil or a run of hard frosts in the last few days: the ground is likely frozen, so don’t plant or sow',
-  fFrostN:'Five or more frost-risk nights (2 °C or below) forecast this week: frost-sensitive plants are at most “possible”',
-  rFrosty:'A frosty fortnight (10 or more of the last 14 nights at 2 °C or below): frost-sensitive plants are at most “possible”',
+  fFrostN:'Five or more frost-risk nights (2 °C or below) forecast this week: frost-sensitive plants are at most “suitable, with conditions”',
+  rFrosty:'A frosty fortnight (10 or more of the last 14 nights at 2 °C or below): frost-sensitive plants are at most “suitable, with conditions”',
   fFrozen:'An ice day or a run of hard frosts is forecast: the ground is likely to freeze, so don’t plant or sow',
-  frost:  'Air frost on more than 1 night in 3 at this time of year: frost-sensitive plants are at most “possible”',
+  frost:  'Air frost on more than 1 night in 3 at this time of year: frost-sensitive plants are at most “suitable, with conditions”',
   wet:    'Soil usually saturated on your soil type; wait for a drier spell',
   dry:    'Soil usually dry; water in well and keep watering',
   drySeed:'Soil usually dry; water the seedbed until the seed is up',
@@ -1037,10 +1055,15 @@ const REASON = {
   rDry:   'The last few weeks have been dry: water in well',
   rDrySeed:'Recent dry spell: water the seedbed or wait for rain',
   fDry:   'A dry, warm spell is forecast: water in well',
+  rDrought:'A dry spell with no real rain forecast: new plants would struggle, so wait',
+  fHot:   'Hot, dry weather forecast (27 °C or more with almost no rain): wait for cooler or wetter weather',
+  easeWet:'The ground is drier than usual for the time of year, so the usual limit for wet soil is lifted this week',
   rCold:  'Soil has been well below its normal temperature for 6 weeks: seed will be slow',
   fFrost: 'Frost risk forecast this week (a night of 2 °C or below)',
   fHard:  'Hard frosts forecast: don’t plant into frozen ground',
 };
+// Usual winter wetness is only a condition for pot-grown woody plants on slow-draining soil from leaf-fall to bud-break; a high water table still counts in full
+const wetOK = (cat, d, E) => { const s = mod(E.M.DS), e = mod(E.M.DE); return cat.wetOK && E.soil.drainage !== 'wet' && (s > e ? d >= s || d <= e : d >= s && d <= e); };
 function computeRow(cat, E){
   const lv = new Int8Array(365), tag = new Array(365).fill('');
   for (const [a, b, l, tg] of cat.rule(E.M)){
@@ -1051,11 +1074,14 @@ function computeRow(cat, E){
     for (let k = 0; k <= len; k++){ const d = mod(A + k); if (l > lv[d]){ lv[d] = l; tag[d] = tg; } }
   }
   const weeks = [];
+  const growing = w => { const d = w * 7 + 3; return d > mod(E.M.DE) && d < 300 && d < E.M.s12d; };   // bud-break until the soil cools in autumn
+  const dormant = w => { const d = w * 7 + 3, s = mod(E.M.DS), e = mod(E.M.DE); return s > e ? d >= s || d <= e : d >= s && d <= e; };
   for (let w = 0; w < 52; w++){
+    const ease = E.R && E.applyR && E.R.easeWet && w === E.R.nowW;
     const days = w === 51 ? [357,358,359,360,361,362,363,364] : [0,1,2,3,4,5,6].map(i => w*7 + i);
-    let tot = 0; const why = new Set();
+    let tot = 0, totE = 0, rule = 0; const why = new Set();
     for (const d of days){
-      let L = lv[d];
+      let L = lv[d], wetDay = 0; rule += L;
       // bare-root stock: nurseries lift it from about 1 November; best by 31 March, and none after 15 April
       if (cat.bare && L > 0 && (d >= 105 && d < 304)){ L = 0; why.add('nursery'); }
       else if (cat.bare && L === 2 && d >= 90 && d < 105){ L = 1; why.add('nursery'); }
@@ -1064,13 +1090,17 @@ function computeRow(cat, E){
         if (cat.pref && E.pref === 'autumn' && tag[d] === 'aut' && L === 2) why.add('prefA');
         // Frozen ground is checked week by week instead (computeRecent): frozen spells are too irregular to fall on the same dates in most years
         if (cat.frostS && E.frost[d] > 0.3){ L = Math.min(L, 1); why.add('frost'); }
-        if (cat.wetS && E.wet[d] > 0.6){ L = Math.max(0, L - 1); why.add('wet'); }
+        if (cat.wetS && E.wet[d] > 0.6){
+          if (ease) wetDay = 1; else L = wetOK(cat, d, E) ? Math.min(L, 1) : Math.max(0, L - 1);
+          why.add('wet');
+        }
         if (!cat.dryOK && E.dry[d] > 0.7){ L = Math.min(L, 1); why.add(cat.seed ? 'drySeed' : 'dry'); }
       }
-      tot += L;
+      totE += L; tot += !wetDay ? L : wetOK(cat, d, E) ? Math.min(L, 1) : Math.max(0, L - 1);
     }
-    const avg = tot / days.length;
-    weeks.push({ level: avg >= 1.5 ? 2 : avg >= 0.5 ? 1 : 0, why: [...why] });
+    const lvl = t => t / days.length >= 1.5 ? 2 : t / days.length >= 0.5 ? 1 : 0, wk = { level: lvl(tot), why: [...why], edge: rule / days.length < 1.5 };
+    if (lvl(totE) > wk.level) Object.assign(wk, { base: wk.level, level: lvl(totE), adj: ['easeWet'], why: wk.why.filter(k => k !== 'wet') });   // drier than usual now
+    weeks.push(wk);   // edge: outside the group's best window, before any downgrade
   }
   if (E.R && E.applyR){
     for (const w in E.R.adj){
@@ -1082,20 +1112,39 @@ function computeRow(cat, E){
         if (a.wet && cat.wetS){ const n = drop(L); if (n !== L){ L = n; adj.push('rWet'); } }
         if (a.heavy && cat.wetS && (a.wet || E.soil.drainage !== 'free')){ const n = drop(L); if (n !== L){ L = n; adj.push('fRain'); } }
         if ((a.dry || a.dryFc) && !cat.dryOK && L === 2){ L = 1; adj.push(a.dry ? (cat.seed ? 'rDrySeed' : 'rDry') : 'fDry'); }
-        if (a.cold && cat.seed && L > 0){ L--; adj.push('rCold'); }
+        // already only suitable, in the growing season: a dry spell or hot, dry forecast rules the week out (dormant bulbs excepted)
+        else if ((a.noDrink || a.hotDry) && !cat.dryOK && cat.g !== 'bulbs' && L === 1 && growing(+w)){ L = 0; adj.push(a.hotDry ? 'fHot' : 'rDrought'); }
+        if (a.cold && cat.seed && L > 0 && !((cat.id === 'meadow' || cat.id === 'cornf') && dormant(+w))){ L--; adj.push('rCold'); }
         if (a.frost && cat.frostTender){ L = 0; adj.push('fFrost'); }
         else if (a.frost && cat.frostCap && L === 2){ L = 1; adj.push('fFrost'); }
         if (cat.frostS && L === 2 && (a.frost >= 5 || a.frostyRecent)){ L = 1; adj.push(a.frost >= 5 ? 'fFrostN' : 'rFrosty'); }
         if (a.hard >= 2 && L > 0 && !cat.dryOK){ L = Math.max(0, L - 1); adj.push('fHard'); }
       }
-      if (adj.length && L !== wk.level){ wk.base = wk.level; wk.level = L; wk.adj = adj; }
+      if (adj.length && L !== wk.level){
+        const base = wk.base ?? wk.level, all = [...(wk.adj || []), ...adj]; wk.level = L;
+        if (L === base){ delete wk.base; delete wk.adj; wk.why.push(...all.filter(k => !wk.why.includes(k))); } else { wk.base = base; wk.adj = all; }
+      }
     }
   }
   return weeks;
 }
 
 /* ------------------------------ 6. Render ------------------------------ */
-const LEVEL = ['Not recommended', 'Possible', 'Best time'];
+const LEVEL = ['Not suitable', 'Suitable, with conditions', 'Best time'];
+/* The condition that goes with every “suitable, with conditions” week, always shown with the rating. Leaf-fall to bud-break:
+   ground not frozen or waterlogged. The rest of the year: watering. Then whatever else lowered the week's rating. */
+function conditionText(cat, w, wk, E){
+  if (cat.dryOK) return `${cat.act} only while the plants are in active growth.`;
+  const d = w * 7 + 3, s = mod(E.M.DS), e = mod(E.M.DE), why = new Set([...wk.why, ...(wk.adj || [])]), any = (...k) => k.some(x => why.has(x));
+  const afterBudBreak = d > e && d < 182, dormant = cat.bare || cat.lifted ? !afterBudBreak : s > e ? d >= s || d <= e : d >= s && d <= e;
+  const c = [], ground = dormant || any('wet', 'prefS', 'rWet', 'fRain', 'fHard'), noFrost = any('frost', 'fFrostN', 'rFrosty', 'fFrost');
+  if ((cat.bare || cat.lifted) && (wk.edge || why.has('nursery'))) c.push('while the stock is fully dormant');
+  if (ground || noFrost) c.push(`when ${[ground && 'the ground is not frozen or waterlogged', noFrost && 'no hard frost is forecast'].filter(Boolean).join(' and ')}`);
+  const strict = !dormant && !cat.seed && cat.g !== 'bulbs' && d > e && d < E.M.s12d;   // bud-break until the soil cools in autumn
+  if (strict) c.push('if watering is in place for the whole first growing season, and not in hot or dry weather');
+  else if (!dormant || any('dry', 'drySeed', 'rDry', 'rDrySeed', 'fDry')) c.push(cat.seed ? 'if the seedbed can be kept moist' : cat.g === 'bulbs' ? 'if the soil is moist or can be watered' : 'if regular watering is in place');
+  return `${cat.act} only ${c.join(', and only ')}.`;
+}
 function renderFilters(){
   const f = $('filters'); f.innerHTML = '';
   for (const g of GROUPS){
@@ -1154,26 +1203,28 @@ function renderGrid(){
     <div><span class="k" style="background:var(--navy)"></span>Soil temperature, 0–7 cm</div>
     <div><span class="k" style="background:repeating-linear-gradient(90deg,var(--navy-60) 0 5px,transparent 5px 8px)"></span>Air temperature (dashed)</div>
     <div><span class="k" style="background:var(--green);height:7px;width:7px;border-radius:50%;margin-left:4px;margin-right:11px"></span>Soil, last 12 months</div>
-    <div><span class="k" style="background:var(--blue-40);height:12px;vertical-align:-2px"></span>Air frost on more than 30% of nights (frost-sensitive plants at most “possible”)</div>
+    <div><span class="k" style="background:var(--blue-40);height:12px;vertical-align:-2px"></span>Air frost on more than 30% of nights (frost-sensitive plants at most “suitable, with conditions”)</div>
     <div><span class="k" style="background:repeating-linear-gradient(90deg,var(--green) 0 3px,transparent 3px 6px);height:2px"></span>Leaf-fall, bud-break and frost-safe dates</div>`);
   const cc = add('chartcell', chartSVG(E)); cc.dataset.tip = 'chart';
   add('', ''); add('nowcap', `<span style="left:${(nowW + .5) / 52 * 100}%">This week</span>`);
   const key = add('callegend', `<span class="label">Calendar key</span>
     <span><span class="sw" style="background:var(--green)"></span>Best time</span>
-    <span><span class="sw" style="background:var(--green-40)"></span>Possible, with extra care</span>
-    <span><span class="sw" style="background:var(--grey-40);border:1px solid var(--grey)"></span>Not recommended</span>
+    <span><span class="sw" style="background:var(--green-40)"></span>Suitable, with conditions</span>
+    <span><span class="sw" style="background:var(--grey-40);border:1px solid var(--grey)"></span>Not suitable</span>
     <span><span class="sw" style="background:#fff;outline:2px solid var(--yellow);outline-offset:-2px"></span>This week</span>
     <span><span class="sw f-frost" style="height:4px"></span>Line under a week: frost</span>
     <span><span class="sw f-wet" style="height:4px"></span>waterlogging</span>
     <span><span class="sw f-dry" style="height:4px"></span>dry soil</span>
-    <span><span class="sw" style="height:4px;background:var(--purple)"></span>Line along the top: advice changed by recent weather or the forecast <span class="muted" id="adjNone"></span></span>`);
+    <span><span class="sw" style="height:4px;background:var(--purple)"></span>Line along the top: advice changed by recent weather or the forecast <span class="muted" id="adjNone"></span></span>
+    <span class="condnote"><b>Suitable, with conditions</b> means you can plant that week only if its condition is met. From leaf-fall to bud-break that is ground that is not frozen or waterlogged. From bud-break to early autumn it is watering in place for the whole first growing season, and no planting in hot or dry weather. Some weeks have others, so hover or tap a week to see its own.</span>
+    <span class="condnote"><b>Whatever month you plant, water in dry spells through the first summer.</b> Across the planting studies we found, a dry first summer cost more plants than the choice of month within the planting season.</span>`);
   const shown = shownGroups(), HINT = '<em class="ghint">Hover any week or plant name for detail.</em>';
-  const cells = (wks, name, key) => wks.forEach((wk, w) => {
+  const cells = (wks, name, cat) => wks.forEach((wk, w) => {
     const mstart = MONTH_START.some(s => Math.ceil(s / 7) === w);
     const flags = [...new Set(wk.why.filter(k => k !== 'prefA' && k !== 'prefS' && k !== 'nursery').map(k => k.startsWith('dry') ? 'dry' : k === 'wet' ? 'wet' : 'frost'))];
     const el = add(`c l${wk.level}${mstart ? ' m0' : ''}${w === nowW ? ' now' : ''}${wk.adj ? ' adj' : ''}`, flags.length ? `<span class="fl">${flags.map(f => `<i class="f-${f}"></i>`).join('')}</span>` : '');
-    el.dataset.tip = `cell:${key}:${w}`; el._wk = wk; el._name = name;
-    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}`);
+    el.dataset.tip = `cell:${cat.id}:${w}`; el._wk = wk; el._name = name;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name}, week of ${dateLabel(w * 7)}: ${LEVEL[wk.level]}${wk.level === 1 ? '. ' + conditionText(cat, w, wk, E) : ''}`);
   });
   const pal = paletteGroups(), MAX = 12, waiting = paletteWaiting();
   if (waiting.length){
@@ -1186,7 +1237,7 @@ function renderGrid(){
     for (const it of all ? g.items : g.items.slice(0, MAX)){
       const nm = it.name || it.sci, lab = add('rowlabel', `${esc(nm)}${it.name ? `<i class="sci">${esc(it.sci)}</i>` : ''}`);
       lab.dataset.tip = 'cat:' + g.id; lab._pal = it; lab.tabIndex = 0;
-      cells(wks, nm, g.id);
+      cells(wks, nm, g.cat);
     }
   });
   if (!shown.length && !pal.length && !waiting.length) add('gh', '<span>No plant groups selected. Tick some in “Plant groups” above the calendar.</span>');
@@ -1196,7 +1247,7 @@ function renderGrid(){
     for (const c of cats){
       const lab = add('rowlabel', `${esc(c.name)}<i>${esc(c.act)}${c.bare ? ' · bare-root' : ''}${c.seed ? ' · seed' : ''}</i>`);
       lab.dataset.tip = 'cat:' + c.id; lab.tabIndex = 0;
-      cells(computeRow(c, E), c.name, c.id);
+      cells(computeRow(c, E), c.name, c);
     }
   }
   // keep the key inside the visible part of the sideways-scrolling calendar
@@ -1371,17 +1422,19 @@ function renderRecent(E){
   Object.values(R.adj).sort((a, b) => a.i - b.i).forEach(a => {
     const w = (R.nowW + a.i) % 52, lbl = `${a.i === 0 ? 'This week' : a.i === 1 ? 'Next week' : 'The week after'} (${dateLabel(w * 7)} – ${dateLabel(w === 51 ? 364 : w * 7 + 6)})`;
     const t = [];
-    const freeD = E.soil.drainage === 'free', effect = freeD ? '“best” weeks for bare-root, turf, sowing and most planting become “possible”: plant on drier days' : 'bare-root, turf, sowing and most planting drop one step on your slow-draining soil';
+    const freeD = E.soil.drainage === 'free', effect = freeD ? '“best” weeks for bare-root, turf, sowing and most planting become “suitable, with conditions”: plant on drier days' : 'bare-root, turf, sowing and most planting drop one step on your slow-draining soil';
     if (a.wet) t.push(`after 6 weeks of well-above-normal rain (${diffTxt(R.P.w6.pct)}) ${R.rzKnown ? 'with the root zone estimated to be wetter than usual' : '(no soil-moisture estimate here, so judged on rain alone)'}, ` + effect);
     if (a.heavy && !freeD) t.push(`heavy rain forecast (${a.f.rain.toFixed(0)} mm), so planting drops a further step on your slow-draining soil`);
     else if (a.heavy) t.push(`heavy rain forecast (${a.f.rain.toFixed(0)} mm), but your free-draining soil should shed it, so the advice is unchanged`);
-    if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) ${R.rzKnown ? 'with the root zone estimated to be drier than usual' : '(no soil-moisture estimate here, so judged on rain alone)'}, “best” becomes “possible, with watering”`);
-    else if (a.dryFc) t.push('a dry, warm spell is forecast, so “best” becomes “possible, with watering”');
-    if (a.soilFrozen) t.push(R.soilFrozen ? `the topsoil has averaged ${R.st3.toFixed(1)} °C over the last 3 days, so the ground is likely frozen: planting and sowing are not recommended` : `${R.hardRun7} nights in a row at −3 °C or below in the last week, so the ground is likely frozen: planting and sowing are not recommended`);
-    if (a.frostyRecent) t.push(`${R.frosty14} of the last 14 nights were at 2 °C or below, so evergreens, perennials, grasses and other frost-sensitive plants are no better than “possible”`);
-    if (a.frozenFc) t.push(`${a.f.ice ? `${a.f.ice} ice day${a.f.ice > 1 ? 's' : ''} (staying at or below 0 °C)` : `${a.f.runMax} nights in a row at −3 °C or below`} forecast, so the ground is likely to freeze: planting and sowing are not recommended`);
-    if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w6.stA).toFixed(1)} °C below normal over 6 weeks, so sowing drops one step`);
-    if (a.frost) t.push(`${a.frost} night${a.frost > 1 ? 's' : ''} of 2 °C or below forecast (lowest ${(Math.round(a.f.minT) || 0)} °C), so tender plants wait and Mediterranean shrubs and summer bulbs are no better than “possible”${a.frost >= 5 ? '; with 5 or more, so are evergreens, perennials, grasses and other frost-sensitive plants' : ''}${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
+    if (a.dry) t.push(`after 6 weeks of well-below-normal rain (${diffTxt(R.P.w6.pct)}) ${R.rzKnown ? 'with the root zone estimated to be drier than usual' : '(no soil-moisture estimate here, so judged on rain alone)'}, “best” becomes “suitable, with conditions”${a.noDrink ? ', and in the growing season weeks that were only suitable become “not suitable”' : ''}`);
+    if (a.hotDry) t.push(`hot, dry weather forecast (up to ${Math.round(a.f.maxT)} °C), so “best” becomes “suitable, with conditions”, and weeks that were only suitable become “not suitable”`);
+    else if (a.dryFc && !a.dry) t.push('a dry, warm spell is forecast, so “best” becomes “suitable, with conditions”');
+    if (a.i === 0 && R.easeWet && E.soil.drainage !== 'free') t.push('the root zone is drier than usual and no heavy rain is forecast, so the usual limit for wet winter soil is lifted');
+    if (a.soilFrozen) t.push(R.soilFrozen ? `the topsoil has averaged ${R.st3.toFixed(1)} °C over the last 3 days, so the ground is likely frozen: that week is “not suitable” for planting or sowing` : `${R.hardRun7} nights in a row at −3 °C or below in the last week, so the ground is likely frozen: that week is “not suitable” for planting or sowing`);
+    if (a.frostyRecent) t.push(`${R.frosty14} of the last 14 nights were at 2 °C or below, so evergreens, perennials, grasses and other frost-sensitive plants are no better than “suitable, with conditions”`);
+    if (a.frozenFc) t.push(`${a.f.ice ? `${a.f.ice} ice day${a.f.ice > 1 ? 's' : ''} (staying at or below 0 °C)` : `${a.f.runMax} nights in a row at −3 °C or below`} forecast, so the ground is likely to freeze: that week is “not suitable” for planting or sowing`);
+    if (a.cold) t.push(`the soil has averaged ${Math.abs(R.P.w6.stA).toFixed(1)} °C below normal over 6 weeks, so sowing drops one step (winter sowing excepted)`);
+    if (a.frost) t.push(`${a.frost} night${a.frost > 1 ? 's' : ''} of 2 °C or below forecast (lowest ${(Math.round(a.f.minT) || 0)} °C), so tender plants wait and Mediterranean shrubs and summer bulbs are no better than “suitable, with conditions”${a.frost >= 5 ? '; with 5 or more, so are evergreens, perennials, grasses and other frost-sensitive plants' : ''}${a.hard >= 2 ? ', and planting drops a step for hard frosts' : ''}`);
     if (t.length) notes.push(`<li><span><b>${lbl}:</b> ${t.join('; ')}.</span></li>`);
   });
   const on = state.useRecent;
@@ -1423,8 +1476,9 @@ function renderNow(E){
   }
   const nowW = weekOf(todayDoy());
   const shown = shownGroups(), pal = paletteGroups(), waiting = paletteWaiting();
-  const rows = [...pal.map(g => ({ c: { name: `${g.name.split(':')[0]} (${plural(g.items.length)} in your palette)` }, wk: computeRow(g.cat, E)[nowW] })), ...shown.map(c => ({ c, wk: computeRow(c, E)[nowW] }))];
-  const good = rows.filter(o => o.wk.level === 2), ok = rows.filter(o => o.wk.level === 1);
+  const rows = [...pal.map(g => ({ cat: g.cat, c: { name: `${g.name.split(':')[0]} (${plural(g.items.length)} in your palette)` }, wk: computeRow(g.cat, E)[nowW] })), ...shown.map(c => ({ cat: c, c, wk: computeRow(c, E)[nowW] }))];
+  const good = rows.filter(o => o.wk.level === 2), ok = new Map();
+  for (const o of rows) if (o.wk.level === 1){ const t = conditionText(o.cat, nowW, o.wk, E); ok.set(t, [...(ok.get(t) || []), o.c.name]); }
   $('cardNow').innerHTML = `<div class="kicker">03 This week</div><div class="big" style="margin-top:12px">Seven days to ${dateLabel(end)}</div>
     <dl>
       <dt>Soil temperature</dt><dd>${stNow != null ? `<b>${stNow.toFixed(1)} °C</b>${diff(stNow, stNorm, ' °C')}` : '–'}</dd>
@@ -1436,7 +1490,7 @@ function renderNow(E){
     <h3>Best to plant or sow now${pal.length && !shown.length ? ' <span class="small muted" style="font-weight:300">(your palette)</span>' : shown.length < CATS.length ? ' <span class="small muted" style="font-weight:300">(groups you’re showing)</span>' : ''}</h3>
     <ul class="now-list">${good.length ? good.map(o => `<li><b>${esc(o.c.name)}</b></li>`).join('') : rows.length || !waiting.length ? '<li class="muted">Nothing is at its best this week.</li>' : ''}</ul>
     ${waiting.length ? `<p class="small" style="margin:6px 0 0">${plural(waiting.length)} of deciduous tree or shrub not included yet: <a href="#cal">choose how they’re supplied</a>.</p>` : ''}
-    ${ok.length ? `<p class="small muted" style="margin:6px 0 0">Also possible: ${ok.map(o => esc(o.c.name)).join(', ')}.</p>` : ''}`;
+    ${ok.size ? `<h3>Suitable now, with conditions</h3><ul class="cond-list">${[...ok].map(([t, names]) => `<li><span><b>${esc(t)}</b><br>${names.map(esc).join(', ')}</span></li>`).join('')}</ul>` : ''}`;
   const yr = an && an.shift != null ? `${an.autumn ? 'winter' : 'summer'} arriving ${shiftWords(an.shift)}` : null;
   $('matchNote').textContent = state.seasonMode === 'match' ? (yr ? `Matched to this year so far: ${yr}.` : 'This year is too close to midwinter or midsummer to measure an early or late season, so the long-term average is shown.')
     : state.seasonMode === 'normal' ? `Showing the long-term average.${yr ? ` This year so far: ${yr}.` : ''}`
@@ -1530,7 +1584,7 @@ function showTip(e){
   else if (k.startsWith('cell:')){
     const [, id, w] = k.split(':'); const c = CATS.find(x => x.id === id); const wk = t._wk;
     const from = +w * 7, to = +w === 51 ? 364 : from + 6;
-    html = `<b>${esc(c.act)}: ${esc(t._name || c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${LEVEL[wk.level]}</b>${wk.adj ? `<br><span style="opacity:.8">Normally: ${LEVEL[wk.base]}. Adjusted for recent weather and the forecast:</span><br>` + wk.adj.map(r => esc(REASON[r])).join('<br>') : ''}${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
+    html = `<b>${esc(c.act)}: ${esc(t._name || c.name)}</b><br>${dateLabel(from)} – ${dateLabel(to)}: <b>${LEVEL[wk.level]}</b>${wk.level === 1 ? `<br>${esc(conditionText(c, +w, wk, state.E))}` : ''}${wk.adj ? `<br><span style="opacity:.8">Normally: ${LEVEL[wk.base]}. Adjusted for recent weather and the forecast:</span><br>` + wk.adj.map(r => esc(REASON[r])).join('<br>') : ''}${wk.why.length ? '<br>' + wk.why.map(r => esc(REASON[r])).join('<br>') : ''}`;
   }
   else if (k === 'chart' && state.E){
     const r = t.getBoundingClientRect(); const d = clamp(Math.floor((e.clientX - r.left) / r.width * 365), 0, 364); const E = state.E, C = state.climate;
