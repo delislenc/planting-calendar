@@ -21,6 +21,7 @@ Then open http://localhost:8765. No install or API keys are needed. Use the loca
 - **Soil**: Cranfield Soilscapes (England & Wales), or, where it has no soil type (most built-up areas, 58% of postcodes), an estimate from the BGS Soil Parent Material model stored in `soil/`. Scotland and Northern Ireland are not covered for now: no soil map we could use there was good enough (see CHANGELOG, 2026-12-14). `COVERED` in `index.html` sets the area. Texture and drainage move the dates: clay and peat warm late and waterlog, while sand and chalk warm early and dry out. There is a manual override.
 - **31 plant groups** in 8 botanical life-form families (Raunkiær life forms, as recorded in Kew's Plants of the World Online), each with a plain-English name and examples. Each group can be toggled on or off.
 - **Site palette upload**: a PDF, Excel or CSV export from [Palette](https://app.kewreach.com/) gives one calendar row per species. The file is read in the browser (`assets/palette.js`, with a self-hosted pdf.js in `assets/vendor/`) and never uploaded.
+- **Save as PDF** (`assets/export.js`) opens a print-ready A4 landscape copy of the calendar on screen, with the details that normally show on hover written out. The browser's own "Save as PDF" makes the file.
 - **Season sliders** shift spring warm-up and autumn cool-down by up to ±6 weeks. The calendar opens on the long-term average; "Match this year so far" sets them from the last 4 weeks of modelled soil temperatures.
 
 The method, sources and limits are explained at the bottom of the page.
